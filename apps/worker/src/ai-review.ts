@@ -6,9 +6,10 @@ import {
 } from '@ally/analyzer-ai';
 import type { AiReviewProvider, AiReviewReport } from '@ally/analyzer-ai';
 import { serializeJson } from '@ally/reporter-json';
-import { deleteArtifacts, findAuditById } from './audit-store.ts';
-import type { AiBinding, Env } from './bindings.ts';
-import { JSON_HEADERS, isRecord } from './http.ts';
+import { ARTIFACT_METADATA } from './artifact-routes.ts';
+import { artifactPrefix, deleteArtifacts, findAuditById } from './audit-store.ts';
+import type { AiBinding, Env, R2ObjectBody } from './bindings.ts';
+import { isRecord } from './http.ts';
 
 export const DEFAULT_WORKERS_AI_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 
@@ -28,16 +29,51 @@ export async function reviewSavedResult(id: string, env: Env): Promise<void> {
   const object = await env.ARTIFACTS.get(audit.artifact_key);
   if (object === null) return;
 
-  const saved: unknown = JSON.parse(await object.text());
+  const saved: unknown = JSON.parse(await readText(object));
   if (!isRecord(saved)) return;
   const reviewed = await enrichResultWithWorkersAi(saved, env);
   if (reviewed === saved) return;
 
-  await env.ARTIFACTS.put(audit.artifact_key, serializeJson(reviewed), {
-    httpMetadata: { contentType: JSON_HEADERS['content-type'] },
+  await env.ARTIFACTS.put(audit.artifact_key, await gzip(serializeJson(reviewed)), {
+    httpMetadata: ARTIFACT_METADATA,
   });
   // Deleted while the model was thinking: do not leave the file behind.
-  if ((await findAuditById(id, env)) === null) await deleteArtifacts(id, env);
+  if ((await findAuditById(id, env)) === null) await deleteArtifacts(artifactPrefix(id), env);
+}
+
+/** The saved findings may be cut short, see `limitFindings`. The first count saw them all. */
+function keepCounts(
+  saved: unknown,
+  summary: ReturnType<typeof createWcagReviewSummary>,
+): ReturnType<typeof createWcagReviewSummary> {
+  if (!isRecord(saved) || !Array.isArray(saved.criteria)) return summary;
+  const counts = new Map(
+    (saved as unknown as typeof summary).criteria.map((item) => [
+      item.criterion.id,
+      item.automatedFindingCount,
+    ]),
+  );
+  return {
+    ...summary,
+    criteria: summary.criteria.map((item) => ({
+      ...item,
+      automatedFindingCount: counts.get(item.criterion.id) ?? item.automatedFindingCount,
+    })),
+  };
+}
+
+/** Artifacts saved before they were compressed have no encoding. */
+function readText(object: R2ObjectBody): Promise<string> {
+  const body =
+    object.httpMetadata?.contentEncoding === 'gzip'
+      ? object.body.pipeThrough(new DecompressionStream('gzip'))
+      : object.body;
+  return new Response(body).text();
+}
+
+function gzip(text: string): Promise<ArrayBuffer> {
+  const compressed = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
+  return new Response(compressed).arrayBuffer();
 }
 
 export async function enrichResultWithWorkersAi(
@@ -78,10 +114,15 @@ export async function enrichResultWithWorkersAi(
     // It counts the criteria the AI looked at, so it has to be worked out again.
     ...(Array.isArray(result.findings)
       ? {
-          wcagReview: createWcagReviewSummary({
-            findings: result.findings as Parameters<typeof createWcagReviewSummary>[0]['findings'],
-            aiReview,
-          }),
+          wcagReview: keepCounts(
+            result.wcagReview,
+            createWcagReviewSummary({
+              findings: result.findings as Parameters<
+                typeof createWcagReviewSummary
+              >[0]['findings'],
+              aiReview,
+            }),
+          ),
         }
       : {}),
   };

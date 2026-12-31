@@ -1,50 +1,132 @@
-import { rawFileName, serializeJson } from '@ally/reporter-json';
 import type { AuditStatus, AuditTransitionEvent } from './audit-state.ts';
 import { isTerminalStatus, nextState } from './audit-state.ts';
-import { artifactPrefix, deleteArtifacts, findAuditById, resultKey } from './audit-store.ts';
+import { finishUpload, startUpload, uploadPart } from './artifact-routes.ts';
+import {
+  attemptPrefix,
+  deleteArtifacts,
+  expireInactiveAudits,
+  findAuditById,
+  optionsOf,
+} from './audit-store.ts';
 import type { AuditRow } from './audit-store.ts';
 import type { Env } from './bindings.ts';
-import { JSON_HEADERS, firstLine, isRecord, json, log, readJsonObject } from './http.ts';
+import { firstLine, isRecord, json, log, readJsonObject } from './http.ts';
 import { limitsOf } from './limits.ts';
+import type { RunnerIdentity } from './runner-auth.ts';
 
-type RunnerAction = 'claim' | 'running' | 'stage' | 'persisting' | 'complete' | 'fail';
+const ACTIONS = {
+  claim,
+  heartbeat,
+  running: (row: AuditRow, _request: Request, env: Env) =>
+    transition(row, env, 'start', { started_at: row.started_at ?? now() }),
+  stage: reportStage,
+  persisting: (row: AuditRow, _request: Request, env: Env) => transition(row, env, 'persist'),
+  upload: startUpload,
+  part: uploadPart,
+  uploaded: finishUpload,
+  complete,
+  fail,
+};
 
-const RUNNER_ACTIONS: ReadonlySet<string> = new Set<RunnerAction>([
-  'claim',
-  'running',
-  'stage',
-  'persisting',
-  'complete',
-  'fail',
-]);
+type RunnerAction = keyof typeof ACTIONS;
 
 export function isRunnerAction(value: string | undefined): value is RunnerAction {
-  return value !== undefined && RUNNER_ACTIONS.has(value);
+  return value !== undefined && Object.hasOwn(ACTIONS, value);
 }
 
+/** Everything a runner says about an audit it holds. */
 export async function handleRunnerRoute(
   id: string,
   action: RunnerAction,
   request: Request,
   env: Env,
+  runner: RunnerIdentity,
 ): Promise<Response> {
   const row = await findAuditById(id, env);
   if (row === null) return json({ error: 'Audit not found' }, 404);
-
-  switch (action) {
-    case 'claim':
-      return claim(row, request, env);
-    case 'running':
-      return transition(row, env, 'start', { started_at: row.started_at ?? now() });
-    case 'stage':
-      return reportStage(row, request, env);
-    case 'persisting':
-      return transition(row, env, 'persist');
-    case 'complete':
-      return complete(row, request, env);
-    case 'fail':
-      return fail(row, request, env);
+  if (!holds(runner, row, action, request)) {
+    return json({ error: 'This audit belongs to another runner' }, 409);
   }
+  if (action !== 'claim' && isTerminalStatus(row.status)) {
+    return json({ error: 'The audit is over' }, 409);
+  }
+  return ACTIONS[action](row, request, env);
+}
+
+/**
+ * Whether the audit is still this runner's. After a runner goes silent its audit
+ * is given away, and when it wakes up it must not touch it: the attempt number
+ * tells them apart even if it is the same machine.
+ */
+function holds(
+  runner: RunnerIdentity,
+  row: AuditRow,
+  action: RunnerAction,
+  request: Request,
+): boolean {
+  if (row.target !== runner.target) return false;
+  // External runners get their audits from `takeNextAudit`, already claimed.
+  if (action === 'claim') return runner.target === 'cloudflare';
+  if (runner.target === 'external' && row.runner_id !== runner.id) return false;
+  return request.headers.get('x-ally-attempt') === String(row.attempt);
+}
+
+/** Hands the oldest waiting audit to the runner that asks, or nothing. */
+export async function takeNextAudit(
+  request: Request,
+  env: Env,
+  runner: RunnerIdentity,
+): Promise<Response> {
+  if (runner.target !== 'external') return json({ error: 'Only for external runners' }, 403);
+  await recordPresence(request, env, runner);
+  await expireInactiveAudits(env);
+
+  // One statement: two runners asking at once can never get the same audit.
+  const row = await env.DB.prepare(
+    `UPDATE audits
+     SET status = 'claimed', attempt = attempt + 1, runner_id = ?, updated_at = ?,
+         current_stage = NULL, last_error = NULL
+     WHERE status = 'queued' AND id = (
+       SELECT id FROM audits WHERE target = 'external' AND status = 'queued'
+       ORDER BY created_at LIMIT 1)
+     RETURNING id, url, options, attempt`,
+  )
+    .bind(runner.id, now())
+    .first<Pick<AuditRow, 'id' | 'url' | 'options' | 'attempt'>>();
+  if (row === null) return json({ job: null });
+
+  log('info', 'job_claimed', { auditId: row.id, attempt: row.attempt, runnerId: runner.id });
+  return json({
+    job: { id: row.id, url: row.url, attempt: row.attempt, options: optionsOf(row) },
+  });
+}
+
+export async function runnerHeartbeat(
+  request: Request,
+  env: Env,
+  runner: RunnerIdentity,
+): Promise<Response> {
+  if (runner.target !== 'external') return json({ error: 'Only for external runners' }, 403);
+  await recordPresence(request, env, runner);
+  return json({ ok: true });
+}
+
+async function recordPresence(request: Request, env: Env, runner: RunnerIdentity): Promise<void> {
+  const body = await readJsonObject(request);
+  await env.DB.prepare(
+    `UPDATE runners SET last_seen_at = ?, active_audits = ?, capacity = ? WHERE id = ?`,
+  )
+    .bind(now(), count(body?.active), count(body?.capacity), runner.id)
+    .run();
+}
+
+function count(value: unknown): number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : 0;
+}
+
+/** Keeps the audit this runner's. The answer tells it to stop when it no longer is. */
+async function heartbeat(row: AuditRow, _request: Request, env: Env): Promise<Response> {
+  return (await moveFrom(row, row.status, {}, env)) ? json({ ok: true }) : conflict();
 }
 
 const now = (): string => new Date().toISOString();
@@ -97,7 +179,8 @@ async function claim(row: AuditRow, request: Request, env: Env): Promise<Respons
   }
 
   const attempt = row.attempt + 1;
-  if (attempt > limitsOf(env).maxAttempts) {
+  // Only a delivery repeated by the queue is limited. From `queued` it never ran here.
+  if (row.status !== 'queued' && attempt > limitsOf(env).maxAttempts) {
     const failed = await moveFrom(
       row,
       'failed',
@@ -134,7 +217,6 @@ async function reportStage(row: AuditRow, request: Request, env: Env): Promise<R
   if (typeof body?.stage !== 'string' || typeof body.status !== 'string') {
     return json({ error: 'stage and status are required' }, 400);
   }
-  if (isTerminalStatus(row.status)) return json({ status: row.status });
 
   await env.DB.prepare(
     `UPDATE audits SET current_stage = ?, updated_at = ? WHERE id = ? AND status = ?`,
@@ -151,12 +233,10 @@ async function complete(row: AuditRow, request: Request, env: Env): Promise<Resp
   const body = await readJsonObject(request);
   if (!isRecord(body?.result)) return json({ error: 'result is required' }, 400);
   const result = body.result;
-  const raw = isRecord(body.raw) ? body.raw : {};
 
-  const artifactKey = resultKey(row.id);
-  await putJson(artifactKey, result, env);
-  for (const [engineId, output] of Object.entries(raw)) {
-    await putJson(`${artifactPrefix(row.id)}raw/${rawFileName(engineId)}`, output, env);
+  const artifactKey = `${attemptPrefix(row)}audit.json`;
+  if ((await env.ARTIFACTS.head(artifactKey)) === null) {
+    return json({ error: 'Upload audit.json first' }, 409);
   }
 
   const finishedAt = now();
@@ -172,12 +252,8 @@ async function complete(row: AuditRow, request: Request, env: Env): Promise<Resp
     env,
   );
   if (!saved) {
-    // Expired or taken over while the files were uploading. If the audit is
-    // over, nothing will ever point at them.
-    const current = await findAuditById(row.id, env);
-    if (current === null || (isTerminalStatus(current.status) && current.artifact_key === null)) {
-      await deleteArtifacts(row.id, env);
-    }
+    // Expired, stopped or taken over at the last moment: nothing will point at these.
+    await deleteArtifacts(attemptPrefix(row), env);
     return conflict();
   }
   log('info', 'artifact_persisted', { auditId: row.id, attempt: row.attempt });
@@ -193,12 +269,6 @@ async function complete(row: AuditRow, request: Request, env: Env): Promise<Resp
   }
 
   return json({ status: next });
-}
-
-async function putJson(key: string, value: unknown, env: Env): Promise<void> {
-  await env.ARTIFACTS.put(key, serializeJson(value), {
-    httpMetadata: { contentType: JSON_HEADERS['content-type'] },
-  });
 }
 
 async function fail(row: AuditRow, request: Request, env: Env): Promise<Response> {

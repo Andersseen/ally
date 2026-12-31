@@ -103,6 +103,7 @@ const apiBase = import.meta.env.PUBLIC_ALLY_API_BASE ?? 'http://127.0.0.1:8787';
                 <span>AI-assisted WCAG review</span>
               </label>
             </fieldset>
+            <p id="runner-status" class="text-ally-muted hidden text-sm"></p>
             <and-button id="run-button" class="full-width" type="submit" size="lg" disabled>
               <and-icon name="arrow-right" size="18"></and-icon>
               Run audit
@@ -131,6 +132,10 @@ const apiBase = import.meta.env.PUBLIC_ALLY_API_BASE ?? 'http://127.0.0.1:8787';
           <and-button id="stop-button" class="mt-4 hidden" type="button" variant="ghost">
             <and-icon name="close" size="16"></and-icon>
             Stop audit
+          </and-button>
+          <and-button id="cloudflare-button" class="mt-4 hidden" type="button" variant="outline">
+            <and-icon name="arrow-right" size="16"></and-icon>
+            Run it on Cloudflare
           </and-button>
           <and-button
             id="running-audit-link"

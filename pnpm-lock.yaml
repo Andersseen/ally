@@ -439,6 +439,9 @@ importers:
       '@ally/fixtures':
         specifier: workspace:*
         version: link:../../packages/fixtures
+      '@ally/runner':
+        specifier: workspace:*
+        version: link:../runner
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.1
@@ -854,6 +857,9 @@ importers:
       '@ally/net-guard':
         specifier: workspace:*
         version: link:../net-guard
+      '@ally/reporter-json':
+        specifier: workspace:*
+        version: link:../reporter-json
     devDependencies:
       '@ally/config':
         specifier: workspace:*

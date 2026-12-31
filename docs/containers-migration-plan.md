@@ -1,5 +1,8 @@
 # Migrate the execution plane to Cloudflare Containers
 
+> Historical: done. The pull consumer it describes no longer exists, see
+> [who runs an audit](hosted-mvp.md#who-runs-an-audit).
+
 ## Why
 
 `apps/runner` today is a standalone Node process that must be deployed on

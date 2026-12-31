@@ -23,8 +23,7 @@ claimable conformance workflows.
 - Keep the static web UI and Worker API under one production site origin so
   OAuth callbacks and app cookies match exactly.
 - Queue long-running audits instead of performing them in the request path,
-  through a supported transport (Cloudflare Queues' HTTP pull consumer) that
-  gives lease/retry/dead-letter semantics for free.
+  and hand each one to a single runner that has to keep saying it is alive.
 - Persist audit metadata in D1 and complete artifacts in R2, written only by
   the Worker — the execution plane never touches either directly.
 - Prepare app-owned sessions through DevFlare `dev-auth` without coupling Ally
@@ -56,7 +55,7 @@ claimable conformance workflows.
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/web`                   | Static Astro web UI: sign-in gate, dashboard (submit + real progress + recent audits), report view.                                                                                                           |
 | `apps/worker`                | Cloudflare Worker: public API, runner-only API (`/api/runner/*`), local Node development API, auth routes, D1/R2/Queue bindings. Sole owner of persistence.                                                   |
-| `apps/runner`                | Standalone Node process: claims jobs from Cloudflare Queues, executes them via `@ally/runner-core`, reports state to the Worker. No D1/R2 access. Docker-deployable.                                          |
+| `apps/runner`                | Runs audits, one process each, and reports to the Worker. In a Cloudflare Container or on a machine of yours that asks for work. No D1/R2 access.                                                             |
 | `apps/report`                | Existing static report generation surface for CLI/local artifacts.                                                                                                                                            |
 | `packages/core`              | Shared audit result model, scoring, finding normalization concepts, WCAG metadata, and the generic `AuditHooks` progress-observer model.                                                                      |
 | `packages/audit-runner`      | Engine composition that runs multiple adapters and produces an `AuditRun`.                                                                                                                                    |
@@ -79,8 +78,8 @@ Browser
   -> apps/web static Astro UI
   -> apps/worker HTTP API at /api/*      (control plane: D1, R2, auth)
   -> D1 audit metadata
-  -> Cloudflare Queue (HTTP pull consumer)
-  -> apps/runner (execution plane, standalone Node process)
+  -> Cloudflare Queue and a container, or an external machine that asks for work
+  -> apps/runner (execution plane)
   -> shared @ally/runner-core + @ally/audit-runner packages
   -> local Playwright Chromium
   -> apps/worker /api/runner/* (ALLY_RUNNER_SECRET)
@@ -188,7 +187,7 @@ tests run on the same two stand-ins.
 
 An audit nobody is working on closes itself: a queued one after
 `ALLY_QUEUED_TIMEOUT_MINUTES` (15) and one whose runner went silent after
-`ALLY_SILENT_RUNNER_MINUTES` (5). `expireInactiveAudits` does it whenever audits
+`ALLY_SILENT_RUNNER_SECONDS` (150). `expireInactiveAudits` does it whenever audits
 are read or created, so no scheduler is involved.
 
 The quota counts rows of `audit_usage`, not of `audits`, so deleting an audit does
@@ -216,13 +215,13 @@ Local CLI              apps/runner            local-dev.ts
 `packages/runner-core`'s `executeAuditJob(job, ports)` is the only place that
 knows how a hosted job is executed. `RunnerPersistencePort` and
 `BrowserProvider` are the two seams: `apps/runner` implements them against
-Cloudflare Queues/the Worker HTTP API/local Chromium; `local-dev.ts`
+the Worker HTTP API/local Chromium; `local-dev.ts`
 implements them by calling the same API in process, with the same local Chromium
 provider. Neither implementation duplicates engine or scoring logic.
 
 ### Hosted Worker (control plane)
 
-The Worker's only entrypoint is `fetch`. It validates requests, reads/writes
+The Worker validates requests, reads/writes
 D1 metadata, enqueues audit jobs onto the Cloudflare Queue producer binding,
 serves completed artifacts from R2, and exposes the runner-only
 `/api/runner/*` surface the standalone runner uses to report state. The
@@ -232,11 +231,14 @@ Browser Run directly, independent of the job queue.
 
 ### apps/runner (execution plane)
 
-A standalone Node process (`apps/runner/src/main.ts`): pull a batch of one
-message from the Cloudflare Queue's HTTP pull-consumer API, run
-`executeAuditJob`, ack or retry the queue message based on the outcome, loop.
-`SIGTERM`/`SIGINT` stop the loop between jobs (never mid-job) and let an
-in-flight audit finish, bounded by `ALLY_AUDIT_TIMEOUT_MS`.
+Two entry points share `run-audit.ts`, which gives each audit its own process and
+says every 30 seconds that it is still working on it:
+
+- `serve.ts`, in a Cloudflare Container: gets one audit over HTTP.
+- `main.ts`, on a machine of yours: asks the Worker for work, two audits at a time by
+  default. `SIGTERM` stops it from taking more and lets the current ones finish.
+
+See [hosted-mvp.md](hosted-mvp.md#who-runs-an-audit) and [mac-runner.md](mac-runner.md).
 
 ### Local Development
 
@@ -317,17 +319,11 @@ contains the audit form and redirects back to `/` unless `GET
 
 ### Runner authentication (machine-to-machine)
 
-Entirely separate from the above: the standalone runner presents
-`Authorization: Bearer <ALLY_RUNNER_SECRET>` to every `/api/runner/*` call,
-verified with a constant-time comparison
-(`apps/worker/src/runner-auth.ts`). This never goes through DevAuth, is
-rotatable independently (`wrangler secret put ALLY_RUNNER_SECRET`), and fails
-closed (503) if unset rather than allowing requests through.
-
-Separately again: the runner authenticates to Cloudflare's own Queues REST
-API with a Cloudflare API token scoped to Queues, for pulling and
-acknowledging messages. Three independent credentials exist by design: user
-session, runner-to-Worker secret, runner-to-Cloudflare token.
+Entirely separate from the above: every `/api/runner/*` call presents a bearer token
+(`apps/worker/src/runner-auth.ts`). The Cloudflare container uses
+`ALLY_RUNNER_SECRET`; each external runner has one of its own, stored as a hash and
+revocable on its own. A runner can only touch the audits it was given, and nothing is
+let through when nothing is configured.
 
 ## 10. Security Considerations
 
@@ -377,7 +373,7 @@ Structured JSON log lines carry `auditId`, `attempt`, `stage`, and
 `durationMs` where relevant (`packages/runner-core/src/logging.ts`), emitted
 at: job claimed, browser creating, navigation completed, each engine
 started/completed/failed, keyboard completed/failed, artifact persisted,
-audit completed/failed, plus queue pull/ack/retry failures and runner
+audit completed/failed, plus failed heartbeats and runner
 shutdown in `apps/runner`.
 
 Next production observability should add aggregated audit duration, queue
@@ -395,13 +391,11 @@ Cloudflare resources:
 - D1 binding: `DB`
 - R2 binding: `ARTIFACTS`
 - Queue producer binding: `AUDIT_QUEUE`
-- Queue consumer: HTTP pull (`wrangler queues consumer http add`), consumed
-  externally by `apps/runner`, not by the Worker
+- Queue consumer: the Worker's own `queue()`, which starts the container
+- Container: `AUDIT_RUNNER`
 
-The runner (`apps/runner`) deploys as a Docker image
-(`Dockerfile.runner`) to any Docker host — Coolify, Fly.io, Railway,
-Cloud Run, or a bare VM — independent of Cloudflare's deploy pipeline. See
-`docs/cloudflare-deployment.md` for the full sequence.
+The runner can also run from `compose.yaml` on a machine of yours. See
+`docs/cloudflare-deployment.md` and `docs/mac-runner.md`.
 
 Before production deployment, replace placeholder resource IDs and register the
 exact Ally callback URL in `dev-auth`. The prompt in
@@ -426,28 +420,20 @@ Current checks:
   `packages/fixtures`' static server, submits a fixture page through the
   real guarded pipeline, polls to completion, asserts a known finding, and
   asserts a second user gets 404 for the same audit id.
-- `apps/runner`: `config.test.ts`, `queue-client.test.ts`,
-  `worker-persistence.test.ts` — env validation and the exact HTTP requests each
-  makes, with `fetch` mocked.
+- `apps/worker`: `audits.test.ts` runs every route on real SQLite, and
+  `external-runner.test.ts` starts real runner processes, kills one halfway and
+  checks that another takes the audit exactly once.
+- `apps/runner`: the work loop, and what happens when an audit's process crashes,
+  hangs or is stopped. CI also builds the image and checks its network and sandbox.
 
 Recommended next tests:
 
-- A live round trip against a real Cloudflare Queue and account (the pull
-  consumer's exact REST response envelope is parsed defensively in
-  `apps/runner/src/queue-client.ts` but has not been verified against a real
-  account from this environment).
 - Contract check that OpenAPI route paths match Worker routes automatically,
   rather than by review.
 - Load/soak test for the runner under sustained queue throughput.
 
 ## 14. Known Risks
 
-- The Cloudflare Queues pull-consumer REST response envelope
-  (`apps/runner/src/queue-client.ts`) is parsed defensively but has not been
-  confirmed against a live account; re-verify against current Cloudflare
-  docs at deploy time.
-- `Dockerfile.runner` has not been build-tested against a real Docker
-  daemon from this environment.
 - Auth client registration must be done in `Andersseen/devflare` before real
   sign-in can complete.
 - Production routes the static UI and `/api/*` Worker under
@@ -460,8 +446,6 @@ Recommended next tests:
 
 ## 15. Next Decisions
 
-- Validate the runner Docker image and a real Cloudflare Queue round trip
-  before production traffic.
 - Add per-user quotas/rate limits.
 - Consider extracting a shared `packages/report-ui` if `apps/report`
   (Tailwind Astro build-time components) and `apps/web`'s report rendering

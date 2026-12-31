@@ -1,7 +1,11 @@
+import { gunzipSync } from 'node:zlib';
+import type { AuditRun } from '@ally/core';
+import { createRunnerClient } from '@ally/runner-core';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { sessionCookie } from './auth.ts';
 import type { AuditJobMessage, Env, QueueMessageBody } from './bindings.ts';
 import { createLocalArtifacts, createLocalDatabase } from './local-bindings.ts';
+import { sha256Hex } from './runner-auth.ts';
 
 // Both import `cloudflare:` modules, which only exist inside Workers.
 vi.mock('@cloudflare/playwright', () => ({ acquire: vi.fn(), connect: vi.fn() }));
@@ -55,23 +59,50 @@ function deployment(overrides: Partial<Env> = {}) {
       }),
       env,
     );
-    const text = await response.text();
+    const bytes = Buffer.from(await response.arrayBuffer());
+    const encoded = response.headers.get('content-encoding') === 'gzip';
+    const text = (encoded ? gunzipSync(bytes) : bytes).toString();
     return {
       status: response.status,
       body: (text === '' ? {} : JSON.parse(text)) as Record<string, unknown>,
     };
   };
 
+  /** The runner speaks for the attempt it claimed last, unless told otherwise. */
+  const attempts = new Map<string, number>();
   const runner = async (id: string, action: string, body: unknown = {}, secret = SECRET) => {
     const response = await worker.fetch(
       new Request(`https://ally.example/api/runner/audits/${id}/${action}`, {
         method: 'POST',
-        headers: { authorization: `Bearer ${secret}` },
+        headers: {
+          authorization: `Bearer ${secret}`,
+          'x-ally-attempt': String(attempts.get(id) ?? 1),
+        },
         body: JSON.stringify(body),
       }),
       env,
     );
-    return { status: response.status, body: (await response.json()) as Record<string, unknown> };
+    const answer = (await response.json()) as Record<string, unknown>;
+    if (typeof answer.attempt === 'number') attempts.set(id, answer.attempt);
+    return { status: response.status, body: answer };
+  };
+
+  /** The client the runner uses, talking to this deployment. */
+  const client = (secret = SECRET) =>
+    createRunnerClient({
+      baseUrl: 'https://ally.example',
+      secret,
+      runnerId: 'test',
+      fetch: (url, init) => worker.fetch(new Request(url, init), env),
+    });
+
+  /** Registers an external runner, as `runner:create` tells the operator to. */
+  const addRunner = async (id: string) => {
+    const secret = `${id}-secret`.padEnd(40, 'x');
+    await env.DB.prepare(`INSERT INTO runners (id, secret_hash, created_at) VALUES (?, ?, '')`)
+      .bind(id, await sha256Hex(secret))
+      .run();
+    return client(`${id}.${secret}`);
   };
 
   const submit = (user = 'ana', options?: unknown) =>
@@ -83,11 +114,22 @@ function deployment(overrides: Partial<Env> = {}) {
     return body.id as string;
   };
 
+  const run = (result: unknown): AuditRun =>
+    ({
+      result,
+      raw: new Map([
+        ['axe', {}],
+        ['alfa', {}],
+      ]),
+    }) as unknown as AuditRun;
+
   const finish = async (id: string, result: unknown = RESULT) => {
-    for (const action of ['claim', 'running', 'persisting']) {
-      expect((await runner(id, action)).status).toBe(200);
-    }
-    expect((await runner(id, 'complete', { result, raw: { axe: {}, alfa: {} } })).status).toBe(200);
+    const { claim, persistence } = client();
+    const job = await claim({ id, url: 'https://example.com/', attempt: 1 });
+    if (job === null) throw new Error('Not claimed.');
+    await persistence.markRunning(job);
+    await persistence.markPersisting(job);
+    await persistence.complete(job, run(result));
   };
 
   const deliver = async (body: QueueMessageBody, attempts = 1) => {
@@ -102,7 +144,22 @@ function deployment(overrides: Partial<Env> = {}) {
     return objects.map((object) => object.key);
   };
 
-  return { env, queue, container, artifacts, as, runner, submit, create, finish, deliver, files };
+  return {
+    env,
+    queue,
+    container,
+    artifacts,
+    as,
+    runner,
+    client,
+    addRunner,
+    run,
+    submit,
+    create,
+    finish,
+    deliver,
+    files,
+  };
 }
 
 const later = (ms: number): void => void vi.setSystemTime(Date.now() + ms);
@@ -223,8 +280,8 @@ describe('abandoned audits', () => {
     const id = await create();
     await runner(id, 'claim');
     await runner(id, 'running');
-    for (let step = 0; step < 5; step += 1) {
-      later(4 * MINUTE);
+    for (let step = 0; step < 10; step += 1) {
+      later(2 * MINUTE);
       await runner(id, 'stage', { stage: 'axe-core', status: 'started' });
     }
     expect((await as('ana', 'GET', `/audits/${id}`)).body).toMatchObject({
@@ -234,14 +291,19 @@ describe('abandoned audits', () => {
   });
 
   test('the runner that comes back late is refused and leaves no files', async () => {
-    const { as, runner, create, files } = deployment();
+    const { as, client, run, create, files } = deployment();
     const id = await create();
-    for (const action of ['claim', 'running', 'persisting']) await runner(id, action);
+    const { claim, keep, persistence } = client();
+    const job = (await claim({ id, url: 'https://example.com/', attempt: 1 }))!;
+    await persistence.markRunning(job);
+    await persistence.markPersisting(job);
+    expect(await keep(job)).toBe(true);
     later(6 * MINUTE);
     await as('ana', 'GET', '/audits');
 
-    expect((await runner(id, 'complete', { result: RESULT })).status).toBe(409);
-    expect((await runner(id, 'claim')).body).toMatchObject({ terminal: true });
+    expect(await keep(job)).toBe(false);
+    await expect(persistence.complete(job, run(RESULT))).rejects.toThrow('409');
+    expect(await claim(job)).toBeNull();
     expect(await files()).toEqual([]);
   });
 });
@@ -315,7 +377,9 @@ describe('deleting', () => {
     const { as, create, finish, files, artifacts } = deployment();
     const id = await create();
     await finish(id);
-    expect((await artifacts.list({ prefix: `audits/${id}/raw/` })).objects).toHaveLength(2);
+    expect((await artifacts.list({ prefix: `audits/${id}/attempt-1/raw/` })).objects).toHaveLength(
+      2,
+    );
     await artifacts.put('audits/other/audit.json', '{}');
 
     await as('ana', 'DELETE', `/audits/${id}`);
@@ -500,5 +564,173 @@ describe('the AI review', () => {
 
     await ally.deliver({ id: ally.id, kind: 'ai-review' });
     expect(await ally.files()).toEqual([]);
+  });
+});
+
+describe('external runners', () => {
+  const external = (overrides: Partial<Env> = {}) =>
+    deployment({ ALLY_AUDIT_TARGET: 'external', ...overrides });
+  const FREE = { active: 0, capacity: 2 };
+
+  test('get the audit instead of Cloudflare, once', async () => {
+    const { as, queue, create, runner, run, addRunner } = external();
+    const [mac, spare] = [await addRunner('mac'), await addRunner('spare')];
+    const id = await create('ana', { aiReview: true });
+    expect(queue).toEqual([]);
+    expect((await runner(id, 'claim')).status).toBe(409);
+
+    const taken = await Promise.all([mac.next(FREE), spare.next(FREE)]);
+    const jobs = taken.filter((job) => job !== null);
+    expect(jobs).toMatchObject([
+      { id, url: 'https://example.com/', attempt: 1, options: { aiReview: true } },
+    ]);
+
+    const owner = taken[0] === null ? spare : mac;
+    await owner.persistence.markRunning(jobs[0]!);
+    await owner.persistence.markPersisting(jobs[0]!);
+    await owner.persistence.complete(jobs[0]!, run(RESULT));
+    expect((await as('ana', 'GET', `/audits/${id}`)).body.status).toBe('completed');
+    expect((await as('ana', 'GET', `/audits/${id}/result`)).body).toEqual(RESULT);
+  });
+
+  test('one dies halfway: another takes the audit once, and the first cannot touch it', async () => {
+    const { as, create, run, addRunner } = external();
+    const [mac, spare] = [await addRunner('mac'), await addRunner('spare')];
+    const id = await create();
+    const first = (await mac.next(FREE))!;
+    await mac.persistence.markRunning(first);
+
+    later(MINUTE);
+    expect(await spare.next(FREE)).toBeNull();
+    later(2 * MINUTE);
+    const second = (await spare.next(FREE))!;
+    expect(second).toMatchObject({ id, attempt: 2 });
+    expect(await mac.next(FREE)).toBeNull();
+
+    // It was only asleep. Its audit is not its own any more.
+    expect(await mac.keep(first)).toBe(false);
+    await expect(mac.persistence.complete(first, run({ findings: ['old'] }))).rejects.toThrow();
+    await expect(mac.persistence.fail(first, 'internal', 'late')).rejects.toThrow();
+
+    await spare.persistence.markRunning(second);
+    await spare.persistence.markPersisting(second);
+    await spare.persistence.complete(second, run(RESULT));
+    expect((await as('ana', 'GET', `/audits/${id}/result`)).body).toEqual(RESULT);
+  });
+
+  test('the same machine restarted cannot speak for its previous life', async () => {
+    const { create, addRunner } = external();
+    const mac = await addRunner('mac');
+    await create();
+    const before = (await mac.next(FREE))!;
+    later(3 * MINUTE);
+    const after = (await mac.next(FREE))!;
+    expect(await mac.keep(before)).toBe(false);
+    expect(await mac.keep(after)).toBe(true);
+  });
+
+  test('an audit that kills every runner is not tried for ever', async () => {
+    const { as, create, addRunner } = external();
+    const mac = await addRunner('mac');
+    const id = await create();
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      expect(await mac.next(FREE)).toMatchObject({ attempt });
+      later(3 * MINUTE);
+    }
+    expect(await mac.next(FREE)).toBeNull();
+    expect((await as('ana', 'GET', `/audits/${id}`)).body.status).toBe('timed_out');
+  });
+
+  test('stopping an audit is told to the runner that has it', async () => {
+    const { as, create, addRunner } = external();
+    const mac = await addRunner('mac');
+    const id = await create();
+    const job = (await mac.next(FREE))!;
+    await as('ana', 'POST', `/audits/${id}/cancel`);
+    expect(await mac.keep(job)).toBe(false);
+  });
+
+  test('after ten minutes waiting it can go to Cloudflare, and only there', async () => {
+    const { as, queue, create, finish, addRunner } = external();
+    const mac = await addRunner('mac');
+    const id = await create();
+    const send = (user = 'ana') => as(user, 'POST', `/audits/${id}/send-to-cloudflare`);
+
+    later(9 * MINUTE);
+    expect((await as('ana', 'GET', `/audits/${id}`)).body.canSendToCloudflare).toBe(false);
+    expect((await send()).status).toBe(409);
+
+    later(MINUTE);
+    expect((await as('ana', 'GET', `/audits/${id}`)).body.canSendToCloudflare).toBe(true);
+    expect((await send('ben')).status).toBe(404);
+    expect((await send()).status).toBe(200);
+    expect((await send()).status).toBe(409);
+
+    expect(queue).toMatchObject([{ id, url: 'https://example.com/' }]);
+    expect(await mac.next(FREE)).toBeNull();
+    await finish(id);
+  });
+
+  test('it cannot be sent once a runner has it', async () => {
+    const { as, create, addRunner } = external();
+    const mac = await addRunner('mac');
+    const id = await create();
+    later(11 * MINUTE);
+    await mac.next(FREE);
+    expect((await as('ana', 'POST', `/audits/${id}/send-to-cloudflare`)).status).toBe(409);
+  });
+
+  test('if Cloudflare does not take it, it goes on waiting for the runner', async () => {
+    const { env, as, create, addRunner } = external();
+    const mac = await addRunner('mac');
+    const id = await create();
+    later(11 * MINUTE);
+    vi.spyOn(env.AUDIT_QUEUE, 'send').mockRejectedValueOnce(new Error('down'));
+    expect((await as('ana', 'POST', `/audits/${id}/send-to-cloudflare`)).status).toBe(503);
+    expect(await mac.next(FREE)).toMatchObject({ id });
+  });
+
+  test('the dashboard knows which are awake', async () => {
+    const { as, addRunner } = external();
+    const mac = await addRunner('mac');
+    expect((await as('ana', 'GET', '/runners')).body).toMatchObject({
+      target: 'external',
+      runners: [{ id: 'mac', online: false, lastSeenAt: null }],
+    });
+
+    await mac.reportPresence({ active: 1, capacity: 2 });
+    expect((await as('ana', 'GET', '/runners')).body.runners).toMatchObject([
+      { online: true, activeAudits: 1, capacity: 2 },
+    ]);
+    later(2 * MINUTE);
+    const { body } = await as('ana', 'GET', '/runners');
+    expect(body.runners).toMatchObject([{ online: false, activeAudits: 0 }]);
+    expect(JSON.stringify(body)).not.toContain('secret');
+  });
+
+  test('a revoked one is out at once', async () => {
+    const { env, create, addRunner } = external();
+    const mac = await addRunner('mac');
+    await create();
+    const job = (await mac.next(FREE))!;
+    await env.DB.prepare(`UPDATE runners SET revoked_at = '2026-01-10'`).run();
+    await expect(mac.next(FREE)).rejects.toThrow('401');
+    await expect(mac.keep(job)).rejects.toThrow('401');
+  });
+
+  test('the Cloudflare container cannot take their work', async () => {
+    const { client, create } = external();
+    await create();
+    await expect(client().next(FREE)).rejects.toThrow('403');
+  });
+
+  test('uploads cannot leave the folder of the audit', async () => {
+    const { runner, create, files } = deployment();
+    const id = await create();
+    await runner(id, 'claim');
+    for (const name of ['../x.json', 'raw/../../x.json', 'raw/a/b.json', 'other.json', '', 7]) {
+      expect((await runner(id, 'upload', { name })).status, String(name)).toBe(400);
+    }
+    expect(await files()).toEqual([]);
   });
 });

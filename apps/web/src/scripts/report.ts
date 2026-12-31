@@ -8,6 +8,7 @@ import {
   renderManualReview,
   renderMarkupValidation,
   renderMissingEngines,
+  renderOmittedFindings,
 } from './report-sections';
 import type { ReportExtras } from './report-sections';
 
@@ -200,6 +201,7 @@ function render(result: AuditResultJson): void {
               : ''
             : `<and-alert class="mt-3 block" variant="default"><and-icon slot="icon" name="info"></and-icon>Fix recommendations were not requested for this audit. Enable “Recommendations” before running the next audit to include them.</and-alert>`
         }
+        ${renderOmittedFindings(result)}
         <div class="mt-3" and-motion="fade-in-up" and-motion-trigger="enter">
           ${
             findings.length === 0

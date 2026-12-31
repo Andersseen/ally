@@ -1,4 +1,5 @@
 import { auditPage } from '@ally/audit-runner';
+import { limitFindings } from '@ally/core';
 import type { AuditHooks } from '@ally/core';
 import { assertSyntacticallyPublicUrl } from '@ally/net-guard';
 import type { BrowserProvider } from './browser-provider.js';
@@ -98,7 +99,7 @@ export async function executeAuditJob(
     logEvent('info', 'navigation_completed', { auditId: job.id, attempt: job.attempt });
 
     await ports.persistence.markPersisting(job);
-    await ports.persistence.complete(job, run);
+    await ports.persistence.complete(job, { ...run, result: limitFindings(run.result) });
     logEvent('info', 'audit_completed', { auditId: job.id, attempt: job.attempt });
     return 'completed';
   } catch (error) {
@@ -124,10 +125,8 @@ async function fail(
 
 /**
  * Bounds the whole job. A fired timeout reports failure promptly; the
- * underlying browser operation is not force-cancelled (Node has no primitive
- * for that here) and releases its own resources shortly after via
- * `@ally/browser`'s existing `finally`-guaranteed cleanup, bounded in
- * practice by the navigation timeout that is always smaller than this one.
+ * underlying browser operation is not cancelled here. The hosted runner gives
+ * each job a process of its own and ends it right after, browser included.
  */
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
   return new Promise((resolvePromise, rejectPromise) => {

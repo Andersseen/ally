@@ -1,102 +1,54 @@
-import {
-  PlaywrightChromiumBrowserProvider,
-  chromiumSandboxEnabled,
-  executeAuditJob,
-  logEvent,
-  createWorkerPersistence,
-} from '@ally/runner-core';
-import type { AuditJob } from '@ally/runner-core';
+import { createRunnerClient, logEvent } from '@ally/runner-core';
+import type { RunnerLoad } from '@ally/runner-core';
 import { loadRunnerConfig } from './config.ts';
 import { startHealthServer } from './health.ts';
-import { parseJob } from './job.ts';
-import { createCloudflareQueueClient } from './queue-client.ts';
-
-const config = loadRunnerConfig();
-const queue = createCloudflareQueueClient({
-  accountId: config.cloudflareAccountId,
-  queueId: config.cloudflareQueueId,
-  apiToken: config.cloudflareApiToken,
-  visibilityTimeoutMs: config.visibilityTimeoutMs,
-});
-const persistence = createWorkerPersistence({
-  baseUrl: config.workerBaseUrl,
-  secret: config.runnerSecret,
-  runnerId: config.runnerId,
-});
-const browserProvider = new PlaywrightChromiumBrowserProvider({
-  sandbox: chromiumSandboxEnabled(process.env),
-});
-const health = startHealthServer(config.healthPort);
-
-let shuttingDown = false;
-process.once('SIGTERM', () => {
-  logEvent('info', 'shutdown_requested', { runnerId: config.runnerId, signal: 'SIGTERM' });
-  shuttingDown = true;
-});
-process.once('SIGINT', () => {
-  logEvent('info', 'shutdown_requested', { runnerId: config.runnerId, signal: 'SIGINT' });
-  shuttingDown = true;
-});
-
-logEvent('info', 'runner_starting', { runnerId: config.runnerId });
-void loop();
+import { runAudit } from './run-audit.ts';
+import { workLoop } from './work-loop.ts';
 
 /**
- * Pull → execute → ack/retry, forever, until a shutdown signal arrives —
- * checked between jobs, never mid-job, so an in-flight audit finishes
- * (bounded by `auditTimeoutMs`) instead of being torn down.
+ * An external runner: asks the Worker for audits and runs them on this machine.
+ * It opens no port to the outside and needs no Cloudflare credentials.
  */
-async function loop(): Promise<void> {
-  while (!shuttingDown) {
-    let messages;
-    try {
-      messages = await queue.pull(1);
-    } catch (error) {
-      logEvent('error', 'queue_pull_failed', { error: errorMessage(error) });
-      await sleep(config.pollIntervalMs);
-      continue;
-    }
+const config = loadRunnerConfig();
+const client = createRunnerClient(config.worker);
+const health = startHealthServer(config.healthPort);
 
-    if (messages.length === 0) {
-      await sleep(config.pollIntervalMs);
-      continue;
-    }
-
-    for (const message of messages) {
-      const job = parseJob(message.body);
-      if (job === null) {
-        logEvent('error', 'queue_message_malformed', {});
-        await queue.ack(message.leaseId).catch(() => undefined);
-        continue;
-      }
-
-      await runOne(job, message.leaseId);
-    }
-  }
-
-  await health.close();
-  logEvent('info', 'runner_stopped', { runnerId: config.runnerId });
+const stop = new AbortController();
+for (const signal of ['SIGTERM', 'SIGINT'] as const) {
+  process.once(signal, () => {
+    logEvent('info', 'shutdown_requested', { signal });
+    stop.abort();
+  });
 }
 
-async function runOne(job: AuditJob, leaseId: string): Promise<void> {
-  try {
-    await executeAuditJob(job, { browserProvider, persistence, budgets: config.budgets });
-    await queue.ack(leaseId);
-  } catch (error) {
-    // executeAuditJob only throws here for infrastructure failures it could
-    // not itself report (e.g. the Worker was unreachable when persisting
-    // failure) — never for an audit-domain failure, which it already
-    // reported via `persistence.fail`. Let the queue's own redelivery retry
-    // it rather than silently dropping the job.
-    logEvent('error', 'job_execution_threw', { auditId: job.id, error: errorMessage(error) });
-    await queue.retry(leaseId).catch(() => undefined);
-  }
-}
+let load: RunnerLoad = { active: 0, capacity: config.concurrency };
+const reportPresence = (): void => {
+  client.reportPresence(load).catch((error: unknown) => {
+    logEvent('warn', 'presence_failed', {
+      error: error instanceof Error ? error.message : String(error),
+    });
+  });
+};
+const presence = setInterval(reportPresence, config.heartbeatMs);
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolveSleep) => setTimeout(resolveSleep, ms));
-}
+logEvent('info', 'runner_starting', {
+  runnerId: config.worker.runnerId,
+  capacity: config.concurrency,
+});
+await workLoop({
+  capacity: config.concurrency,
+  minWaitMs: config.minWaitMs,
+  maxWaitMs: config.maxWaitMs,
+  next: client.next,
+  run: (job) => runAudit(job, { client, ...config }),
+  stop: stop.signal,
+  onLoad: (changed) => {
+    load = changed;
+    reportPresence();
+  },
+});
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
+clearInterval(presence);
+await health.close();
+logEvent('info', 'runner_stopped', { runnerId: config.worker.runnerId });
+process.exit(0);

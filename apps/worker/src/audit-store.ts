@@ -1,6 +1,7 @@
 import type { AuditStatus } from './audit-state.ts';
 import type { AuditJobOptions, Env } from './bindings.ts';
 import { isRecord } from './http.ts';
+import type { AuditTarget } from './limits.ts';
 import { limitsOf } from './limits.ts';
 
 export interface AuditRow {
@@ -26,12 +27,14 @@ export interface AuditRow {
   readonly artifact_key: string | null;
   readonly owner_user_id: string | null;
   readonly owner_email: string | null;
+  readonly runner_id: string | null;
+  readonly target: AuditTarget;
 }
 
 export const AUDIT_COLUMNS = `id, url, options, status, current_stage, attempt, created_at,
   updated_at, started_at, completed_at, last_error, score, score_version, unique_findings,
   raw_findings, keyboard_warnings, engines_succeeded, engines_configured, engines_failed,
-  artifact_key, owner_user_id, owner_email`;
+  artifact_key, owner_user_id, owner_email, runner_id, target`;
 
 export const ACTIVE_STATUSES = `('queued', 'claimed', 'running', 'persisting')`;
 
@@ -56,22 +59,34 @@ export async function findAuditById(id: string, env: Env): Promise<AuditRow | nu
  * next visitor always finds the queue free.
  */
 export async function expireInactiveAudits(env: Env, now: Date = new Date()): Promise<void> {
-  const { queuedTimeoutMs, silentRunnerMs } = limitsOf(env);
+  const { queuedTimeoutMs, silentRunnerMs, externalMaxAttempts } = limitsOf(env);
   const timestamp = now.toISOString();
   const before = (ms: number): string => new Date(now.getTime() - ms).toISOString();
+  const waitedTooLong = [
+    before(queuedTimeoutMs.cloudflare),
+    before(queuedTimeoutMs.external),
+  ] as const;
+  const QUEUED_TOO_LONG = `status = 'queued' AND updated_at < CASE target WHEN 'external' THEN ?2 ELSE ?1 END`;
 
   await env.DB.batch([
     // It never ran, so it does not count against the quota either.
     env.DB.prepare(
       `DELETE FROM audit_usage WHERE audit_id IN
-         (SELECT id FROM audits WHERE status = 'queued' AND updated_at < ?)`,
-    ).bind(before(queuedTimeoutMs)),
+         (SELECT id FROM audits WHERE attempt = 0 AND ${QUEUED_TOO_LONG})`,
+    ).bind(...waitedTooLong),
     env.DB.prepare(
       `UPDATE audits
-       SET status = 'failed', current_stage = NULL, completed_at = ?, updated_at = ?,
+       SET status = 'failed', current_stage = NULL, completed_at = ?3, updated_at = ?3,
            last_error = COALESCE(last_error, 'No runner picked this audit up in time. It did not use your quota.')
-       WHERE status = 'queued' AND updated_at < ?`,
-    ).bind(timestamp, timestamp, before(queuedTimeoutMs)),
+       WHERE ${QUEUED_TOO_LONG}`,
+    ).bind(...waitedTooLong, timestamp),
+    // Its machine died. Another one, or the same one restarted, takes it once more.
+    env.DB.prepare(
+      `UPDATE audits
+       SET status = 'queued', runner_id = NULL, current_stage = NULL, updated_at = ?
+       WHERE target = 'external' AND status IN ('claimed', 'running', 'persisting')
+         AND updated_at < ? AND attempt < ?`,
+    ).bind(timestamp, before(silentRunnerMs), externalMaxAttempts),
     env.DB.prepare(
       `UPDATE audits
        SET status = 'timed_out', current_stage = NULL, completed_at = ?, updated_at = ?,
@@ -91,12 +106,15 @@ export function artifactPrefix(id: string): string {
   return `audits/${id}/`;
 }
 
-export function resultKey(id: string): string {
-  return `${artifactPrefix(id)}audit.json`;
+/**
+ * Where one attempt puts its files. Each has its own folder, so a runner that
+ * lost the audit cannot overwrite what the next one saved.
+ */
+export function attemptPrefix(row: Pick<AuditRow, 'id' | 'attempt'>): string {
+  return `${artifactPrefix(row.id)}attempt-${String(row.attempt)}/`;
 }
 
-export async function deleteArtifacts(id: string, env: Env): Promise<void> {
-  const prefix = artifactPrefix(id);
+export async function deleteArtifacts(prefix: string, env: Env): Promise<void> {
   // Listed again from the start after each page, because the page is gone by then.
   for (;;) {
     const page = await env.ARTIFACTS.list({ prefix });
@@ -129,10 +147,18 @@ export function optionsOf(row: Pick<AuditRow, 'options'>): Required<AuditJobOpti
   }
 }
 
+/** How long an audit waits for an external runner before it can go to Cloudflare. */
+export const OFFER_CLOUDFLARE_AFTER_MS = 10 * 60_000;
+
 export function toAuditJson(row: AuditRow): Record<string, unknown> {
   return {
     id: row.id,
     url: row.url,
+    target: row.target,
+    canSendToCloudflare:
+      row.target === 'external' &&
+      row.status === 'queued' &&
+      Date.now() - Date.parse(row.updated_at) >= OFFER_CLOUDFLARE_AFTER_MS,
     options: optionsOf(row),
     status: row.status,
     currentStage: row.current_stage,

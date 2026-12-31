@@ -1,3 +1,4 @@
+import type { OmittedFindings } from './limit-findings.js';
 import type { AllyFinding } from './dedupe.js';
 import type { EngineMetadata } from './engine.js';
 import type { KeyboardReport, KeyboardSummary } from './keyboard.js';
@@ -184,6 +185,8 @@ export interface AuditResult {
   readonly remediations?: Readonly<Record<string, Remediation>>;
   readonly wcagReview?: WcagReviewSummary;
   readonly aiReview?: AiReviewReportSnapshot;
+  /** Set when some rules broke too many times to keep every finding. */
+  readonly omittedFindings?: OmittedFindings;
   readonly score: AutomatedScore;
   readonly coverage: AuditCoverage;
   readonly summary: AuditSummary;

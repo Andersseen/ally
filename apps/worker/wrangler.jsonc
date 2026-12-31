@@ -66,9 +66,8 @@
     },
   ],
   // Produced by the hosted API and consumed by this Worker's native
-  // `queue()` export, which starts a Cloudflare Container per audit. The
-  // standalone Node runner remains available as a documented fallback, but
-  // its HTTP pull-consumer registration is no longer the default deploy path.
+  // `queue()` export, which starts a Cloudflare Container per audit and runs
+  // the AI review. Audits for an external runner do not go through it.
   "queues": {
     "producers": [
       {
@@ -91,6 +90,9 @@
     "DEV_AUTH_REDIRECT_URI": "https://ally.andersseen.dev/api/auth/callback",
     "PUBLIC_WEB_ORIGIN": "https://ally.andersseen.dev",
     "AUDITS_ENABLED": "true",
+    // Who runs new audits: "cloudflare", or "external" for a machine of yours.
+    // See docs/mac-runner.md.
+    "ALLY_AUDIT_TARGET": "cloudflare",
     // Cost guardrails for the paid Workers account. Keep production in
     // closed-beta mode until real usage is understood.
     "ALLY_AUDIT_WINDOW_DAYS": "30",

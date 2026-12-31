@@ -23,10 +23,18 @@ export interface Env extends AuthEnv, RunnerAuthEnv {
   readonly ALLY_GLOBAL_ACTIVE_AUDIT_LIMIT?: string;
   /** Caps re-claim attempts per audit. Defaults to 3 when unset. */
   readonly AUDIT_MAX_ATTEMPTS?: string;
-  /** Minutes an audit may wait for a runner before it is closed. Defaults to 15. */
+  /** Who runs new audits: `cloudflare` (default) or `external`. */
+  readonly ALLY_AUDIT_TARGET?: string;
+  /** Caps queued/running audits on external runners, which have no bill. Defaults to 5. */
+  readonly ALLY_EXTERNAL_ACTIVE_AUDIT_LIMIT?: string;
+  /** Minutes an audit may wait for an external runner before it is closed. Defaults to 60. */
+  readonly ALLY_EXTERNAL_QUEUED_TIMEOUT_MINUTES?: string;
+  /** How many external runners may start one audit, counting those that died. Defaults to 2. */
+  readonly ALLY_EXTERNAL_MAX_ATTEMPTS?: string;
+  /** Minutes an audit may wait for the Cloudflare container before it is closed. Defaults to 15. */
   readonly ALLY_QUEUED_TIMEOUT_MINUTES?: string;
-  /** Minutes a runner may stay silent before its audit is closed. Defaults to 5. */
-  readonly ALLY_SILENT_RUNNER_MINUTES?: string;
+  /** Seconds a runner may stay silent before its audit is taken away. Defaults to 150. */
+  readonly ALLY_SILENT_RUNNER_SECONDS?: string;
   /** Comma-separated internal hosts that may be audited anyway. Leave unset in production. */
   readonly ALLY_SSRF_ALLOW_HOSTS?: string;
   /** Workers AI model for AI-assisted review. Defaults to Gemma 4 26B A4B. */
@@ -89,8 +97,14 @@ export interface R2Bucket {
   put(
     key: string,
     value: string | ArrayBuffer | ReadableStream,
-    options?: { httpMetadata?: { contentType?: string } },
+    options?: { httpMetadata?: R2HttpMetadata },
   ): Promise<unknown>;
+  head(key: string): Promise<unknown>;
+  createMultipartUpload(
+    key: string,
+    options?: { httpMetadata?: R2HttpMetadata },
+  ): Promise<{ readonly uploadId: string }>;
+  resumeMultipartUpload(key: string, uploadId: string): R2MultipartUpload;
   get(key: string): Promise<R2ObjectBody | null>;
   delete(keys: string | string[]): Promise<void>;
   /** At most 1,000 objects a page, which is also the most `delete` takes. */
@@ -100,10 +114,25 @@ export interface R2Bucket {
   }>;
 }
 
+export interface R2HttpMetadata {
+  readonly contentType?: string;
+  readonly contentEncoding?: string;
+}
+
+/** Every part but the last must have the same size, of at least 5 MiB. */
+export interface R2MultipartUpload {
+  uploadPart(partNumber: number, value: ArrayBuffer): Promise<R2UploadedPart>;
+  complete(parts: R2UploadedPart[]): Promise<unknown>;
+}
+
+export interface R2UploadedPart {
+  readonly partNumber: number;
+  readonly etag: string;
+}
+
 export interface R2ObjectBody {
   readonly body: ReadableStream;
-  text(): Promise<string>;
-  readonly httpMetadata?: { readonly contentType?: string };
+  readonly httpMetadata?: R2HttpMetadata;
 }
 
 export interface Queue<T> {

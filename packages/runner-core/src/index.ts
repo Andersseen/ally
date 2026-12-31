@@ -13,5 +13,5 @@ export type {
   NetworkPolicy,
   RunnerPersistencePort,
 } from './ports.js';
-export { createWorkerPersistence } from './worker-persistence.js';
-export type { WorkerClientConfig } from './worker-persistence.js';
+export { RunnerApiError, createRunnerClient } from './worker-persistence.js';
+export type { RunnerClient, RunnerLoad, WorkerClientConfig } from './worker-persistence.js';

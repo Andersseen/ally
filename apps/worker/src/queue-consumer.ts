@@ -1,6 +1,6 @@
 import { reviewSavedResult } from './ai-review.ts';
 import { isTerminalStatus } from './audit-state.ts';
-import { findAuditById, refundUsage } from './audit-store.ts';
+import { findAuditById } from './audit-store.ts';
 import { webOrigin } from './auth.ts';
 import type { AuditJobMessage, Env, QueueMessageBody } from './bindings.ts';
 import { JSON_HEADERS, firstLine, log } from './http.ts';
@@ -44,7 +44,7 @@ async function runInContainer(job: AuditJobMessage, env: Env): Promise<void> {
 
   // Stopped, expired or deleted while it waited: do not pay for a container.
   const audit = await findAuditById(job.id, env);
-  if (audit === null || isTerminalStatus(audit.status)) return;
+  if (audit === null || audit.target !== 'cloudflare' || isTerminalStatus(audit.status)) return;
 
   await reportContainerStage(job.id, env, 'started');
   const container = env.AUDIT_RUNNER.getByName(job.id);
@@ -80,7 +80,7 @@ async function reportContainerStage(
   await env.DB.prepare(
     `UPDATE audits
      SET current_stage = ?, last_error = COALESCE(?, last_error), updated_at = ?
-     WHERE id = ? AND status = 'queued'`,
+     WHERE id = ? AND target = 'cloudflare' AND status = 'queued'`,
   )
     .bind(`container:${status}`, error ?? null, new Date().toISOString(), id)
     .run();
@@ -89,11 +89,14 @@ async function reportContainerStage(
 /** The queue will not deliver it again, so nothing else would ever close it. */
 async function giveUp(id: string, env: Env): Promise<void> {
   const now = new Date().toISOString();
-  const update = await env.DB.prepare(
-    `UPDATE audits SET status = 'failed', current_stage = NULL, completed_at = ?, updated_at = ?
-     WHERE id = ? AND status = 'queued'`,
-  )
-    .bind(now, now, id)
-    .run();
-  if (update.meta?.changes === 1) await refundUsage(id, env);
+  await env.DB.batch([
+    env.DB.prepare(
+      `DELETE FROM audit_usage WHERE audit_id IN
+         (SELECT id FROM audits WHERE id = ? AND target = 'cloudflare' AND status = 'queued' AND attempt = 0)`,
+    ).bind(id),
+    env.DB.prepare(
+      `UPDATE audits SET status = 'failed', current_stage = NULL, completed_at = ?, updated_at = ?
+       WHERE id = ? AND target = 'cloudflare' AND status = 'queued'`,
+    ).bind(now, now, id),
+  ]);
 }

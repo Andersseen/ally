@@ -309,6 +309,178 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '503':
           $ref: '#/components/responses/AuthNotConfigured'
+  /api/runners:
+    get:
+      tags: [Audits]
+      operationId: listRunners
+      summary: Who runs new audits, and which external runners are awake.
+      security:
+        - AllySession: []
+      responses:
+        '200':
+          description: The target and the external runners.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/audits/{id}/send-to-cloudflare:
+    post:
+      tags: [Audits]
+      operationId: sendToCloudflare
+      summary: Move an audit that has waited 10 minutes for an external runner.
+      security:
+        - AllySession: []
+      parameters:
+        - $ref: '#/components/parameters/AuditId'
+      responses:
+        '200':
+          description: It is on the Cloudflare queue, and only there.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: It has not waited enough, a runner has it, or Cloudflare is busy.
+        '503':
+          description: Audits are paused, or the queue did not take it.
+  /api/runner/next:
+    post:
+      tags: [Runner]
+      operationId: takeNextAudit
+      summary: Give the oldest waiting audit to the external runner that asks, already claimed.
+      security:
+        - RunnerSecret: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunnerLoad'
+      responses:
+        '200':
+          description: '`{ job }`, which is null when nothing is waiting.'
+        '401':
+          $ref: '#/components/responses/RunnerUnauthorized'
+        '403':
+          description: Not an external runner.
+  /api/runner/heartbeat:
+    post:
+      tags: [Runner]
+      operationId: runnerHeartbeat
+      summary: Say that an external runner is awake.
+      security:
+        - RunnerSecret: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunnerLoad'
+      responses:
+        '200':
+          description: Noted.
+        '401':
+          $ref: '#/components/responses/RunnerUnauthorized'
+  /api/runner/audits/{id}/heartbeat:
+    post:
+      tags: [Runner]
+      operationId: keepAudit
+      summary: Keep a claimed audit. 409 means stop working on it.
+      security:
+        - RunnerSecret: []
+      parameters:
+        - $ref: '#/components/parameters/AuditId'
+        - $ref: '#/components/parameters/Attempt'
+      responses:
+        '200':
+          description: Done.
+        '400':
+          description: Something is missing or the name is not allowed.
+        '401':
+          $ref: '#/components/responses/RunnerUnauthorized'
+        '404':
+          $ref: '#/components/responses/RunnerNotFound'
+        '409':
+          $ref: '#/components/responses/RunnerInvalidTransition'
+  /api/runner/audits/{id}/upload:
+    post:
+      tags: [Runner]
+      operationId: startUpload
+      summary: Open the upload of one gzipped file of the result.
+      security:
+        - RunnerSecret: []
+      parameters:
+        - $ref: '#/components/parameters/AuditId'
+        - $ref: '#/components/parameters/Attempt'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+      responses:
+        '200':
+          description: Done.
+        '400':
+          description: Something is missing or the name is not allowed.
+        '401':
+          $ref: '#/components/responses/RunnerUnauthorized'
+        '404':
+          $ref: '#/components/responses/RunnerNotFound'
+        '409':
+          $ref: '#/components/responses/RunnerInvalidTransition'
+  /api/runner/audits/{id}/part:
+    post:
+      tags: [Runner]
+      operationId: uploadPart
+      summary: Upload one part. `name`, `uploadId` and `part` go in the query.
+      security:
+        - RunnerSecret: []
+      parameters:
+        - $ref: '#/components/parameters/AuditId'
+        - $ref: '#/components/parameters/Attempt'
+      responses:
+        '200':
+          description: Done.
+        '400':
+          description: Something is missing or the name is not allowed.
+        '401':
+          $ref: '#/components/responses/RunnerUnauthorized'
+        '404':
+          $ref: '#/components/responses/RunnerNotFound'
+        '409':
+          $ref: '#/components/responses/RunnerInvalidTransition'
+  /api/runner/audits/{id}/uploaded:
+    post:
+      tags: [Runner]
+      operationId: finishUpload
+      summary: Close an upload.
+      security:
+        - RunnerSecret: []
+      parameters:
+        - $ref: '#/components/parameters/AuditId'
+        - $ref: '#/components/parameters/Attempt'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                uploadId:
+                  type: string
+                parts:
+                  type: array
+                  items:
+                    type: object
+      responses:
+        '200':
+          description: Done.
+        '400':
+          description: Something is missing or the name is not allowed.
+        '401':
+          $ref: '#/components/responses/RunnerUnauthorized'
+        '404':
+          $ref: '#/components/responses/RunnerNotFound'
+        '409':
+          $ref: '#/components/responses/RunnerInvalidTransition'
   /api/runner/audits/{id}/claim:
     post:
       tags: [Runner]
@@ -360,6 +532,7 @@ paths:
         - RunnerSecret: []
       parameters:
         - $ref: '#/components/parameters/AuditId'
+        - $ref: '#/components/parameters/Attempt'
       responses:
         '200':
           description: New status.
@@ -389,6 +562,7 @@ paths:
         from a lagging attempt cannot resurrect finished state.
       parameters:
         - $ref: '#/components/parameters/AuditId'
+        - $ref: '#/components/parameters/Attempt'
       requestBody:
         content:
           application/json:
@@ -421,6 +595,7 @@ paths:
         - RunnerSecret: []
       parameters:
         - $ref: '#/components/parameters/AuditId'
+        - $ref: '#/components/parameters/Attempt'
       responses:
         '200':
           description: New status.
@@ -438,16 +613,11 @@ paths:
       security:
         - RunnerSecret: []
       description: |
-        The Worker performs the R2 writes here, to the final
-        `audits/<id>/audit.json` and `audits/<id>/raw/<engine>.json` keys —
-        the only place those keys are ever written, so a retried job can
-        never leave a partially-written final artifact.
-        If the artifact contains pending AI-assisted review tasks and the
-        Worker has an AI binding, the Worker enriches the result before the R2
-        write. AI failure is recorded in the artifact and does not fail the
-        deterministic audit.
+        `audit.json` must be uploaded first. This call only carries the summary that
+        the list of audits shows. A pending AI review runs afterwards.
       parameters:
         - $ref: '#/components/parameters/AuditId'
+        - $ref: '#/components/parameters/Attempt'
       requestBody:
         required: true
         content:
@@ -458,11 +628,7 @@ paths:
               properties:
                 result:
                   type: object
-                  description: Serialized @ally/core AuditResult.
-                  additionalProperties: true
-                raw:
-                  type: object
-                  description: Raw per-engine output, keyed by engine id.
+                  description: Score, summary, coverage and AI review status.
                   additionalProperties: true
       responses:
         '200':
@@ -484,6 +650,7 @@ paths:
         - RunnerSecret: []
       parameters:
         - $ref: '#/components/parameters/AuditId'
+        - $ref: '#/components/parameters/Attempt'
       requestBody:
         content:
           application/json:
@@ -548,9 +715,9 @@ components:
       type: http
       scheme: bearer
       description: |
-        `Authorization: Bearer <ALLY_RUNNER_SECRET>`. Machine-to-machine only
-        — the standalone Node runner, never a user session. Constant-time
-        compared; unset secret fails closed with 503.
+        `Authorization: Bearer <token>`. Machine-to-machine only, never a user
+        session. `ALLY_RUNNER_SECRET` for the Cloudflare container, or the
+        `<name>.<secret>` of an external runner. With neither set, 503.
   responses:
     Unauthorized:
       description: Missing or invalid Ally app session.
@@ -598,6 +765,13 @@ components:
       schema:
         type: string
         format: uuid
+    Attempt:
+      name: x-ally-attempt
+      in: header
+      required: true
+      description: The attempt the runner was given. An older one gets 409.
+      schema:
+        type: integer
   schemas:
     AuthSessionStatus:
       type: object
@@ -687,6 +861,13 @@ components:
       properties:
         options:
           $ref: '#/components/schemas/AuditOptions'
+        target:
+          type: string
+          enum: [cloudflare, external]
+          description: The one place that runs this audit.
+        canSendToCloudflare:
+          type: boolean
+          description: It has waited 10 minutes for an external runner.
         id:
           type: string
           format: uuid
@@ -831,6 +1012,13 @@ components:
           type: array
           items:
             type: string
+    RunnerLoad:
+      type: object
+      properties:
+        active:
+          type: integer
+        capacity:
+          type: integer
     AuditRefusal:
       type: object
       required: [error]

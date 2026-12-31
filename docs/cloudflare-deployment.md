@@ -6,7 +6,7 @@ This repo deploys as three surfaces:
 - API/control plane: Cloudflare Worker route at `https://ally.andersseen.dev/api/*`.
 - Execution plane: Cloudflare Containers, owned by the Worker and triggered
   from a native Cloudflare Queues consumer. The same `apps/runner` Docker
-  image can still run on an external Docker host as a fallback; either way it
+  image can run on a machine of yours instead ([guide](mac-runner.md)); either way it
   reports back to `/api/runner/*` and has no D1/R2 access of its own.
 - Optional AI-assisted WCAG review: Cloudflare Workers AI from the Worker
   control plane, using bounded candidate evidence produced by the runner.
@@ -54,9 +54,7 @@ Copy the returned D1 `database_id` into `apps/worker/wrangler.jsonc`.
 
 The queue consumer is configured declaratively in
 `apps/worker/wrangler.jsonc`; `wrangler deploy` registers the Worker's
-native `queue()` handler and dead-letter queue settings. Do not add an HTTP
-pull consumer unless you are deliberately using the external runner fallback
-in section 7.
+native `queue()` handler and dead-letter queue settings.
 
 ## 3. Configure Worker secrets
 
@@ -177,55 +175,11 @@ The runner image exposes `/healthz` and `/run` on `ALLY_HEALTH_PORT`
 runtime environment variables, waits for the health port, then POSTs the
 queued job to `/run`.
 
-### External Docker host fallback
+### A machine of yours
 
-The runner is a plain Docker image (`Dockerfile.runner`) — build and
-push it to whatever registry your host reads from, then run it with the
-environment variables in `apps/runner/.env.example` filled in
-(`ALLY_WORKER_BASE_URL`, `ALLY_RUNNER_SECRET`, `CLOUDFLARE_ACCOUNT_ID`,
-`CLOUDFLARE_QUEUES_API_TOKEN`, `CLOUDFLARE_QUEUE_ID`).
-
-Before using this fallback, add the old HTTP pull consumer:
-
-```bash
-pnpm --filter @ally/worker exec wrangler queues consumer http add ally-audit-jobs \
-  --dead-letter-queue ally-audit-jobs-dlq \
-  --max-retries 5 \
-  --visibility-timeout-ms 150000
-```
-
-Set `--visibility-timeout-ms` comfortably above the runner's
-`ALLY_AUDIT_TIMEOUT_MS` (default 120000) so a job's lease doesn't expire and
-get redelivered to another puller while it's still legitimately running.
-You'll also need a Cloudflare API token scoped to Queues and the queue id
-from `pnpm --filter @ally/worker exec wrangler queues list`.
-
-```bash
-docker build -t ally-runner -f Dockerfile.runner .
-docker run --rm \
-  -e ALLY_WORKER_BASE_URL=https://ally.andersseen.dev \
-  -e ALLY_RUNNER_SECRET=... \
-  -e CLOUDFLARE_ACCOUNT_ID=... \
-  -e CLOUDFLARE_QUEUES_API_TOKEN=... \
-  -e CLOUDFLARE_QUEUE_ID=... \
-  -p 8080:8080 \
-  ally-runner \
-  node --experimental-strip-types src/main.ts
-```
-
-This has not been build-tested against a real Docker daemon or a real
-Cloudflare account from this repository's automated environment — validate
-the image build and a real queue pull/ack round trip before relying on it in
-production. The image works the same way on Coolify, Fly.io, Railway, Cloud
-Run, or a bare VM with Docker: it needs outbound HTTPS to Cloudflare's API
-and to your Worker's origin, and nothing provider-specific. `/healthz` on
-`ALLY_HEALTH_PORT` (default 8080) is available for the platform's health
-check. In standalone mode, `SIGTERM` triggers a graceful shutdown: the
-process stops pulling new jobs, lets an in-flight one finish, then exits.
-
-Run more than one instance for throughput or availability — the queue's
-lease semantics make concurrent runners safe without any coordination
-between them.
+Set the Worker variable `ALLY_AUDIT_TARGET` to `external` and follow
+[running audits on a Mac](mac-runner.md). It works on any machine with Docker, and it
+needs no Cloudflare credentials there, only outgoing HTTPS.
 
 ## 8. Smoke test
 
@@ -276,7 +230,7 @@ with conservative cost guardrails:
 - `ALLY_USER_AUDIT_WINDOW_LIMIT=30`.
 - `ALLY_GLOBAL_AUDIT_WINDOW_LIMIT=30`.
 - `ALLY_GLOBAL_ACTIVE_AUDIT_LIMIT=1`.
-- `ALLY_QUEUED_TIMEOUT_MINUTES` (15) and `ALLY_SILENT_RUNNER_MINUTES` (5): how
+- `ALLY_QUEUED_TIMEOUT_MINUTES` (15) and `ALLY_SILENT_RUNNER_SECONDS` (150): how
   long an audit nobody is working on may hold that slot.
 - `AUDIT_MAX_ATTEMPTS=1` and queue `max_retries=1`.
 - `ALLY_AI_MODEL=@cf/google/gemma-4-26b-a4b-it`.
