@@ -276,14 +276,18 @@ with conservative cost guardrails:
 - `ALLY_USER_AUDIT_WINDOW_LIMIT=30`.
 - `ALLY_GLOBAL_AUDIT_WINDOW_LIMIT=30`.
 - `ALLY_GLOBAL_ACTIVE_AUDIT_LIMIT=1`.
+- `ALLY_QUEUED_TIMEOUT_MINUTES` (15) and `ALLY_SILENT_RUNNER_MINUTES` (5): how
+  long an audit nobody is working on may hold that slot.
 - `AUDIT_MAX_ATTEMPTS=1` and queue `max_retries=1`.
 - `ALLY_AI_MODEL=@cf/google/gemma-4-26b-a4b-it`.
 - `ALLY_AI_TIMEOUT_MS=30000`.
 
-Rolling audit limits ignore audits that were cancelled before the runner made
-its first attempt (`status = cancelled` and `attempt = 0`). Those early
-cancellations do not start a paid container run, so they should not consume the
-development quota.
+Rolling audit limits ignore audits that never reached a runner: stopped while
+queued, expired in the queue, or refused by it. Those do not run anything, so they
+should not consume the quota. Deleting an audit that did run does not give it back.
+
+Files left in R2 by audits deleted before this was fixed: see
+[cleaning up old artifacts](artifact-cleanup.md).
 
 These are technical guardrails, not a Cloudflare billing hard cap. Keep the
 Cloudflare budget alerts enabled and check Billable Usage after every real

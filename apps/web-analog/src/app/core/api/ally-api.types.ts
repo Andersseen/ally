@@ -104,7 +104,7 @@ export interface AuditResultJson {
 export interface AiReviewJson {
   readonly enabled: boolean;
   readonly model?: string;
-  readonly status: 'disabled' | 'pending' | 'completed' | 'failed' | 'unavailable';
+  readonly status: 'disabled' | 'pending' | 'completed' | 'partial' | 'failed' | 'unavailable';
   readonly reviews: readonly {
     readonly status: 'pending' | 'reviewed' | 'failed' | 'skipped';
     readonly task: {

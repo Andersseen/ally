@@ -89,6 +89,14 @@ const flagged =
         </p>
       )}
 
+      {(ai?.status === 'partial' || ai?.status === 'failed') && (
+        <p class="mt-3 rounded-lg border border-amber-400 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-500/60 dark:bg-amber-950/40 dark:text-amber-100">
+          The AI-assisted review is incomplete:{' '}
+          {ai.reviews.filter((review) => review.status === 'failed').length} of {ai.reviews.length}{' '}
+          questions got no answer. Review those criteria by hand.
+        </p>
+      )}
+
       <div class="mt-3 rounded-lg border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900">
         <ul role="list" class="divide-y divide-slate-200 dark:divide-slate-800">
           {rows.map((criterion) => (

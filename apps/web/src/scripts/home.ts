@@ -1,5 +1,6 @@
 import { scoreCaveats } from '@ally/core';
 import type { ListedScore } from '@ally/core';
+import { describeRefusal } from './audit-refusal';
 import './design-system';
 
 const form = document.querySelector('#audit-form');
@@ -16,6 +17,7 @@ const statusTitle = document.querySelector('#status-title');
 const statusIcon = document.querySelector('#status-icon');
 const stopButton = document.querySelector<HTMLElement & { disabled?: boolean }>('#stop-button');
 const reportLink = document.querySelector('#report-link');
+const runningAuditLink = document.querySelector('#running-audit-link');
 const targetPanel = document.querySelector('#target-panel');
 const button = document.querySelector<HTMLElement & { disabled?: boolean; loading?: boolean }>(
   '#run-button',
@@ -80,6 +82,7 @@ async function refreshAuth(): Promise<void> {
     if (session.configured && session.authenticated) {
       setAuditAccess(true);
       void loadRecentAudits();
+      resumeLinkedAudit();
       return;
     }
 
@@ -89,6 +92,14 @@ async function refreshAuth(): Promise<void> {
     setAuditAccess(false);
     redirectToAuth();
   }
+}
+
+/** `/dashboard?audit=<id>` follows an audit that is already running. */
+function resumeLinkedAudit(): void {
+  const linked = new URL(window.location.href).searchParams.get('audit');
+  if (linked === null || linked === '') return;
+  setButtonBusy(true);
+  void poll(linked).catch(showError);
 }
 
 function setAuditAccess(canAudit: boolean): void {
@@ -108,6 +119,7 @@ function setStatus(status: HostedAuditStatus, text: string): void {
   statusPanel?.classList.remove('hidden');
   if (message) message.textContent = text;
   stopButton?.classList.toggle('hidden', isTerminalStatus(status));
+  runningAuditLink?.classList.add('hidden');
 
   const group = stepGroup(status);
   if (statusTitle) statusTitle.textContent = statusTitleFor(group);
@@ -166,7 +178,9 @@ const STALE_QUEUE_POLLS = 15;
 
 async function poll(id: string, attempt = 0): Promise<void> {
   activeAuditId = id;
-  const response = await fetch(`${apiBase}/api/audits/${id}`, { credentials: 'include' });
+  const response = await fetch(`${apiBase}/api/audits/${encodeURIComponent(id)}`, {
+    credentials: 'include',
+  });
   if (!response.ok) throw new Error('Could not read audit status.');
   const audit = (await response.json()) as {
     readonly status: HostedAuditStatus;
@@ -201,7 +215,7 @@ function pollMessage(
 ): string {
   if (status === 'failed') return lastError ?? 'The audit failed.';
   if (status === 'cancelled') return 'Audit cancelled.';
-  if (status === 'timed_out') return 'Audit timed out.';
+  if (status === 'timed_out') return lastError ?? 'Audit timed out.';
   if (status === 'completed') return 'Audit complete.';
   if (stepGroup(status) === 'queued') {
     if (currentStage?.startsWith('container:') === true) {
@@ -216,6 +230,19 @@ function pollMessage(
 
 function showError(error: unknown): void {
   setStatus('failed', error instanceof Error ? error.message : String(error));
+  setButtonBusy(false);
+}
+
+function showRefusal(refusal: ReturnType<typeof describeRefusal>): void {
+  setStatus('failed', refusal.message);
+  if (statusTitle) statusTitle.textContent = refusal.title;
+  if (refusal.runningAuditId !== undefined) {
+    runningAuditLink?.setAttribute(
+      'href',
+      `/dashboard?audit=${encodeURIComponent(refusal.runningAuditId)}`,
+    );
+    runningAuditLink?.classList.remove('hidden');
+  }
   setButtonBusy(false);
 }
 
@@ -377,9 +404,12 @@ function startAudit(targetUrl: string, options: AuditOptions): void {
     body: JSON.stringify({ url: targetUrl, options }),
   })
     .then(async (response) => {
-      const body = (await response.json()) as { readonly id?: string; readonly error?: string };
+      const body = (await response.json().catch(() => ({}))) as Parameters<
+        typeof describeRefusal
+      >[0] & { readonly id?: string };
       if (!response.ok || body.id === undefined) {
-        throw new Error(body.error ?? 'Could not create audit.');
+        showRefusal(describeRefusal(body));
+        return;
       }
       activeAuditId = body.id;
       setStatus('queued', 'Audit queued.');

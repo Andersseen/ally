@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { AuditRun } from '@ally/core';
-import type { AuditJob } from '@ally/runner-core';
-import { createWorkerPersistence } from './worker-client.js';
+import type { AuditJob } from './ports.js';
+import { createWorkerPersistence } from './worker-persistence.js';
 
 function jsonResponse(body: unknown, ok = true, status = 200): Response {
   return { ok, status, json: () => Promise.resolve(body) } as unknown as Response;

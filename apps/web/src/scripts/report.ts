@@ -1,6 +1,7 @@
 import { scoreCaveats } from '@ally/core';
 import './design-system';
 import {
+  aiNotice,
   escapeHtml,
   extrasMarkdown,
   renderAaaFindings,
@@ -13,6 +14,9 @@ import type { ReportExtras } from './report-sections';
 const root = document.querySelector('#report');
 const apiBase = root?.getAttribute('data-api-base') ?? '';
 const id = new URL(window.location.href).searchParams.get('id') ?? '';
+
+const AI_REVIEW_CHECK_MS = 10_000;
+const AI_REVIEW_CHECKS = 30;
 
 interface AuditResultJson extends ReportExtras {
   readonly target: { readonly url: string };
@@ -71,7 +75,7 @@ interface AuditResultJson extends ReportExtras {
 interface AiReviewJson {
   readonly enabled: boolean;
   readonly model?: string;
-  readonly status: 'disabled' | 'pending' | 'completed' | 'failed' | 'unavailable';
+  readonly status: 'disabled' | 'pending' | 'completed' | 'partial' | 'failed' | 'unavailable';
   readonly reviews: readonly {
     readonly status: 'pending' | 'reviewed' | 'failed' | 'skipped';
     readonly task: {
@@ -390,7 +394,7 @@ function renderWcagReview(result: AuditResultJson): string {
   const flagged = reviewed.filter((review) => review.result?.outcome === 'potential-issue');
 
   return `
-    <section class="mt-8" aria-labelledby="wcag-review-heading">
+    <section id="wcag-review" class="mt-8" aria-labelledby="wcag-review-heading">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="wcag-review-heading" class="text-ally-ink text-xl font-bold">WCAG 2.2 A/AA Review</h2>
@@ -404,16 +408,10 @@ function renderWcagReview(result: AuditResultJson): string {
         ${renderMetric('Review coverage', `${escapeHtml(counts.coveragePercent)}% (${escapeHtml(counts.covered)} / ${escapeHtml(wcag.criteria.length)})`, 'success')}
         ${renderMetric('Automatically checked', counts.automated, 'success')}
         ${renderMetric('Behaviorally checked', counts.behavioral, 'accessibility')}
-        ${renderMetric('AI-assisted review', aiReviewMetricValue(ai, reviewed.length), 'activity', ai?.status !== 'completed')}
+        ${renderMetric('AI-assisted review', aiReviewMetricValue(ai, reviewed.length), 'activity', reviewed.length === 0)}
         ${renderMetric('Manual review required', counts.manual, 'file-text')}
       </div>
-      ${
-        ai?.status === 'unavailable'
-          ? `<and-alert class="mt-4 block" variant="default"><and-icon slot="icon" name="info"></and-icon>AI-assisted review unavailable. Deterministic audit results are still complete.</and-alert>`
-          : ai?.status === undefined || ai.status === 'disabled'
-            ? `<and-alert class="mt-4 block" variant="default"><and-icon slot="icon" name="info"></and-icon>AI-assisted review was not requested for this audit, so no Workers AI calls were made. The coverage above reflects automated and behavioral checks only. Enable “AI-assisted WCAG review” before running the next audit to include it.</and-alert>`
-            : ''
-      }
+      ${renderAiNotice(ai)}
       <and-card class="mt-4 block" padded="true">
         <ul class="space-y-3" role="list">
           ${wcag.criteria
@@ -602,9 +600,18 @@ function renderCodeExample(label: string, value: string | undefined): string {
   `;
 }
 
+/** What the reader has to know about the AI review before trusting its numbers. */
+function renderAiNotice(ai: AiReviewJson | undefined): string {
+  const notice = aiNotice(ai);
+  return notice === ''
+    ? ''
+    : `<and-alert class="mt-4 block" variant="default"><and-icon slot="icon" name="info"></and-icon>${escapeHtml(notice)}</and-alert>`;
+}
+
 function aiReviewMetricValue(ai: AiReviewJson | undefined, reviewedCount: number): string {
   switch (ai?.status) {
     case 'completed':
+    case 'partial':
       return String(reviewedCount);
     case 'unavailable':
       return 'Unavailable';
@@ -634,19 +641,39 @@ function renderMetric(label: string, value: unknown, icon: string, muted = false
   `;
 }
 
+async function loadResult(): Promise<AuditResultJson> {
+  const response = await fetch(`${apiBase}/api/audits/${encodeURIComponent(id)}/result`, {
+    credentials: 'include',
+  });
+  if (response.status === 401) throw new Error('Sign in to view this audit report.');
+  if (!response.ok) throw new Error('The report is not available yet.');
+  return (await response.json()) as AuditResultJson;
+}
+
+/** The AI review is added to the report after it is published, so look again for a while. */
+async function waitForAiReview(): Promise<void> {
+  for (let attempt = 0; attempt < AI_REVIEW_CHECKS; attempt += 1) {
+    await new Promise((resolve) => window.setTimeout(resolve, AI_REVIEW_CHECK_MS));
+    const result = await loadResult().catch(() => undefined);
+    if (result === undefined || result.aiReview?.status === 'pending') continue;
+    // Only this section changed: drawing the whole page again would move the reader.
+    const section = document.querySelector('#wcag-review');
+    if (section !== null) section.outerHTML = renderWcagReview(result);
+    return;
+  }
+}
+
 if (id === '') {
   if (root) {
     root.innerHTML =
       '<and-alert variant="destructive"><and-icon slot="icon" name="alert-circle"></and-icon>Missing audit id.</and-alert>';
   }
 } else {
-  fetch(`${apiBase}/api/audits/${id}/result`, { credentials: 'include' })
-    .then(async (response) => {
-      if (response.status === 401) throw new Error('Sign in to view this audit report.');
-      if (!response.ok) throw new Error('The report is not available yet.');
-      return (await response.json()) as AuditResultJson;
+  loadResult()
+    .then((result) => {
+      render(result);
+      if (result.aiReview?.status === 'pending') void waitForAiReview();
     })
-    .then(render)
     .catch((error: unknown) => {
       if (root) {
         root.innerHTML = `<and-alert variant="destructive"><and-icon slot="icon" name="alert-circle"></and-icon>${escapeHtml(error instanceof Error ? error.message : String(error))}</and-alert>`;

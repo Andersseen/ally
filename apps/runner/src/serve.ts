@@ -5,11 +5,11 @@ import {
   chromiumSandboxEnabled,
   executeAuditJob,
   logEvent,
+  createWorkerPersistence,
 } from '@ally/runner-core';
 import type { AuditJob } from '@ally/runner-core';
 import { loadRunnerServeConfig } from './config.ts';
 import { parseJob } from './job.ts';
-import { createWorkerPersistence } from './worker-client.ts';
 
 const config = loadRunnerServeConfig();
 const persistence = createWorkerPersistence({

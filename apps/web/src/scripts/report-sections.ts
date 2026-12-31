@@ -256,3 +256,30 @@ export function extrasMarkdown(result: ReportExtras): readonly string[] {
 
   return lines;
 }
+
+/** What the reader has to know about the AI review, or nothing when it went well. */
+export function aiNotice(
+  ai:
+    | {
+        readonly status: string;
+        readonly reviews: readonly { readonly status: string }[];
+      }
+    | undefined,
+): string {
+  const failed = ai?.reviews.filter((review) => review.status === 'failed').length ?? 0;
+  switch (ai?.status) {
+    case undefined:
+    case 'disabled':
+      return 'AI-assisted review was not requested for this audit, so no Workers AI calls were made. The coverage above reflects automated and behavioral checks only. Enable “AI-assisted WCAG review” before running the next audit to include it.';
+    case 'pending':
+      return 'The AI-assisted review is still running and will appear here. Everything else in this report is final.';
+    case 'partial':
+      return `The AI-assisted review is incomplete: ${String(failed)} of ${String(ai.reviews.length)} questions got no answer. Review those criteria by hand.`;
+    case 'failed':
+      return 'The AI-assisted review failed. The rest of the report is complete.';
+    case 'unavailable':
+      return 'AI-assisted review unavailable. Deterministic audit results are still complete.';
+    default:
+      return '';
+  }
+}

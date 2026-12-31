@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
+  aiNotice,
   extrasMarkdown,
   renderAaaFindings,
   renderManualReview,
@@ -77,5 +78,19 @@ describe('hosted report sections', () => {
     expect(markdown).toContain('Incomplete audit');
     expect(markdown).toContain('- Enhanced contrast');
     expect(markdown).toContain('No problems found in the HTML.');
+  });
+});
+
+describe('aiNotice', () => {
+  test('says how much of a partial review is missing', () => {
+    const reviews = [{ status: 'failed' }, { status: 'reviewed' }, { status: 'reviewed' }];
+    expect(aiNotice({ status: 'partial', reviews })).toContain('1 of 3 questions got no answer');
+  });
+
+  test('never lets a pending or failed review pass for a finished one', () => {
+    for (const status of ['pending', 'failed', 'unavailable', 'disabled']) {
+      expect(aiNotice({ status, reviews: [] }), status).not.toBe('');
+    }
+    expect(aiNotice({ status: 'completed', reviews: [] })).toBe('');
   });
 });

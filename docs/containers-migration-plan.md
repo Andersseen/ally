@@ -30,7 +30,7 @@ the Containers path has run in production for a while.
 - The `/api/runner/*` HTTP contract in `apps/worker/src/index.ts`
   (`claim`/`running`/`stage`/`persisting`/`complete`/`fail`), protected by
   `requireRunnerAuth` / `ALLY_RUNNER_SECRET` — the container calls these
-  exactly the way `apps/runner/src/worker-client.ts` does today. Do not
+  exactly the way `packages/runner-core/src/worker-persistence.ts` does today. Do not
   redesign this API; it already has the right shape.
 - `apps/worker/src/audit-state.ts`, D1 schema, R2 artifact layout.
 
@@ -97,7 +97,7 @@ Docker-anywhere fallback:
 - Add a `start:serve` script to `apps/runner/package.json` running this new
   entrypoint instead of `main.ts`'s loop.
 - The container still authenticates to `/api/runner/*` with
-  `ALLY_RUNNER_SECRET` exactly as `worker-client.ts` does today — that part
+  `ALLY_RUNNER_SECRET` exactly as `worker-persistence.ts` does today — that part
   needs no changes, only the _trigger_ mechanism changes (HTTP push from
   the Worker instead of self-polling a remote queue).
 

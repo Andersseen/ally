@@ -2,13 +2,14 @@ import { describe, expect, test, vi } from 'vitest';
 import { isAllowedUser } from './access.js';
 import { sessionCookie } from './auth.js';
 import type { Env } from './bindings.js';
+import { createLocalDatabase } from './local-bindings.js';
 
 // Both import `cloudflare:` modules, which only exist inside Workers. Nothing here
 // starts a container or a browser.
 vi.mock('@cloudflare/playwright', () => ({ acquire: vi.fn(), connect: vi.fn() }));
 vi.mock('./audit-runner-container.js', () => ({ AuditRunnerContainer: class {} }));
 
-const { default: worker } = await import('./index.js');
+const { default: worker } = await import('./index.ts');
 
 const USER = { id: 'user-1', email: 'user@example.com', name: 'Example', image: null };
 
@@ -17,9 +18,7 @@ function env(overrides: Partial<Env> = {}): Env {
     ALLY_SESSION_SECRET: 'test-session-secret',
     DEV_AUTH_CLIENT_SECRET: 'test-client-secret',
     PUBLIC_WEB_ORIGIN: 'https://ally.example',
-    DB: {
-      prepare: () => ({ bind: () => ({ all: () => Promise.resolve({ results: [] }) }) }),
-    },
+    DB: createLocalDatabase(),
     ...overrides,
   } as unknown as Env;
 }

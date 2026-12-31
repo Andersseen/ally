@@ -1,4 +1,4 @@
-import { constantTimeEqual } from './auth.js';
+import { constantTimeEqual } from './auth.ts';
 
 /**
  * Machine-to-machine trust between the Worker and the standalone Node
