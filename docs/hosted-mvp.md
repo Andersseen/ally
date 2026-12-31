@@ -36,10 +36,11 @@ does — but no longer gates anything.
                    │ Cloudflare API   │   control plane: D1, R2, auth,
                    │ Worker           │   public API — owns all state
                    └────────┬─────────┘
-                            │ produces
-                            ▼
-                        Cloudflare Queue (ally-audit-jobs)
-                            │ HTTP pull consumer
+             ┌──────────────┴──────────────┐
+             │ Queue, one container each   │ asks for work over HTTPS
+             ▼                             ▼
+     Cloudflare Container           a machine of yours
+             └──────────────┬──────────────┘
                             ▼
                   ┌───────────────────┐
                   │  apps/runner      │   execution plane only:
@@ -105,33 +106,44 @@ different `RunnerPersistencePort`/`BrowserProvider` implementations, never
 with different logic — there is no `CloudflareAuditEngine`/`NodeAuditEngine`
 split.
 
-## Job delivery: Cloudflare Queues' HTTP pull consumer
+## Who runs an audit
 
-The runner is a plain Node process outside Cloudflare's own runtime, so it
-consumes the queue through Cloudflare's officially supported pull-consumer
-REST API (`POST .../queues/{id}/messages/pull` and `.../messages/ack`),
-authenticated with a Cloudflare API token scoped to Queues on that one queue.
-This was chosen over a custom leasing endpoint because it gives, for free:
+`ALLY_AUDIT_TARGET` decides it for new audits, and each audit has exactly one place
+(`audits.target`):
 
-- **No double execution** — `visibility_timeout_ms` leases a message; it
-  isn't visible to another puller while leased.
-- **Stranded-job recovery** — a runner that crashes or stalls simply lets
-  its lease expire; the message becomes visible again automatically.
-- **Safe retries** — `max_retries` plus a dead-letter queue bound how many
-  times a bad job is retried before it's set aside for inspection.
+- `cloudflare` (default): the Worker puts the audit on its queue and its own
+  consumer starts a container for it (`apps/runner/src/serve.ts`).
+- `external`: nothing is queued. A machine of yours asks `POST /api/runner/next`
+  (`apps/runner/src/main.ts`), less often while there is nothing to do. See
+  [running audits on a Mac](mac-runner.md).
 
-See `apps/worker/wrangler.jsonc` for the exact `wrangler queues consumer
-http add` configuration, and `apps/runner/src/queue-client.ts` for the
-client. The Worker's producer binding (`env.AUDIT_QUEUE.send`) is unchanged.
+The external path does not use Cloudflare Queues: D1 already holds the state, and a
+single `UPDATE … RETURNING` hands the oldest audit to one runner and no other.
+
+- **A runner that dies.** It says every 30 seconds that it still has the audit. After
+  `ALLY_SILENT_RUNNER_SECONDS` (150) without news, another one takes it, up to
+  `ALLY_EXTERNAL_MAX_ATTEMPTS` (2). Every call names its attempt, so the first runner
+  cannot touch the audit if it wakes up later.
+- **No runner awake.** After 10 minutes the dashboard offers to send the audit to
+  Cloudflare. It changes hands in one statement, so it never runs in both places.
+
+Each audit runs in a process of its own (`run-audit.ts`), which ends, browser
+included, when the audit finishes, is stopped or takes too long.
 
 ## Runner authentication
 
-The runner has no D1/R2 bindings — it reports every state change through
-`/api/runner/*` on the Worker, authenticated by `Authorization: Bearer
-<ALLY_RUNNER_SECRET>` (`apps/worker/src/runner-auth.ts`, constant-time
-compared). This is a second, independent trust boundary from the Cloudflare
-API token used for queue pulling, and from DevAuth/user sessions — never
-reused between the three.
+The runner has no D1/R2 bindings: it reports everything through `/api/runner/*`
+(`apps/worker/src/runner-auth.ts`). The Cloudflare container uses
+`ALLY_RUNNER_SECRET`. Each external runner has its own token, `<name>.<secret>`, made
+with `pnpm runner:create <name>`: D1 keeps a hash, and revoking one leaves the others
+working. Neither is ever used for user sessions.
+
+## Results
+
+Results travel gzipped, in parts of 8 MiB, to
+`audits/<id>/attempt-<n>/audit.json` and `audits/<id>/attempt-<n>/raw/<engine>.json`.
+The final `complete` call only carries the summary. The report keeps the first 100
+findings of each rule and says how many it leaves out. The score counts all of them.
 
 ## Job state machine
 
@@ -219,21 +231,22 @@ To run the Cloudflare-native compatibility spike:
 pnpm --filter @ally/worker run dev:worker
 ```
 
-To run the real standalone runner against a real Cloudflare account (not
-needed for ordinary UI/core development):
+To try an external runner on this machine:
 
 ```bash
-cp apps/runner/.env.example apps/runner/.env   # fill in real values
-pnpm --filter @ally/runner run start
+export ALLY_LOCAL_RUNNER=local.$(openssl rand -hex 32) ALLY_AUDIT_TARGET=external
+pnpm dev
+
+# In another terminal, with the same ALLY_LOCAL_RUNNER:
+ALLY_WORKER_BASE_URL=http://127.0.0.1:8787 ALLY_RUNNER_SECRET=$ALLY_LOCAL_RUNNER \
+  pnpm --filter @ally/runner run start
 ```
 
 ## Setup notes
 
 Replace placeholder Cloudflare resource IDs in `apps/worker/wrangler.jsonc`
 before deployment. See `docs/cloudflare-deployment.md` for the full
-resource-creation and secret-provisioning sequence, including the Queues
-pull-consumer and dead-letter-queue setup, and the runner's Docker
-deployment.
+resource-creation and secret-provisioning sequence.
 
 ## dev-auth preparation
 

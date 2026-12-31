@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Standalone Node process: claims hosted audit jobs from Cloudflare Queues and executes them via @ally/runner-core",
+  "description": "Runs hosted audits: inside a Cloudflare Container, or on a machine of yours that asks for work",
   "license": "Apache-2.0",
   "scripts": {
     "build": "tsc -p tsconfig.json --noEmit",

@@ -5,13 +5,14 @@ import { fileURLToPath } from 'node:url';
 import {
   PlaywrightChromiumBrowserProvider,
   chromiumSandboxEnabled,
-  createWorkerPersistence,
+  createRunnerClient,
   executeAuditJob,
 } from '@ally/runner-core';
 import type { AuditBudgets, NetworkPolicy } from '@ally/runner-core';
 import { handleRequest } from './app.ts';
 import type { AuditJobMessage, Env, QueueMessageBody } from './bindings.ts';
 import { reviewSavedResult } from './ai-review.ts';
+import { sha256Hex } from './runner-auth.ts';
 import { createLocalArtifacts, createLocalDatabase } from './local-bindings.ts';
 
 const HOST = '127.0.0.1';
@@ -30,11 +31,12 @@ export interface LocalDevServer {
  * migrations, and the same `executeAuditJob` as the hosted runner, which reports
  * through the same `/api/runner/*` routes.
  */
-export function createLocalDevServer(
+export async function createLocalDevServer(
   options: { readonly port?: number; readonly host?: string } = {},
 ): Promise<LocalDevServer> {
   const host = options.host ?? HOST;
   const env = localEnv();
+  await registerLocalRunner(env);
 
   const server = createServer((request, response) => {
     void answer(request, response, env).catch((error: unknown) => {
@@ -136,22 +138,32 @@ function localEnv(): Env {
 }
 
 async function runAudit(message: AuditJobMessage, env: Env): Promise<void> {
-  await executeAuditJob(
-    { ...message, attempt: 1 },
-    {
-      browserProvider: new PlaywrightChromiumBrowserProvider({
-        sandbox: chromiumSandboxEnabled(process.env),
-      }),
-      persistence: createWorkerPersistence({
-        baseUrl: IN_PROCESS_ORIGIN,
-        secret: env.ALLY_RUNNER_SECRET ?? '',
-        runnerId: 'local',
-        fetch: (url, init) => handleRequest(new Request(url, init), env),
-      }),
-      budgets: budgetsFromEnv(),
-      networkPolicy: networkPolicyFromEnv(),
-    },
-  );
+  const client = createRunnerClient({
+    baseUrl: IN_PROCESS_ORIGIN,
+    secret: env.ALLY_RUNNER_SECRET ?? '',
+    runnerId: 'local',
+    fetch: (url, init) => handleRequest(new Request(url, init), env),
+  });
+  const job = await client.claim({ ...message, attempt: 1 });
+  if (job === null) return;
+
+  await executeAuditJob(job, {
+    browserProvider: new PlaywrightChromiumBrowserProvider({
+      sandbox: chromiumSandboxEnabled(process.env),
+    }),
+    persistence: client.persistence,
+    budgets: budgetsFromEnv(),
+    networkPolicy: networkPolicyFromEnv(),
+  });
+}
+
+/** `ALLY_LOCAL_RUNNER=<id>.<secret>` lets in an external runner, to try one on this machine. */
+async function registerLocalRunner(env: Env): Promise<void> {
+  const [id, ...secret] = (process.env.ALLY_LOCAL_RUNNER ?? '').split('.');
+  if (id === undefined || id === '') return;
+  await env.DB.prepare(`INSERT INTO runners (id, secret_hash, created_at) VALUES (?, ?, ?)`)
+    .bind(id, await sha256Hex(secret.join('.')), new Date().toISOString())
+    .run();
 }
 
 function budgetsFromEnv(): AuditBudgets {

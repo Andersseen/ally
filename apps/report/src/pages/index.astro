@@ -51,7 +51,11 @@ const { result, isSample } = await loadAudit();
       <Overview result={result} />
       <WcagReviewSection result={result} />
       <EngineContributions engines={result.engines} contributions={result.contributions} />
-      <FindingsSection findings={result.findings} remediations={result.remediations} />
+      <FindingsSection
+        findings={result.findings}
+        remediations={result.remediations}
+        omitted={result.omittedFindings}
+      />
       <ManualReviewSection items={result.manualReview} />
       {result.aaaFindings.length > 0 && <AaaSection findings={result.aaaFindings} />}
       {result.keyboard && <KeyboardSection keyboard={result.keyboard} />}

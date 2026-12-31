@@ -1,0 +1,47 @@
+# What the runner may reach: public addresses, and nothing else.
+#
+# These rules live in the network of the containers, so they work the same on
+# Docker Desktop, OrbStack, Colima and Linux, and leave the machine untouched.
+# The runner has no permission to change them.
+table inet ally
+delete table inet ally
+
+table inet ally {
+  set private4 {
+    type ipv4_addr
+    flags interval
+    elements = {
+      0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16,
+      172.16.0.0/12, 192.0.0.0/24, 192.0.2.0/24, 192.88.99.0/24, 192.168.0.0/16,
+      198.18.0.0/15, 198.51.100.0/24, 203.0.113.0/24, 224.0.0.0/3
+    }
+  }
+
+  chain output {
+    type filter hook output priority filter; policy drop;
+
+    # Inside the container, Docker's DNS included (it answers on 127.0.0.11).
+    oifname "lo" accept
+
+    ip daddr @private4 reject with icmp admin-prohibited
+
+    # Finding the router and the neighbours, which IPv6 does with local addresses.
+    icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-solicit } accept
+
+    # Only global unicast. Leaves out fc00::/7, fe80::/10 and ff00::/8, and the
+    # ranges inside 2000::/3 that wrap an IPv4 address or are reserved.
+    ip6 daddr { 2001::/23, 2001:db8::/32, 2002::/16, 3fff::/20 } reject with icmpv6 admin-prohibited
+    ip6 daddr != 2000::/3 reject with icmpv6 admin-prohibited
+
+    ip protocol { tcp, udp } accept
+    meta nfproto ipv6 meta l4proto { tcp, udp } accept
+  }
+
+  # Nothing comes in that was not asked for.
+  chain input {
+    type filter hook input priority filter; policy drop;
+    iifname "lo" accept
+    ct state established,related accept
+    icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert } accept
+  }
+}

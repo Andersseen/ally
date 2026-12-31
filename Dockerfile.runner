@@ -1,8 +1,7 @@
 # syntax=docker/dockerfile:1
 #
-# Standalone hosted-audit runner. Deploys anywhere that runs a plain Docker
-# image (Coolify, Fly.io, Railway, Cloud Run, a bare VM) — nothing here is
-# specific to one provider.
+# Runs audits: in a Cloudflare Container (src/serve.ts, the default command), or on
+# a machine of yours (src/main.ts, see compose.yaml).
 #
 # Uses local Playwright Chromium (see docs/hosted-mvp.md for why), so the
 # runtime image needs Chromium's OS-level dependencies, not just the Node

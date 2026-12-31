@@ -1,7 +1,13 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import type { SQLInputValue } from 'node:sqlite';
-import type { D1Database, D1PreparedStatement, D1Result, R2Bucket } from './bindings.ts';
+import type {
+  D1Database,
+  D1PreparedStatement,
+  D1Result,
+  R2Bucket,
+  R2HttpMetadata,
+} from './bindings.ts';
 
 const MIGRATIONS = new URL('../migrations/', import.meta.url);
 
@@ -74,29 +80,22 @@ class LocalStatement implements D1PreparedStatement {
 }
 
 export function createLocalArtifacts(): R2Bucket {
-  const objects = new Map<string, { body: ArrayBuffer; contentType?: string }>();
+  const objects = new Map<string, { body: ArrayBuffer; httpMetadata?: R2HttpMetadata }>();
+  const uploads = new Map<string, { httpMetadata?: R2HttpMetadata; parts: ArrayBuffer[] }>();
   /** Small, so that anything that forgets a second page fails here and not in production. */
   const pageSize = 2;
 
   return {
     async put(key, value, options) {
-      const contentType = options?.httpMetadata?.contentType;
-      objects.set(key, {
-        body: await new Response(value).arrayBuffer(),
-        ...(contentType === undefined ? {} : { contentType }),
-      });
+      objects.set(key, { ...options, body: await new Response(value).arrayBuffer() });
     },
     get(key) {
       const object = objects.get(key);
       if (object === undefined) return Promise.resolve(null);
-      const { body, contentType } = object;
-      const response = new Response(body);
-      return Promise.resolve({
-        body: response.body ?? new ReadableStream(),
-        text: () => response.text(),
-        ...(contentType === undefined ? {} : { httpMetadata: { contentType } }),
-      });
+      const body = new Response(object.body).body ?? new ReadableStream();
+      return Promise.resolve({ ...object, body });
     },
+    head: (key) => Promise.resolve(objects.get(key) ?? null),
     delete(keys) {
       for (const key of [keys].flat()) objects.delete(key);
       return Promise.resolve();
@@ -107,6 +106,33 @@ export function createLocalArtifacts(): R2Bucket {
         objects: keys.slice(0, pageSize).map((key) => ({ key })),
         truncated: keys.length > pageSize,
       });
+    },
+    createMultipartUpload(_key, options) {
+      const uploadId = crypto.randomUUID();
+      uploads.set(uploadId, { ...options, parts: [] });
+      return Promise.resolve({ uploadId });
+    },
+    resumeMultipartUpload(key, uploadId) {
+      return {
+        uploadPart(partNumber, value) {
+          const upload = uploads.get(uploadId);
+          if (upload === undefined) return Promise.reject(new Error('Unknown upload.'));
+          upload.parts[partNumber - 1] = value;
+          return Promise.resolve({ partNumber, etag: `part-${String(partNumber)}` });
+        },
+        async complete(parts) {
+          const upload = uploads.get(uploadId);
+          if (upload === undefined) throw new Error('Unknown upload.');
+          uploads.delete(uploadId);
+          const body = await new Blob(
+            parts.map((part) => upload.parts[part.partNumber - 1] ?? new ArrayBuffer(0)),
+          ).arrayBuffer();
+          objects.set(key, {
+            body,
+            ...(upload.httpMetadata === undefined ? {} : { httpMetadata: upload.httpMetadata }),
+          });
+        },
+      };
     },
   };
 }

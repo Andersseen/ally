@@ -6,6 +6,7 @@ import {
   renderManualReview,
   renderMarkupValidation,
   renderMissingEngines,
+  renderOmittedFindings,
 } from './report-sections';
 
 const engines = [
@@ -92,5 +93,20 @@ describe('aiNotice', () => {
       expect(aiNotice({ status, reviews: [] }), status).not.toBe('');
     }
     expect(aiNotice({ status: 'completed', reviews: [] })).toBe('');
+  });
+});
+
+describe('omitted findings', () => {
+  const omittedFindings = {
+    limit: 100,
+    rules: [{ title: 'Low <contrast>', stored: 100, total: 1500 }],
+  };
+
+  test('are announced on the page and in the export', () => {
+    expect(renderOmittedFindings({ omittedFindings })).toContain(
+      'Low &lt;contrast&gt;: showing 100 of 1500',
+    );
+    expect(extrasMarkdown({ omittedFindings }).join('\n')).toContain('showing 100 of 1500');
+    expect(renderOmittedFindings({})).toBe('');
   });
 });

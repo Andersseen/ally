@@ -1,146 +1,112 @@
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { randomBytes } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
+import { describe, expect, test } from 'vitest';
 import type { AuditRun } from '@ally/core';
 import type { AuditJob } from './ports.js';
-import { createWorkerPersistence } from './worker-persistence.js';
+import { createRunnerClient } from './worker-persistence.js';
 
-function jsonResponse(body: unknown, ok = true, status = 200): Response {
-  return { ok, status, json: () => Promise.resolve(body) } as unknown as Response;
+const JOB: AuditJob = { id: 'audit-1', url: 'https://example.com/', attempt: 2 };
+
+interface Call {
+  readonly path: string;
+  readonly headers: Record<string, string>;
+  readonly body: string | Uint8Array;
 }
 
-function fetchSpy(response: Response) {
-  return vi.fn((_url: string, _init?: RequestInit) => Promise.resolve(response));
-}
-
-function firstCall(mock: ReturnType<typeof fetchSpy>) {
-  const call = mock.mock.calls[0];
-  if (call === undefined) throw new Error('fetch was not called');
-  return call;
-}
-
-const JOB: AuditJob = { id: 'audit-1', url: 'https://example.com/', attempt: 1 };
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
-
-describe('createWorkerPersistence', () => {
-  test('every call is authenticated with the runner bearer secret', async () => {
-    const fetchMock = fetchSpy(jsonResponse({}));
-    vi.stubGlobal('fetch', fetchMock);
-
-    const persistence = createWorkerPersistence({
-      baseUrl: 'https://ally.example',
-      secret: 'runner-secret',
-      runnerId: 'runner-1',
-    });
-
-    await persistence.markRunning(JOB);
-
-    const [url, init] = firstCall(fetchMock);
-    expect(url).toBe('https://ally.example/api/runner/audits/audit-1/running');
-    expect((init?.headers as Record<string, string>).authorization).toBe('Bearer runner-secret');
-  });
-
-  test('claim reports "claimed" unless the Worker says the job is terminal', async () => {
-    const persistence = (terminal: boolean) => {
-      vi.stubGlobal('fetch', fetchSpy(jsonResponse({ terminal })));
-      return createWorkerPersistence({
-        baseUrl: 'https://ally.example',
-        secret: 's',
-        runnerId: 'r',
+function client(answer: (path: string) => { status?: number; body?: unknown } = () => ({})) {
+  const calls: Call[] = [];
+  const runner = createRunnerClient({
+    baseUrl: 'https://ally.example',
+    secret: 'runner-secret',
+    runnerId: 'runner-42',
+    fetch: (url, init) => {
+      const path = url.replace('https://ally.example/api/runner/', '');
+      calls.push({
+        path,
+        headers: init.headers as Record<string, string>,
+        body: init.body as string | Uint8Array,
       });
-    };
+      const { status = 200, body = {} } = answer(path);
+      return Promise.resolve(Response.json(body, { status }));
+    },
+  });
+  const sent = (index = 0): unknown => JSON.parse(calls[index]?.body as string);
+  return { ...runner, calls, sent };
+}
 
-    expect(await persistence(false).claim(JOB)).toBe('claimed');
-    expect(await persistence(true).claim(JOB)).toBe('terminal');
+describe('createRunnerClient', () => {
+  test('signs every call and says which attempt it speaks for', async () => {
+    const { persistence, calls } = client();
+    await persistence.markRunning(JOB);
+    expect(calls[0]).toMatchObject({
+      path: 'audits/audit-1/running',
+      headers: { authorization: 'Bearer runner-secret', 'x-ally-attempt': '2' },
+    });
   });
 
-  test('claim sends the runner id', async () => {
-    const fetchMock = fetchSpy(jsonResponse({ terminal: false }));
-    vi.stubGlobal('fetch', fetchMock);
-    const persistence = createWorkerPersistence({
-      baseUrl: 'https://ally.example',
-      secret: 's',
-      runnerId: 'runner-42',
-    });
-
-    await persistence.claim(JOB);
-
-    const [, init] = firstCall(fetchMock);
-    expect(JSON.parse(init?.body as string)).toEqual({ runnerId: 'runner-42' });
+  test('takes the attempt number the Worker gives when it claims', async () => {
+    const { claim, sent } = client(() => ({ body: { terminal: false, attempt: 7 } }));
+    expect(await claim(JOB)).toEqual({ ...JOB, attempt: 7 });
+    expect(sent()).toEqual({ runnerId: 'runner-42' });
+    expect(await client(() => ({ body: { terminal: true } })).claim(JOB)).toBeNull();
   });
 
-  test('reportStage forwards stage/status/durationMs', async () => {
-    const fetchMock = fetchSpy(jsonResponse({}));
-    vi.stubGlobal('fetch', fetchMock);
-    const persistence = createWorkerPersistence({
-      baseUrl: 'https://ally.example',
-      secret: 's',
-      runnerId: 'r',
-    });
+  test('asks for work and accepts that there is none', async () => {
+    const load = { active: 1, capacity: 2 };
+    const busy = client(() => ({ body: { job: JOB } }));
+    expect(await busy.next(load)).toEqual(JOB);
+    expect(busy.sent()).toEqual(load);
+    expect(await client(() => ({ body: { job: null } })).next(load)).toBeNull();
+  });
 
+  test('knows a lost audit from a failed connection', async () => {
+    expect(await client().keep(JOB)).toBe(true);
+    expect(await client(() => ({ status: 409 })).keep(JOB)).toBe(false);
+    await expect(client(() => ({ status: 503 })).keep(JOB)).rejects.toThrow('HTTP 503');
+  });
+
+  test('reports stages and failures', async () => {
+    const { persistence, sent } = client();
     await persistence.reportStage(JOB, { stage: 'axe-core', status: 'ok', durationMs: 120 });
-
-    const [url, init] = firstCall(fetchMock);
-    expect(url).toBe('https://ally.example/api/runner/audits/audit-1/stage');
-    expect(JSON.parse(init?.body as string)).toEqual({
-      stage: 'axe-core',
-      status: 'ok',
-      durationMs: 120,
-    });
+    await persistence.fail(JOB, 'ssrf-blocked', 'Blocked.');
+    expect(sent(0)).toEqual({ stage: 'axe-core', status: 'ok', durationMs: 120 });
+    expect(sent(1)).toEqual({ category: 'ssrf-blocked', message: 'Blocked.' });
   });
 
-  test('complete sends the result and flattens the raw map into an object', async () => {
-    const fetchMock = fetchSpy(jsonResponse({}));
-    vi.stubGlobal('fetch', fetchMock);
-    const persistence = createWorkerPersistence({
-      baseUrl: 'https://ally.example',
-      secret: 's',
-      runnerId: 'r',
-    });
-
+  test('uploads each file compressed and in parts, and then completes', async () => {
+    // Random bytes do not compress, so this needs more than one part of 8 MiB.
+    const noise = randomBytes(9 * 1024 * 1024).toString('base64');
     const run = {
-      result: { schemaVersion: 2 },
-      raw: new Map([['axe-core', { violations: [] }]]),
+      result: { score: { value: 9 }, summary: {}, coverage: {}, findings: ['only in the file'] },
+      raw: new Map<string, unknown>([['axe-core', noise]]),
     } as unknown as AuditRun;
 
+    let failed = false;
+    const { persistence, calls, sent } = client((path) => {
+      if (path.includes('/part') && !failed) {
+        failed = true;
+        return { status: 502 };
+      }
+      const part = new URLSearchParams(path.split('?')[1]).get('part');
+      return { body: { uploadId: 'u1', partNumber: Number(part), etag: `e${part ?? ''}` } };
+    });
     await persistence.complete(JOB, run);
 
-    const [url, init] = firstCall(fetchMock);
-    expect(url).toBe('https://ally.example/api/runner/audits/audit-1/complete');
-    expect(JSON.parse(init?.body as string)).toEqual({
-      result: { schemaVersion: 2 },
-      raw: { 'axe-core': { violations: [] } },
+    const partsOf = (name: string) =>
+      calls.filter((call) => call.path.includes(`/part?name=${encodeURIComponent(name)}`));
+    const raw = partsOf('raw/axe-core.json').slice(1); // The first one failed and was sent again.
+    expect(raw.length).toBeGreaterThan(1);
+    const joined = Buffer.concat(raw.map((call) => call.body as Uint8Array));
+    // Not `toBe(noise)`: a difference would print 12 MB.
+    expect(JSON.parse(gunzipSync(joined).toString()) === noise).toBe(true);
+
+    const [audit] = partsOf('audit.json');
+    expect(JSON.parse(gunzipSync(audit?.body as Uint8Array).toString())).toEqual(run.result);
+
+    // The files travel apart, so this stays small whatever the page.
+    expect(calls.at(-1)?.path).toBe('audits/audit-1/complete');
+    expect(sent(calls.length - 1)).toEqual({
+      result: { score: { value: 9 }, summary: {}, coverage: {} },
     });
-  });
-
-  test('fail sends the category and message', async () => {
-    const fetchMock = fetchSpy(jsonResponse({}));
-    vi.stubGlobal('fetch', fetchMock);
-    const persistence = createWorkerPersistence({
-      baseUrl: 'https://ally.example',
-      secret: 's',
-      runnerId: 'r',
-    });
-
-    await persistence.fail(JOB, 'ssrf-blocked', 'Blocked.');
-
-    const [url, init] = firstCall(fetchMock);
-    expect(url).toBe('https://ally.example/api/runner/audits/audit-1/fail');
-    expect(JSON.parse(init?.body as string)).toEqual({
-      category: 'ssrf-blocked',
-      message: 'Blocked.',
-    });
-  });
-
-  test('throws with the action and status on a non-ok response', async () => {
-    vi.stubGlobal('fetch', fetchSpy(jsonResponse({}, false, 503)));
-    const persistence = createWorkerPersistence({
-      baseUrl: 'https://ally.example',
-      secret: 's',
-      runnerId: 'r',
-    });
-
-    await expect(persistence.markPersisting(JOB)).rejects.toThrow(/persisting.*HTTP 503/);
   });
 });

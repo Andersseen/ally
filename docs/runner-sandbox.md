@@ -51,3 +51,6 @@ proxy inside the runner (`packages/net-guard/src/egress-proxy.ts`), which
 resolves the name, refuses private and reserved addresses, and connects to the
 address it checked. That covers redirects, iframes, images, `fetch` and
 WebSockets. Service workers, QUIC and WebRTC are disabled.
+
+On a machine of yours, a firewall around the whole container backs it up. See
+[running audits on a Mac](mac-runner.md#the-network).

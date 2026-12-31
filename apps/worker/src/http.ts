@@ -47,11 +47,25 @@ export function withCors(response: Response, request: Request, env: Env): Respon
   headers.set('access-control-allow-headers', 'content-type');
   headers.set('access-control-allow-credentials', 'true');
   headers.set('vary', 'Origin');
+  return withHeaders(response, headers);
+}
+
+/** The same answer with other headers. */
+export function withHeaders(response: Response, headers: Headers): Response {
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
     headers,
+    ...keepEncoding(headers.get('content-encoding')),
   });
+}
+
+/**
+ * The Workers runtime compresses a body that has a `content-encoding`. This tells
+ * it that the body already is. Node ignores it.
+ */
+export function keepEncoding(encoding: string | null | undefined): object {
+  return encoding === null || encoding === undefined ? {} : { encodeBody: 'manual' };
 }
 
 function allowedOrigin(origin: string | null, env: Env): string {

@@ -174,9 +174,9 @@ sign in -> submit URL -> queued -> runner claims it -> engines run
 ```
 
 Cloudflare (`apps/web` + `apps/worker`) is the control plane: sign-in, the
-public API, D1 metadata, R2 artifacts. A standalone Node process
-(`apps/runner`) is the execution plane: it claims jobs from a Cloudflare
-Queue and runs the exact same pipeline described below, through
+public API, D1 metadata, R2 artifacts. `apps/runner` is the execution plane:
+in a Cloudflare Container, or on [a machine of yours](docs/mac-runner.md) that
+asks for work, it runs the exact same pipeline described below, through
 `@ally/audit-runner`, via `@ally/runner-core`. It never touches D1 or R2
 directly, and it protects the hosted service from SSRF with a DNS-aware
 proxy that every browser connection goes through (`@ally/net-guard`).

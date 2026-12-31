@@ -1,25 +1,14 @@
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import {
-  PlaywrightChromiumBrowserProvider,
-  chromiumSandboxEnabled,
-  executeAuditJob,
-  logEvent,
-  createWorkerPersistence,
-} from '@ally/runner-core';
+import { createRunnerClient, logEvent } from '@ally/runner-core';
 import type { AuditJob } from '@ally/runner-core';
-import { loadRunnerServeConfig } from './config.ts';
+import { loadExecutionConfig } from './config.ts';
 import { parseJob } from './job.ts';
+import { runAudit } from './run-audit.ts';
 
-const config = loadRunnerServeConfig();
-const persistence = createWorkerPersistence({
-  baseUrl: config.workerBaseUrl,
-  secret: config.runnerSecret,
-  runnerId: config.runnerId,
-});
-const browserProvider = new PlaywrightChromiumBrowserProvider({
-  sandbox: chromiumSandboxEnabled(process.env),
-});
+/** The runner inside a Cloudflare Container: the Worker sends it one audit over HTTP. */
+const config = loadExecutionConfig();
+const client = createRunnerClient(config.worker);
 
 const server = createServer((request, response) => {
   void handle(request, response).catch((error: unknown) => {
@@ -30,7 +19,7 @@ const server = createServer((request, response) => {
 
 server.listen(config.healthPort, () => {
   logEvent('info', 'runner_http_server_listening', {
-    runnerId: config.runnerId,
+    runnerId: config.worker.runnerId,
     port: config.healthPort,
   });
 });
@@ -60,12 +49,12 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 }
 
 async function runOne(job: AuditJob): Promise<void> {
-  try {
-    await executeAuditJob(job, { browserProvider, persistence, budgets: config.budgets });
-  } catch (error) {
-    logEvent('error', 'job_execution_threw', { auditId: job.id, error: errorMessage(error) });
-    throw error;
+  const claimed = await client.claim(job);
+  if (claimed === null) {
+    logEvent('info', 'job_already_terminal', { auditId: job.id });
+    return;
   }
+  await runAudit(claimed, { client, ...config });
 }
 
 function readJson(request: IncomingMessage): Promise<unknown> {
@@ -95,9 +84,9 @@ function sendJson(response: ServerResponse, status: number, body: unknown): void
 }
 
 function close(signal: NodeJS.Signals): void {
-  logEvent('info', 'shutdown_requested', { runnerId: config.runnerId, signal });
+  logEvent('info', 'shutdown_requested', { runnerId: config.worker.runnerId, signal });
   server.close(() => {
-    logEvent('info', 'runner_http_server_stopped', { runnerId: config.runnerId });
+    logEvent('info', 'runner_http_server_stopped', { runnerId: config.worker.runnerId });
   });
 }
 

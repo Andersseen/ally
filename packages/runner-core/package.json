@@ -24,7 +24,8 @@
     "@ally/audit-runner": "workspace:*",
     "@ally/browser": "workspace:*",
     "@ally/core": "workspace:*",
-    "@ally/net-guard": "workspace:*"
+    "@ally/net-guard": "workspace:*",
+    "@ally/reporter-json": "workspace:*"
   },
   "devDependencies": {
     "@ally/config": "workspace:*",

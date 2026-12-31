@@ -2,6 +2,8 @@ import { scoreCaveats } from '@ally/core';
 import type { ListedScore } from '@ally/core';
 import { describeRefusal } from './audit-refusal';
 import './design-system';
+import { describeRunners } from './runner-status';
+import type { RunnersBody } from './runner-status';
 
 const form = document.querySelector('#audit-form');
 const input = document.querySelector('#audit-url');
@@ -18,6 +20,10 @@ const statusIcon = document.querySelector('#status-icon');
 const stopButton = document.querySelector<HTMLElement & { disabled?: boolean }>('#stop-button');
 const reportLink = document.querySelector('#report-link');
 const runningAuditLink = document.querySelector('#running-audit-link');
+const runnerStatus = document.querySelector('#runner-status');
+const cloudflareButton = document.querySelector<HTMLElement & { disabled?: boolean }>(
+  '#cloudflare-button',
+);
 const targetPanel = document.querySelector('#target-panel');
 const button = document.querySelector<HTMLElement & { disabled?: boolean; loading?: boolean }>(
   '#run-button',
@@ -83,6 +89,8 @@ async function refreshAuth(): Promise<void> {
       setAuditAccess(true);
       void loadRecentAudits();
       resumeLinkedAudit();
+      void loadRunners();
+      window.setInterval(() => void loadRunners(), 30_000);
       return;
     }
 
@@ -91,6 +99,19 @@ async function refreshAuth(): Promise<void> {
   } catch {
     setAuditAccess(false);
     redirectToAuth();
+  }
+}
+
+async function loadRunners(): Promise<void> {
+  if (runnerStatus === null || document.hidden) return;
+  try {
+    const response = await fetch(`${apiBase}/api/runners`, { credentials: 'include' });
+    if (!response.ok) return;
+    const { state, text } = describeRunners((await response.json()) as RunnersBody);
+    runnerStatus.textContent = state === 'offline' ? `⚠ ${text}` : text;
+    runnerStatus.classList.remove('hidden');
+  } catch {
+    // The dashboard works without knowing this.
   }
 }
 
@@ -120,6 +141,7 @@ function setStatus(status: HostedAuditStatus, text: string): void {
   if (message) message.textContent = text;
   stopButton?.classList.toggle('hidden', isTerminalStatus(status));
   runningAuditLink?.classList.add('hidden');
+  cloudflareButton?.classList.add('hidden');
 
   const group = stepGroup(status);
   if (statusTitle) statusTitle.textContent = statusTitleFor(group);
@@ -186,10 +208,13 @@ async function poll(id: string, attempt = 0): Promise<void> {
     readonly status: HostedAuditStatus;
     readonly currentStage?: string | null;
     readonly lastError?: string | null;
+    readonly canSendToCloudflare?: boolean;
   };
 
   if (stageMessage) stageMessage.textContent = humanizeStage(audit.currentStage);
   setStatus(audit.status, pollMessage(audit.status, attempt, audit.currentStage, audit.lastError));
+
+  cloudflareButton?.classList.toggle('hidden', audit.canSendToCloudflare !== true);
 
   if (audit.status === 'completed' && reportLink instanceof HTMLElement) {
     reportLink.setAttribute('href', `/reports?id=${encodeURIComponent(id)}`);
@@ -222,7 +247,7 @@ function pollMessage(
       return 'Runner container is starting. First runs can take a few minutes.';
     }
     return attempt >= STALE_QUEUE_POLLS
-      ? 'Still queued — no runner has picked this up yet. Confirm a runner is deployed and processing the queue.'
+      ? 'Still queued. No runner has picked it up yet.'
       : 'Queued. Waiting for a runner to pick it up.';
   }
   return 'Audit is running.';
@@ -465,6 +490,26 @@ stopButton?.addEventListener('click', () => {
     .catch(showError)
     .finally(() => {
       stopButton.disabled = false;
+    });
+});
+
+cloudflareButton?.addEventListener('click', () => {
+  if (activeAuditId === null || cloudflareButton.disabled === true) return;
+  const id = activeAuditId;
+  cloudflareButton.disabled = true;
+  void fetch(`${apiBase}/api/audits/${encodeURIComponent(id)}/send-to-cloudflare`, {
+    method: 'POST',
+    credentials: 'include',
+  })
+    .then(async (response) => {
+      if (response.ok) return;
+      // Usually the runner took it in the meantime. The next poll shows it.
+      const body = (await response.json().catch(() => ({}))) as { readonly error?: string };
+      if (stageMessage) stageMessage.textContent = body.error ?? 'Cloudflare did not take it.';
+    })
+    .catch(showError)
+    .finally(() => {
+      cloudflareButton.disabled = false;
     });
 });
 

@@ -30,6 +30,7 @@
   "devDependencies": {
     "@ally/config": "workspace:*",
     "@ally/fixtures": "workspace:*",
+    "@ally/runner": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",

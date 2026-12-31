@@ -3,9 +3,12 @@ import { isTerminalStatus, nextState } from './audit-state.ts';
 import {
   ACTIVE_STATUSES,
   AUDIT_COLUMNS,
+  OFFER_CLOUDFLARE_AFTER_MS,
+  artifactPrefix,
   deleteArtifacts,
   expireInactiveAudits,
   findAudit,
+  optionsOf,
   readOptions,
   refundUsage,
   toAuditJson,
@@ -13,9 +16,9 @@ import {
 import type { AuditRow } from './audit-store.ts';
 import type { AuthSession } from './auth.ts';
 import type { Env } from './bindings.ts';
-import { JSON_HEADERS, firstLine, json, log, readJsonObject } from './http.ts';
-import { auditsEnabled, limitsOf } from './limits.ts';
-import type { Limits } from './limits.ts';
+import { JSON_HEADERS, firstLine, json, keepEncoding, log, readJsonObject } from './http.ts';
+import { activeLimit, auditTarget, auditsEnabled, limitsOf } from './limits.ts';
+import type { AuditTarget, Limits } from './limits.ts';
 
 const AUDIT_LIST_LIMIT = 20;
 
@@ -43,18 +46,20 @@ export async function createAudit(
   const limits = limitsOf(env);
   const windowStart = new Date(now.getTime() - limits.windowMs).toISOString();
   const options = readOptions(body?.options);
+  const target = auditTarget(env);
 
   // One statement, so two requests at the same time cannot both take the last slot.
   const insert = env.DB.prepare(
-    `INSERT INTO audits (id, url, options, status, attempt, created_at, updated_at, owner_user_id, owner_email)
-     SELECT ?, ?, ?, 'queued', 0, ?, ?, ?, ?
+    `INSERT INTO audits (id, url, options, target, status, attempt, created_at, updated_at, owner_user_id, owner_email)
+     SELECT ?, ?, ?, ?, 'queued', 0, ?, ?, ?, ?
      WHERE (SELECT COUNT(*) FROM audit_usage WHERE owner_user_id = ? AND created_at >= ?) < ?
        AND (SELECT COUNT(*) FROM audit_usage WHERE created_at >= ?) < ?
-       AND (SELECT COUNT(*) FROM audits WHERE status IN ${ACTIVE_STATUSES}) < ?`,
+       AND (SELECT COUNT(*) FROM audits WHERE target = ? AND status IN ${ACTIVE_STATUSES}) < ?`,
   ).bind(
     id,
     normalized.url,
     JSON.stringify(options),
+    target,
     timestamp,
     timestamp,
     session.user.id,
@@ -64,14 +69,19 @@ export async function createAudit(
     limits.userWindow,
     windowStart,
     limits.globalWindow,
-    limits.active,
+    target,
+    activeLimit(limits, target),
   );
   const count = env.DB.prepare(
     `INSERT INTO audit_usage (audit_id, owner_user_id, created_at)
      SELECT id, owner_user_id, created_at FROM audits WHERE id = ?`,
   ).bind(id);
   const [inserted] = await env.DB.batch([insert, count]);
-  if (inserted?.meta?.changes !== 1) return explainRefusal(env, session, limits, windowStart);
+  if (inserted?.meta?.changes !== 1)
+    return explainRefusal(env, session, limits, windowStart, target);
+
+  // An external runner asks for it. Only Cloudflare has to be told.
+  if (target === 'external') return json({ id, status: 'queued' }, 202);
 
   try {
     await env.AUDIT_QUEUE.send({ id, url: normalized.url, options });
@@ -95,6 +105,7 @@ async function explainRefusal(
   session: AuthSession,
   limits: Limits,
   windowStart: string,
+  target: AuditTarget,
 ): Promise<Response> {
   // The quota first: when it is used up, waiting for the running audit is no help.
   const freesAt =
@@ -112,10 +123,10 @@ async function explainRefusal(
   }
 
   const running = await env.DB.prepare(
-    `SELECT id FROM audits WHERE status IN ${ACTIVE_STATUSES}
+    `SELECT id FROM audits WHERE target = ? AND status IN ${ACTIVE_STATUSES}
      ORDER BY owner_user_id = ? DESC, created_at LIMIT 1`,
   )
-    .bind(session.user.id)
+    .bind(target, session.user.id)
     .first<{ readonly id: string }>();
   // Someone else's audit is not this user's to see, so only their own is named.
   const own = running === null ? null : await findAudit(running.id, env, session.user.id);
@@ -188,8 +199,13 @@ export async function getAuditResult(
   const object = await env.ARTIFACTS.get(row.artifact_key);
   if (object === null) return json({ error: 'Audit artifact is missing' }, 404);
 
+  const { contentType, contentEncoding } = object.httpMetadata ?? {};
   return new Response(object.body, {
-    headers: { 'content-type': object.httpMetadata?.contentType ?? JSON_HEADERS['content-type'] },
+    headers: {
+      'content-type': contentType ?? JSON_HEADERS['content-type'],
+      ...(contentEncoding === undefined ? {} : { 'content-encoding': contentEncoding }),
+    },
+    ...keepEncoding(contentEncoding),
   });
 }
 
@@ -216,6 +232,52 @@ export async function cancelAudit(id: string, env: Env, session: AuthSession): P
   return json({ status: next });
 }
 
+/** For an audit whose machine is not answering. It changes hands, it is not copied. */
+export async function sendToCloudflare(
+  id: string,
+  env: Env,
+  session: AuthSession,
+): Promise<Response> {
+  const row = await findAudit(id, env, session.user.id);
+  if (row === null) return json({ error: 'Audit not found' }, 404);
+  if (!auditsEnabled(env)) {
+    return json({ code: 'paused', error: 'New audits are paused on this deployment.' }, 503);
+  }
+
+  const now = new Date();
+  const limits = limitsOf(env);
+  const update = await env.DB.prepare(
+    `UPDATE audits SET target = 'cloudflare', updated_at = ?
+     WHERE id = ? AND target = 'external' AND status = 'queued' AND updated_at <= ?
+       AND (SELECT COUNT(*) FROM audits
+            WHERE target = 'cloudflare' AND status IN ${ACTIVE_STATUSES}) < ?`,
+  )
+    .bind(
+      now.toISOString(),
+      id,
+      new Date(now.getTime() - OFFER_CLOUDFLARE_AFTER_MS).toISOString(),
+      limits.active,
+    )
+    .run();
+  if (update.meta?.changes !== 1) {
+    return json({ error: 'This audit cannot be sent to Cloudflare right now.' }, 409);
+  }
+
+  const options = optionsOf(row);
+  try {
+    await env.AUDIT_QUEUE.send({ id, url: row.url, ...(options === undefined ? {} : { options }) });
+  } catch (error) {
+    log('error', 'enqueue_failed', { auditId: id, error: firstLine(error) });
+    await env.DB.prepare(
+      `UPDATE audits SET target = 'external', updated_at = ? WHERE id = ? AND status = 'queued'`,
+    )
+      .bind(row.updated_at, id)
+      .run();
+    return json({ code: 'unavailable', error: 'Cloudflare did not take the audit.' }, 503);
+  }
+  return json({ status: 'queued', target: 'cloudflare' });
+}
+
 export async function deleteAudit(id: string, env: Env, session: AuthSession): Promise<Response> {
   const row = await findAudit(id, env, session.user.id);
   if (row === null) return json({ error: 'Audit not found' }, 404);
@@ -225,7 +287,7 @@ export async function deleteAudit(id: string, env: Env, session: AuthSession): P
 
   // The files first: if this fails halfway the audit is still listed and can be
   // deleted again. Its row in `audit_usage` stays, so the quota does not move.
-  await deleteArtifacts(id, env);
+  await deleteArtifacts(artifactPrefix(id), env);
   await env.DB.prepare(`DELETE FROM audits WHERE id = ?`).bind(id).run();
 
   return new Response(null, { status: 204 });

@@ -32,6 +32,14 @@ export interface ReportExtras {
     readonly target?: TargetJson;
   }[];
   readonly markupValidation?: MarkupJson;
+  readonly omittedFindings?: {
+    readonly limit: number;
+    readonly rules: readonly {
+      readonly title: string;
+      readonly stored: number;
+      readonly total: number;
+    }[];
+  };
 }
 
 interface MarkupIssueJson {
@@ -230,6 +238,11 @@ export function extrasMarkdown(result: ReportExtras): readonly string[] {
 
   if (missing !== undefined) lines.push(`> **Incomplete audit.** ${missing}`, '');
 
+  const omitted = omittedLines(result);
+  if (omitted.length > 0) {
+    lines.push('Not every element is listed:', '', ...omitted.map((line) => `- ${line}`), '');
+  }
+
   if (review.length > 0) {
     lines.push(`## Manual review (${String(review.length)}, not scored)`, '');
     for (const item of review) lines.push(`- [ ] ${item.title} — ${details(item)}`);
@@ -282,4 +295,18 @@ export function aiNotice(
     default:
       return '';
   }
+}
+
+/** Which findings the report leaves out, because their rule broke too many times. */
+export function omittedLines(result: Pick<ReportExtras, 'omittedFindings'>): readonly string[] {
+  return (result.omittedFindings?.rules ?? []).map(
+    (rule) => `${rule.title}: showing ${String(rule.stored)} of ${String(rule.total)}`,
+  );
+}
+
+export function renderOmittedFindings(result: Pick<ReportExtras, 'omittedFindings'>): string {
+  const lines = omittedLines(result);
+  return lines.length === 0
+    ? ''
+    : `<and-alert class="mt-3 block" variant="default"><and-icon slot="icon" name="info"></and-icon><div>This page breaks some rules so many times that not every element is listed. The score counts all of them.<ul class="mt-2 list-disc pl-5">${lines.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul></div></and-alert>`;
 }
