@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plants for small flats</title>
+    <style>
+      body {
+        margin: 0;
+        background: #ffffff;
+        color: #1f2937;
+        font-family: system-ui, sans-serif;
+      }
+      main {
+        margin: 0 auto;
+        max-width: 48rem;
+        padding: 1.5rem;
+      }
+      .price {
+        background: #ffffff;
+        color: #9aa0a6;
+      }
+      .buy {
+        background: #a7d3b5;
+        color: #ffffff;
+        border: 0;
+        padding: 0.5rem 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      The page behind the public sample report: a small shop with the problems real
+      shops have. `scripts/create-sample-report.ts` audits it.
+    -->
+    <main>
+      <h1>Plants for small flats</h1>
+      <form action="/search" method="get">
+        <input name="query" type="text" />
+        <button type="submit"><span aria-hidden="true">🔍</span></button>
+      </form>
+      <h2>Monstera</h2>
+      <img
+        src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="
+        width="120"
+        height="120"
+      />
+      <p class="price">24 € with the pot</p>
+      <button class="buy" type="button">Add to basket</button>
+      <h2>Snake plant</h2>
+      <img
+        src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="
+        width="120"
+        height="120"
+      />
+      <p class="price">18 € with the pot</p>
+      <button class="buy" type="button">Add to basket</button>
+      <h4>Delivery</h4>
+      <p>We deliver on weekdays.</p>
+      <div role="button" tabindex="0"></div>
+    </main>
+  </body>
+</html>

@@ -48,8 +48,8 @@ describe('remediationFor', () => {
       }),
     );
 
-    expect(result.confidence).toBe('high');
-    expect(result.goodExample).toContain('alt=');
+    expect(result?.confidence).toBe('high');
+    expect(result?.goodExample).toContain('alt=');
   });
 
   test('uses manual-review guidance for potential keyboard traps', () => {
@@ -72,17 +72,18 @@ describe('remediationFor', () => {
     expect(familyOf(finding({ sources: resultFixtureSource('potential-trap') }))).toBe(
       'keyboard-cycle',
     );
-    expect(result.confidence).toBe('manual-review');
-    expect(result.steps.join(' ')).toMatch(/modal|Escape/i);
+    expect(result?.confidence).toBe('manual-review');
+    expect(result?.steps.join(' ')).toMatch(/modal|Escape/i);
   });
 
-  test('falls back without pretending there is a certain fix', () => {
-    const result = remediationFor(finding({}));
-    expect(result.confidence).toBe('manual-review');
+  test('says nothing when it has no specific advice', () => {
+    expect(remediationFor(finding({}))).toBeUndefined();
+    expect(remediateFindings([finding({ id: 'ally-0020' })])).toEqual({});
   });
 
   test('returns a record keyed by finding id', () => {
-    expect(remediateFindings([finding({ id: 'ally-0020' })])).toHaveProperty('ally-0020');
+    const known = finding({ id: 'ally-0020', sources: resultFixtureSource('potential-trap') });
+    expect(remediateFindings([known])).toHaveProperty('ally-0020');
   });
 });
 

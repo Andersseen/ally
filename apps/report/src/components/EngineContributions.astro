@@ -1,5 +1,6 @@
 ---
 import type { AuditResult } from '@ally/core';
+import { failureText } from '@ally/report-ui';
 import { formatDuration } from '../lib/format.js';
 
 interface Props {
@@ -85,9 +86,17 @@ const byId = new Map(contributions.map((contribution) => [contribution.engineId,
                 </div>
               </dl>
             ) : (
-              <p class="mt-2 rounded border border-red-300 bg-red-50 px-3 py-2 font-mono text-sm break-words text-red-950 dark:border-red-500/50 dark:bg-red-950/40 dark:text-red-100">
-                {run.error.message}
-              </p>
+              <div class="mt-2 rounded border border-red-300 bg-red-50 px-3 py-2 text-sm break-words text-red-950 dark:border-red-500/50 dark:bg-red-950/40 dark:text-red-100">
+                <p>{failureText(run.error).summary}</p>
+                {failureText(run.error).trace !== undefined && (
+                  <details class="mt-1">
+                    <summary>Technical details</summary>
+                    <pre class="mt-1 font-mono text-xs break-all whitespace-pre-wrap">
+                      <code>{failureText(run.error).trace}</code>
+                    </pre>
+                  </details>
+                )}
+              </div>
             )}
 
             {run.status === 'ok' && run.notes && run.notes.length > 0 && (

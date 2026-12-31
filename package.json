@@ -14,7 +14,8 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "test": "turbo run test",
-    "test:e2e": "pnpm build && pnpm run e2e:prepare && pnpm --filter @ally/report test:e2e",
+    "test:e2e": "pnpm build && pnpm run e2e:prepare && pnpm --filter @ally/report --filter @ally/web test:e2e",
+    "sample:create": "pnpm build && node scripts/create-sample-report.ts",
     "e2e:prepare": "node scripts/prepare-e2e.ts",
     "wcag:sync": "pnpm --filter @ally/wcag run sync",
     "ai:smoke": "pnpm --filter @ally/worker run test -- ai-review",
@@ -31,7 +32,7 @@
     "deploy:web": "PUBLIC_SITE_URL=https://ally.andersseen.dev PUBLIC_ALLY_API_BASE=https://ally.andersseen.dev PUBLIC_UMAMI_URL=https://umami.andersseen.dev/script.js PUBLIC_UMAMI_WEBSITE_ID=ade5376e-baba-4f88-b4b7-dab4ef7d97b3 pnpm run build:web:production && pnpm --dir apps/worker exec wrangler pages deploy ../web/dist --project-name ally-audit-web --branch main --commit-dirty=true",
     "deploy:web:analog": "PUBLIC_SITE_URL=https://ally.andersseen.dev PUBLIC_ALLY_API_BASE=https://ally.andersseen.dev PUBLIC_UMAMI_URL=https://umami.andersseen.dev/script.js PUBLIC_UMAMI_WEBSITE_ID=ade5376e-baba-4f88-b4b7-dab4ef7d97b3 pnpm --filter @ally/web-analog build && pnpm --dir apps/worker exec wrangler pages deploy ../web-analog/dist/client --project-name ally-audit-web-analog --branch main --commit-dirty=true",
     "deploy:worker:dry-run": "pnpm --filter @ally/worker run deploy:dry-run",
-    "e2e:install": "playwright install chromium",
+    "e2e:install": "playwright install chromium firefox webkit",
     "runner:create": "node --experimental-strip-types scripts/create-runner.ts",
     "clean": "turbo run clean && rm -rf node_modules/.cache .turbo"
   },

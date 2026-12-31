@@ -47,7 +47,20 @@ const CRITERION_CODE = /(?:^|\.)((?:[1-4])_(?:\d{1,2})_(?:\d{1,2}))(?:\.|$)/;
  * Pure by contract: no browser, no clock, no I/O.
  */
 export function normalizeHtmlCsResults(raw: HtmlCsRawOutput): readonly NormalizedFinding[] {
-  return raw.messages.map((message, index) => toFinding(message, index + 1));
+  return raw.messages
+    .filter((message) => !isUrlInUrlField(message))
+    .map((message, index) => toFinding(message, index + 1));
+}
+
+/**
+ * HTML_CodeSniffer lets `autocomplete="url"` go in an email field and not in a URL
+ * field, which is where HTML wants it.
+ */
+function isUrlInUrlField({ message, target }: HtmlCsMessage): boolean {
+  return (
+    message.includes('does not belong to Url control group') &&
+    /\stype="url"/i.test(target?.html ?? '')
+  );
 }
 
 export function countHtmlCsMessages(raw: HtmlCsRawOutput): number {

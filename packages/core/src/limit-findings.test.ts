@@ -37,7 +37,14 @@ describe('limitFindings', () => {
     ]);
     expect(limited.omittedFindings).toEqual({
       limit: 3,
-      rules: [{ title: 'Title of color-contrast', stored: 3, total: 7 }],
+      rules: [
+        {
+          key: 'contrast:axe-core:color-contrast',
+          title: 'Title of color-contrast',
+          stored: 3,
+          total: 7,
+        },
+      ],
     });
     expect(Object.keys(limited.remediations ?? {})).toHaveLength(5);
   });

@@ -34,8 +34,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
+      - name: Install browsers
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
 
       - name: Typecheck
         run: pnpm typecheck
@@ -63,6 +63,7 @@ jobs:
         run: |
           pnpm run e2e:prepare
           pnpm --filter @ally/report test:e2e --trace off
+          pnpm --filter @ally/web test:e2e --trace off
 
   runner-image:
     name: Runner image (${{ matrix.arch }})

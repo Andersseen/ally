@@ -29,6 +29,12 @@ export const FIXTURE_PAGES: readonly FixturePage[] = [
     expects: 'Few or no findings — a control for false positives.',
   },
   {
+    id: 'sample',
+    file: 'sample.html',
+    title: 'Plants for small flats',
+    expects: 'A bit of everything. The public sample report is made from it.',
+  },
+  {
     id: 'missing-label',
     file: 'missing-label.html',
     title: 'Missing names',

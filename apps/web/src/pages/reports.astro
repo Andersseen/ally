@@ -6,7 +6,7 @@ const apiBase = import.meta.env.PUBLIC_ALLY_API_BASE ?? 'http://127.0.0.1:8787';
 ---
 
 <BaseLayout title="Ally report">
-  <main class="shell" and-layout="vertical gap:xl">
+  <main id="main" class="shell" and-layout="vertical gap:xl">
     <header class="topbar" and-layout="horizontal align:center justify:between gap:md wrap:wrap">
       <a class="brand-mark" href="/">
         <span class="brand-icon" aria-hidden="true">
@@ -15,19 +15,17 @@ const apiBase = import.meta.env.PUBLIC_ALLY_API_BASE ?? 'http://127.0.0.1:8787';
         <span>Ally</span>
       </a>
       <div and-layout="horizontal align:center gap:sm wrap:wrap" data-print-hide>
-        <and-button href="/dashboard" variant="outline" size="sm">
-          <and-icon name="arrow-right" size="15"></and-icon>
-          New audit
-        </and-button>
+        <a class="plain-control" href="/dashboard">New audit</a>
         <ThemeToggle />
       </div>
     </header>
 
-    <section id="report" class="py-8" data-api-base={apiBase} aria-live="polite">
+    <section id="report" class="py-8" data-api-base={apiBase}>
+      <h1 class="sr-only">Report</h1>
       <and-card padded="true">
         <div and-layout="horizontal align:center gap:sm">
           <and-icon name="loader" size="18"></and-icon>
-          <p class="text-ally-muted">Loading report...</p>
+          <p class="text-ally-muted" role="status">Loading report...</p>
         </div>
       </and-card>
     </section>

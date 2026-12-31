@@ -4,6 +4,7 @@ import { describeRefusal } from './audit-refusal';
 import './design-system';
 import { describeRunners } from './runner-status';
 import type { RunnersBody } from './runner-status';
+import { renderStatus } from './status-tag';
 
 const form = document.querySelector('#audit-form');
 const input = document.querySelector('#audit-url');
@@ -25,9 +26,7 @@ const cloudflareButton = document.querySelector<HTMLElement & { disabled?: boole
   '#cloudflare-button',
 );
 const targetPanel = document.querySelector('#target-panel');
-const button = document.querySelector<HTMLElement & { disabled?: boolean; loading?: boolean }>(
-  '#run-button',
-);
+const button = document.querySelector<HTMLButtonElement>('#run-button');
 const recentAuditsEmpty = document.querySelector('#recent-audits-empty');
 const recentAuditsList = document.querySelector('#recent-audits-list');
 const authLogout = document.querySelector<HTMLElement & { disabled?: boolean; loading?: boolean }>(
@@ -38,6 +37,7 @@ const apiBase = form?.getAttribute('data-api-base') ?? '';
 let isAuthenticated = false;
 /** The audit the status panel and stop button currently track, if any. */
 let activeAuditId: string | null = null;
+let recentAudits: readonly AuditListItem[] = [];
 
 /**
  * The backend's full lifecycle. The UI groups these onto four visible
@@ -76,6 +76,8 @@ interface AuditListItem {
   readonly updatedAt: string;
   readonly startedAt?: string | null;
   readonly completedAt?: string | null;
+  /** What it was run with. Audits from before this was stored do not have it. */
+  readonly options?: AuditOptions;
   readonly summary?: ListedScore & { readonly score: number | null };
 }
 
@@ -131,7 +133,7 @@ function setAuditAccess(canAudit: boolean): void {
   targetPanel?.setAttribute('aria-disabled', String(!canAudit));
   if (auditLockMessage) {
     auditLockMessage.textContent = canAudit
-      ? 'Your session is active. This audit will be billed to the protected Cloudflare project.'
+      ? 'Any page that opens without signing in.'
       : 'Sign in to unlock hosted audits.';
   }
 }
@@ -274,7 +276,7 @@ function showRefusal(refusal: ReturnType<typeof describeRefusal>): void {
 function setButtonBusy(isBusy: boolean): void {
   if (button) {
     button.disabled = isBusy;
-    button.loading = isBusy;
+    button.setAttribute('aria-busy', String(isBusy));
   }
 }
 
@@ -296,6 +298,7 @@ async function loadRecentAudits(): Promise<void> {
 }
 
 function renderRecentAudits(audits: readonly AuditListItem[]): void {
+  recentAudits = audits;
   if (recentAuditsList === null || recentAuditsEmpty === null) return;
 
   if (audits.length === 0) {
@@ -318,7 +321,6 @@ function recentAuditRow(audit: AuditListItem): string {
   const isDone = audit.status === 'completed';
   const caveats = isDone && audit.summary !== undefined ? scoreCaveats(audit.summary) : [];
   const isTerminal = isTerminalStatus(audit.status);
-  const badgeVariant = audit.status === 'failed' ? 'destructive' : isDone ? 'default' : 'secondary';
   const hostname = safeHostname(audit.url);
   const dateLabel = auditDateLabel(audit);
   const reportHref = `/reports?id=${encodeURIComponent(audit.id)}`;
@@ -331,7 +333,7 @@ function recentAuditRow(audit: AuditListItem): string {
     : `<button type="button" class="${buttonClass}" data-cancel-audit="${escapeHtml(audit.id)}">Stop</button>`;
 
   const rerunControl = isTerminal
-    ? `<button type="button" class="${buttonClass}" data-rerun-audit="${escapeHtml(audit.url)}">Re-run</button>`
+    ? `<button type="button" class="${buttonClass}" data-rerun-audit="${escapeHtml(audit.id)}">Re-run</button>`
     : '';
 
   const deleteControl = isTerminal
@@ -354,7 +356,7 @@ function recentAuditRow(audit: AuditListItem): string {
         ${caveats.map((caveat) => `<span class="block text-xs">${escapeHtml(caveat)}</span>`).join('')}
       </div>
       <div class="flex flex-wrap items-center gap-2 md:justify-end">
-        <and-badge variant="${badgeVariant}">${escapeHtml(audit.status)}</and-badge>
+        ${renderStatus(audit.status)}
         ${
           isDone
             ? `<a class="inline-flex items-center rounded-md border border-slate-400 px-3 py-1.5 text-sm font-semibold hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ally-primary)] dark:border-slate-600 dark:hover:bg-slate-800" href="${reportHref}">View report</a>`
@@ -451,25 +453,36 @@ form?.addEventListener('submit', (event) => {
     return;
   }
 
-  startAudit(input.value, {
-    keyboard: keyboardOption instanceof HTMLInputElement ? keyboardOption.checked : true,
-    recommendations:
-      recommendationsOption instanceof HTMLInputElement ? recommendationsOption.checked : false,
-    markupValidation: markupOption instanceof HTMLInputElement ? markupOption.checked : false,
-    aiReview: aiReviewOption instanceof HTMLInputElement ? aiReviewOption.checked : false,
-  });
+  startAudit(input.value, chosenOptions());
 });
 
-function rerunAudit(targetUrl: string): void {
+function chosenOptions(): AuditOptions {
+  const checked = (option: Element | null): boolean =>
+    option instanceof HTMLInputElement && option.checked;
+  return {
+    keyboard: checked(keyboardOption),
+    recommendations: checked(recommendationsOption),
+    markupValidation: checked(markupOption),
+    aiReview: checked(aiReviewOption),
+  };
+}
+
+function showOptions(options: AuditOptions): void {
+  const show = (option: Element | null, value: boolean): void => {
+    if (option instanceof HTMLInputElement) option.checked = value;
+  };
+  show(keyboardOption, options.keyboard);
+  show(recommendationsOption, options.recommendations);
+  show(markupOption, options.markupValidation);
+  show(aiReviewOption, options.aiReview);
+}
+
+/** The same audit again, so that its report can say what changed. */
+function rerunAudit(audit: AuditListItem): void {
   if (!isAuthenticated) return;
-  if (input instanceof HTMLInputElement) input.value = targetUrl;
-  startAudit(targetUrl, {
-    keyboard: keyboardOption instanceof HTMLInputElement ? keyboardOption.checked : true,
-    recommendations:
-      recommendationsOption instanceof HTMLInputElement ? recommendationsOption.checked : false,
-    markupValidation: markupOption instanceof HTMLInputElement ? markupOption.checked : false,
-    aiReview: aiReviewOption instanceof HTMLInputElement ? aiReviewOption.checked : false,
-  });
+  if (input instanceof HTMLInputElement) input.value = audit.url;
+  if (audit.options !== undefined) showOptions(audit.options);
+  startAudit(audit.url, audit.options ?? chosenOptions());
   statusPanel?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
@@ -527,9 +540,10 @@ recentAuditsList?.addEventListener('click', (event) => {
   }
 
   const rerunTarget = event.target.closest('[data-rerun-audit]');
-  const rerunUrl = rerunTarget?.getAttribute('data-rerun-audit');
-  if (rerunUrl !== null && rerunUrl !== undefined) {
-    rerunAudit(rerunUrl);
+  const rerunId = rerunTarget?.getAttribute('data-rerun-audit');
+  const rerun = recentAudits.find((audit) => audit.id === rerunId);
+  if (rerun !== undefined) {
+    rerunAudit(rerun);
     return;
   }
 

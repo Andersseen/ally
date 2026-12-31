@@ -36,6 +36,8 @@ export interface QualwebTestResult {
   readonly description?: string;
   readonly resultCode?: string;
   readonly elements?: readonly QualwebElement[];
+  /** For a rule about a CSS property, its value. */
+  readonly attributes?: readonly string[];
 }
 
 export interface QualwebSuccessCriterion {
@@ -88,6 +90,17 @@ const DEFAULT_SEVERITY: Severity = 'moderate';
 const BEST_PRACTICE_SEVERITY: Severity = 'minor';
 
 /**
+ * QualWeb looks for the unit `in`, inches, anywhere in a font size and finds it in
+ * `inherit`. Every site with Tailwind has that in its headings.
+ */
+function isFailure(assertion: QualwebAssertion, result: QualwebTestResult): boolean {
+  if (result.verdict !== 'failed') return false;
+  const sizes = result.attributes ?? [];
+  const hasNoUnit = sizes.length > 0 && sizes.every((size) => !/\d/.test(size));
+  return !(assertion.code === 'QW-WCAG-T28' && hasNoUnit);
+}
+
+/**
  * Translates QualWeb module reports into Ally findings.
  *
  * Only `failed` results become findings. `warning` is QualWeb's "needs human
@@ -104,7 +117,7 @@ export function normalizeQualwebResults(raw: QualwebRawOutput): readonly Normali
   for (const module of raw.modules) {
     for (const assertion of Object.values(module.assertions)) {
       for (const result of assertion.results ?? []) {
-        if (result.verdict !== 'failed') continue;
+        if (!isFailure(assertion, result)) continue;
 
         // QualWeb groups several elements under one result when they fail the
         // same way; Ally splits them so each element is its own finding.
@@ -131,7 +144,7 @@ export function countQualwebFailures(modules: readonly QualwebModuleReport[]): n
   for (const module of modules) {
     for (const assertion of Object.values(module.assertions)) {
       for (const result of assertion.results ?? []) {
-        if (result.verdict !== 'failed') continue;
+        if (!isFailure(assertion, result)) continue;
         total += Math.max(1, result.elements?.length ?? 0);
       }
     }

@@ -80,7 +80,7 @@ report states what it is not every time it shows it.
 
 ```bash
 pnpm install
-pnpm e2e:install     # one-time Chromium download for Playwright
+pnpm e2e:install     # one-time browser download for Playwright
 pnpm check           # format, lint, typecheck, unit tests, build, e2e
 ```
 
@@ -376,20 +376,21 @@ It only navigates. It does not click, and does not press Enter, Space or Escape.
 
 ## Commands
 
-| Command           | What it does                                         |
-| ----------------- | ---------------------------------------------------- |
-| `pnpm ally <url>` | Audit a page and build its report                    |
-| `pnpm ally serve` | Run audits from a local page in your browser         |
-| `pnpm dev`        | Astro report in watch mode                           |
-| `pnpm build`      | Build every package and the report, in order         |
-| `pnpm test`       | Unit tests (Vitest)                                  |
-| `pnpm test:e2e`   | Build fixtures audits, then Playwright report tests  |
-| `pnpm typecheck`  | Type-check every package independently               |
-| `pnpm lint`       | ESLint, type-aware, including `.astro`               |
-| `pnpm format`     | Prettier                                             |
-| `pnpm check`      | The full local quality gate                          |
-| `pnpm wcag:sync`  | Dev-time W3C source freshness check and dataset diff |
-| `pnpm ai:smoke`   | Deterministic Worker AI provider smoke tests         |
+| Command              | What it does                                         |
+| -------------------- | ---------------------------------------------------- |
+| `pnpm ally <url>`    | Audit a page and build its report                    |
+| `pnpm ally serve`    | Run audits from a local page in your browser         |
+| `pnpm dev`           | Astro report in watch mode                           |
+| `pnpm build`         | Build every package and the report, in order         |
+| `pnpm test`          | Unit tests (Vitest)                                  |
+| `pnpm test:e2e`      | Playwright tests of the report and the web app       |
+| `pnpm sample:create` | Audit the sample page again for `/sample`            |
+| `pnpm typecheck`     | Type-check every package independently               |
+| `pnpm lint`          | ESLint, type-aware, including `.astro`               |
+| `pnpm format`        | Prettier                                             |
+| `pnpm check`         | The full local quality gate                          |
+| `pnpm wcag:sync`     | Dev-time W3C source freshness check and dataset diff |
+| `pnpm ai:smoke`      | Deterministic Worker AI provider smoke tests         |
 
 ### WCAG dataset freshness
 
@@ -419,6 +420,11 @@ so they test the report rather than the engines.
 Ally also audits its own report with its own axe adapter, and fails if the
 report has any moderate-or-worse violation. That check has already caught one
 real bug.
+
+The web app gets the same treatment: `apps/web/e2e` opens every screen in
+Chromium, Firefox and WebKit against a mocked API, then audits each one with all
+the engines, in light and dark, at 390 and 1,280 pixels. Any A or AA failure
+breaks the build.
 
 ### Benchmark fixtures
 

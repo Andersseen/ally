@@ -140,12 +140,7 @@ const presentEngines = [...new Set(findings.flatMap((finding) => finding.engineI
             >
               Show all findings
             </button>
-            <p
-              class="text-sm text-slate-700 dark:text-slate-300"
-              role="status"
-              data-filter-status
-              data-total={findings.length}
-            >
+            <p class="text-sm text-slate-700 dark:text-slate-300" role="status" data-filter-status>
               Showing {findings.length} of {findings.length} findings
             </p>
           </div>
@@ -175,64 +170,7 @@ const presentEngines = [...new Set(findings.flatMap((finding) => finding.engineI
 </section>
 
 <script>
-  /**
-   * Finding filters.
-   *
-   * Vanilla DOM, no framework: the report is a static artifact and this is the
-   * only interactive part of it. Every finding is already in the HTML, so the
-   * page is complete before this script runs and remains usable if it never
-   * does.
-   */
-  const form = document.querySelector<HTMLFormElement>('[data-finding-filters]');
-  const list = document.querySelector<HTMLElement>('[data-finding-list]');
-  const status = document.querySelector<HTMLElement>('[data-filter-status]');
-  const emptyMessage = document.querySelector<HTMLElement>('[data-empty-message]');
+  import { wireFindingFilters } from '@ally/report-ui';
 
-  if (form && list && status) {
-    const findings = Array.from(list.querySelectorAll<HTMLElement>('[data-finding]'));
-    const total = Number(status.dataset['total'] ?? findings.length);
-
-    const checkedValues = (name: string): Set<string> =>
-      new Set(
-        Array.from(
-          form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`),
-          (input) => input.value,
-        ),
-      );
-
-    const apply = (): void => {
-      const severities = checkedValues('severity');
-      const standards = checkedValues('standard');
-      const levels = checkedValues('level');
-      const engines = checkedValues('engine');
-
-      let visible = 0;
-
-      for (const finding of findings) {
-        const engineIds = (finding.dataset['engines'] ?? '').split(' ').filter(Boolean);
-
-        const matches =
-          severities.has(finding.dataset['severity'] ?? '') &&
-          standards.has(finding.dataset['standard'] ?? '') &&
-          levels.has(finding.dataset['level'] ?? 'none') &&
-          engineIds.some((engineId) => engines.has(engineId));
-
-        finding.hidden = !matches;
-        if (matches) visible += 1;
-      }
-
-      status.textContent = `Showing ${visible} of ${total} findings`;
-      if (emptyMessage) emptyMessage.hidden = visible !== 0;
-    };
-
-    form.addEventListener('change', apply);
-    form.querySelector<HTMLButtonElement>('[data-reset-filters]')?.addEventListener('click', () => {
-      for (const input of form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')) {
-        input.checked = true;
-      }
-      apply();
-    });
-
-    apply();
-  }
+  wireFindingFilters(document);
 </script>

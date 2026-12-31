@@ -1,124 +1,33 @@
 import { scoreCaveats } from '@ally/core';
+import { failureText, wireFindingFilters } from '@ally/report-ui';
 import './design-system';
+import { previousAudit, renderComparison } from './report-comparison';
+import { renderFindings } from './report-findings';
+import { toMarkdown } from './report-markdown';
 import {
   aiNotice,
   escapeHtml,
-  extrasMarkdown,
   renderAaaFindings,
   renderManualReview,
   renderMarkupValidation,
-  renderMissingEngines,
-  renderOmittedFindings,
 } from './report-sections';
-import type { ReportExtras } from './report-sections';
+import { renderSummary } from './report-summary';
+import type { AiReviewJson, AuditResultJson } from './report-types';
+import { renderTag } from './status-tag';
 
 const root = document.querySelector('#report');
 const apiBase = root?.getAttribute('data-api-base') ?? '';
+/** The public sample is a file of the site: no sign-in and no API. */
+const samplePath = root?.getAttribute('data-sample') ?? undefined;
 const id = new URL(window.location.href).searchParams.get('id') ?? '';
 
 const AI_REVIEW_CHECK_MS = 10_000;
 const AI_REVIEW_CHECKS = 30;
 
-interface AuditResultJson extends ReportExtras {
-  readonly target: { readonly url: string };
-  readonly options?: {
-    readonly recommendations?: boolean;
-    readonly markupValidation?: boolean;
-    readonly aiReview?: boolean;
-  };
-  readonly finishedAt: string;
-  readonly score: { readonly value: number; readonly version?: number };
-  readonly summary: { readonly uniqueFindings: number };
-  readonly coverage: {
-    readonly enginesSucceeded: number;
-    readonly enginesConfigured: number;
-    readonly keyboardAnalysis: string;
-  };
-  readonly engines?: readonly {
-    readonly status: 'ok' | 'failed';
-    readonly engine: { readonly name: string };
-    readonly findingCount?: number;
-    readonly error?: { readonly message: string };
-  }[];
-  readonly findings?: readonly {
-    readonly id: string;
-    readonly severity: string;
-    readonly engineIds: readonly string[];
-    readonly title: string;
-    readonly description?: string;
-    readonly target?: {
-      readonly label?: string;
-      readonly path?: string;
-      readonly selector?: string;
-      readonly tagName?: string;
-      readonly html?: string;
-    };
-  }[];
-  readonly remediations?: Record<string, RemediationJson>;
-  readonly aiReview?: AiReviewJson;
-  readonly wcagReview?: {
-    readonly standard: {
-      readonly name: string;
-      readonly version: string;
-      readonly levels: readonly string[];
-      readonly datasetRevision: string;
-    };
-    readonly criteria: readonly {
-      readonly criterion: { readonly id: string; readonly title: string; readonly level: string };
-      readonly statuses: readonly string[];
-      readonly automatedFindingCount: number;
-      readonly aiReviewCount: number;
-      readonly manualReviewRequired: boolean;
-    }[];
-  };
-}
-
-interface AiReviewJson {
-  readonly enabled: boolean;
-  readonly model?: string;
-  readonly status: 'disabled' | 'pending' | 'completed' | 'partial' | 'failed' | 'unavailable';
-  readonly reviews: readonly {
-    readonly status: 'pending' | 'reviewed' | 'failed' | 'skipped';
-    readonly task: {
-      readonly id: string;
-      readonly criterion: string;
-      readonly rule: {
-        readonly title: string;
-        readonly level: string;
-        readonly reviewGoal: string;
-      };
-      readonly evidenceRefs: readonly string[];
-    };
-    readonly result?: {
-      readonly outcome: string;
-      readonly confidence: string;
-      readonly summary: string;
-      readonly suggestedReview?: string;
-    };
-    readonly error?: string;
-  }[];
-}
-
-interface RemediationJson {
-  readonly confidence: string;
-  readonly summary: string;
-  readonly why: string;
-  readonly steps: readonly string[];
-  readonly goodExample?: string;
-  readonly badExample?: string;
-  readonly references?: readonly {
-    readonly label: string;
-    readonly url: string;
-  }[];
-}
-
 function render(result: AuditResultJson): void {
-  const findings = result.findings ?? [];
   const engines = result.engines ?? [];
-  const remediations = result.remediations ?? {};
   const recommendationsRequested = result.options?.recommendations === true;
   const aiReviewRequested = result.options?.aiReview === true;
-  const remediationCount = Object.keys(remediations).length;
 
   if (root) {
     root.innerHTML = `
@@ -130,34 +39,27 @@ function render(result: AuditResultJson): void {
         Audited ${escapeHtml(new Date(result.finishedAt).toUTCString())}
       </p>
       <p class="text-ally-muted mt-1 text-sm">
-        Recommendations ${recommendationsRequested ? `enabled (${escapeHtml(remediationCount)} fixes)` : 'not requested'}${
+        Recommendations ${recommendationsRequested ? `requested` : 'not requested'}${
           result.options?.markupValidation === true ? ' · Markup validation enabled' : ''
         }${aiReviewRequested ? ' · AI-assisted review enabled' : ''}
       </p>
 
       <div class="mt-4 flex flex-wrap gap-2" data-print-hide>
-        <and-button id="export-json" type="button" variant="outline" size="sm">
-          <and-icon name="file-text" size="15"></and-icon>
-          Export JSON
-        </and-button>
-        <and-button id="export-md" type="button" variant="outline" size="sm">
-          <and-icon name="file-text" size="15"></and-icon>
-          Export Markdown
-        </and-button>
-        <and-button id="export-pdf" type="button" variant="outline" size="sm">
-          <and-icon name="file-text" size="15"></and-icon>
-          Export PDF
-        </and-button>
+        <button id="export-json" type="button" class="plain-control">Export JSON</button>
+        <button id="export-md" type="button" class="plain-control">Export Markdown</button>
+        <button id="export-pdf" type="button" class="plain-control">Export PDF</button>
       </div>
+
+      ${renderSummary(result)}
+      <div id="comparison"></div>
 
       <div class="report-grid mt-6" and-motion="fade-in-up" and-motion-trigger="enter">
         ${renderMetric('Score', `${escapeHtml(result.score.value)} / 100`, 'activity')}
         ${renderMetric('Unique findings', result.summary.uniqueFindings, 'file-text')}
-        ${renderMetric('Engines', `${escapeHtml(result.coverage.enginesSucceeded)} / ${escapeHtml(result.coverage.enginesConfigured)}`, 'success')}
-        ${renderMetric('Keyboard', result.coverage.keyboardAnalysis, 'accessibility')}
+        ${renderMetric('Engines', `${escapeHtml(result.coverage.enginesSucceeded)} / ${escapeHtml(result.coverage.enginesConfigured)}`, result.coverage.enginesSucceeded < result.coverage.enginesConfigured ? 'warning' : 'success')}
+        ${renderMetric('Keyboard', keyboardLabel(result.coverage.keyboardAnalysis), 'accessibility')}
       </div>
 
-      ${renderMissingEngines(result)}
       ${renderScoringVersion(result)}
 
       <and-alert class="mt-6 block" variant="default">
@@ -165,59 +67,49 @@ function render(result: AuditResultJson): void {
         Automated testing only. This report does not establish WCAG conformance, and manual review is still required.
       </and-alert>
 
+      ${renderFindings(result)}
+      ${renderManualReview(result)}
+
       ${renderWcagReview(result)}
 
       <section class="mt-8" aria-labelledby="engine-runs-heading">
         <h2 id="engine-runs-heading" class="text-ally-ink text-xl font-bold">Engine runs</h2>
         <and-card class="mt-3 block" padded="true">
-          ${engines
-            .map(
-              (run) => `
-                <article class="engine-row py-4">
-                  <div class="flex flex-wrap items-center justify-between gap-3">
-                    <h3 class="text-ally-ink font-semibold">${escapeHtml(run.engine.name)}</h3>
-                    <and-badge variant="${run.status === 'ok' ? 'default' : 'destructive'}">${escapeHtml(run.status)}</and-badge>
-                  </div>
-                  <p class="text-ally-muted mt-2 text-sm">
-                    ${
-                      run.status === 'ok'
-                        ? `${escapeHtml(run.findingCount)} normalized findings`
-                        : escapeHtml(run.error?.message ?? 'The engine failed.')
-                    }
-                  </p>
-                </article>
-              `,
-            )
-            .join('')}
+          ${engines.map(renderEngine).join('')}
         </and-card>
       </section>
 
-      <section class="mt-8" aria-labelledby="findings-heading">
-        <h2 id="findings-heading" class="text-ally-ink text-xl font-bold">Findings</h2>
-        ${
-          recommendationsRequested
-            ? remediationCount === 0
-              ? `<and-alert class="mt-3 block" variant="default"><and-icon slot="icon" name="info"></and-icon>No deterministic fix recommendations were available for this audit.</and-alert>`
-              : ''
-            : `<and-alert class="mt-3 block" variant="default"><and-icon slot="icon" name="info"></and-icon>Fix recommendations were not requested for this audit. Enable “Recommendations” before running the next audit to include them.</and-alert>`
-        }
-        ${renderOmittedFindings(result)}
-        <div class="mt-3" and-motion="fade-in-up" and-motion-trigger="enter">
-          ${
-            findings.length === 0
-              ? '<and-card padded="true"><p class="text-ally-muted">No automated findings were reported.</p></and-card>'
-              : `<ul class="space-y-3" role="list">${findings.map((finding) => renderFinding(finding, remediations[finding.id])).join('')}</ul>`
-          }
-        </div>
-      </section>
-
-      ${renderManualReview(result)}
       ${renderAaaFindings(result)}
       ${renderMarkupValidation(result)}
     `;
 
     wireExportButtons(result);
+    wireFindingFilters(root);
   }
+}
+
+function renderEngine(run: NonNullable<AuditResultJson['engines']>[number]): string {
+  const failure = failureText(run.error);
+  return `
+    <div class="engine-row py-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h3 class="text-ally-ink font-semibold">${escapeHtml(run.engine.name)}</h3>
+        ${run.status === 'ok' ? renderTag('success', 'Completed') : renderTag('danger', 'Failed')}
+      </div>
+      ${
+        run.status === 'ok'
+          ? `<p class="text-ally-muted mt-2 text-sm">${escapeHtml(run.findingCount ?? 0)} findings, before joining the ones other engines also found</p>`
+          : `<p class="mt-2 break-words text-sm">${escapeHtml(failure.summary)}</p>${
+              failure.trace === undefined
+                ? ''
+                : `<details class="mt-2 text-sm">
+                    <summary class="cursor-pointer">Technical details</summary>
+                    <pre class="mt-1 whitespace-pre-wrap break-all font-mono text-xs"><code>${escapeHtml(failure.trace)}</code></pre>
+                  </details>`
+            }`
+      }
+    </div>
+  `;
 }
 
 /** Says so when the number was computed by an older methodology. */
@@ -270,123 +162,6 @@ function downloadBlob(filename: string, content: string, mimeType: string): void
   URL.revokeObjectURL(url);
 }
 
-function toMarkdown(result: AuditResultJson): string {
-  const findings = result.findings ?? [];
-  const engines = result.engines ?? [];
-  const remediations = result.remediations ?? {};
-  const wcag = result.wcagReview;
-  const ai = result.aiReview;
-
-  const lines: string[] = [];
-
-  lines.push(`# Accessibility audit — ${result.target.url}`);
-  lines.push('');
-  lines.push(`Audited ${new Date(result.finishedAt).toUTCString()}`);
-  lines.push('');
-  lines.push(
-    '> Automated testing only. This report does not establish WCAG conformance, and manual review is still required.',
-  );
-  lines.push('');
-
-  lines.push('## Summary');
-  lines.push('');
-  lines.push('| Metric | Value |');
-  lines.push('| --- | --- |');
-  lines.push(`| Score | ${result.score.value} / 100 |`);
-  lines.push(`| Unique findings | ${result.summary.uniqueFindings} |`);
-  lines.push(
-    `| Engines | ${result.coverage.enginesSucceeded} / ${result.coverage.enginesConfigured} |`,
-  );
-  lines.push(`| Keyboard | ${result.coverage.keyboardAnalysis} |`);
-  lines.push('');
-
-  if (wcag !== undefined) {
-    lines.push(`## WCAG ${wcag.standard.version} ${wcag.standard.levels.join('/')} Review`);
-    lines.push('');
-    lines.push(`Dataset ${wcag.standard.datasetRevision} · AI review ${ai?.status ?? 'disabled'}`);
-    lines.push('');
-    lines.push('| Criterion | Level | Status | Automated evidence | AI reviews | Manual review |');
-    lines.push('| --- | --- | --- | --- | --- | --- |');
-    for (const criterion of wcag.criteria) {
-      lines.push(
-        `| ${criterion.criterion.id} ${criterion.criterion.title} | ${criterion.criterion.level} | ${criterion.statuses.join(', ') || '—'} | ${criterion.automatedFindingCount} | ${criterion.aiReviewCount} | ${criterion.manualReviewRequired ? 'Yes' : 'No'} |`,
-      );
-    }
-    lines.push('');
-
-    const flagged = (ai?.reviews ?? []).filter(
-      (review) => review.status === 'reviewed' && review.result?.outcome === 'potential-issue',
-    );
-    if (flagged.length > 0) {
-      lines.push('### AI-flagged potential issues');
-      lines.push('');
-      for (const review of flagged) {
-        lines.push(
-          `- **${review.task.criterion} ${review.task.rule.title}** (confidence: ${review.result?.confidence}) — ${review.result?.summary}`,
-        );
-      }
-      lines.push('');
-    }
-  }
-
-  lines.push('## Engine runs');
-  lines.push('');
-  for (const run of engines) {
-    lines.push(
-      run.status === 'ok'
-        ? `- **${run.engine.name}**: ok, ${run.findingCount ?? 0} normalized findings`
-        : `- **${run.engine.name}**: failed — ${run.error?.message ?? 'unknown error'}`,
-    );
-  }
-  lines.push('');
-
-  lines.push(`## Findings (${findings.length})`);
-  lines.push('');
-  if (findings.length === 0) {
-    lines.push('No automated findings were reported.');
-    lines.push('');
-  }
-  for (const finding of findings) {
-    lines.push(`### ${finding.title}`);
-    lines.push('');
-    lines.push(`Severity: ${finding.severity} · Engines: ${finding.engineIds.join(', ')}`);
-    lines.push('');
-    if (finding.description !== undefined && finding.description !== '') {
-      lines.push(finding.description);
-      lines.push('');
-    }
-    const selector = finding.target?.selector ?? finding.target?.path;
-    if (selector !== undefined && selector !== '') {
-      lines.push(`Element: \`${selector}\``);
-      lines.push('');
-    }
-
-    const remediation = remediations[finding.id];
-    if (remediation !== undefined) {
-      lines.push(`**Fix recommendation** (confidence: ${remediation.confidence})`);
-      lines.push('');
-      lines.push(remediation.summary);
-      lines.push('');
-      lines.push(remediation.why);
-      lines.push('');
-      for (const [index, step] of remediation.steps.entries()) {
-        lines.push(`${index + 1}. ${step}`);
-      }
-      lines.push('');
-      if (remediation.references !== undefined && remediation.references.length > 0) {
-        for (const reference of remediation.references) {
-          lines.push(`- [${reference.label}](${reference.url})`);
-        }
-        lines.push('');
-      }
-    }
-  }
-
-  lines.push(...extrasMarkdown(result));
-
-  return lines.join('\n');
-}
-
 function renderWcagReview(result: AuditResultJson): string {
   const wcag = result.wcagReview;
   const ai = result.aiReview;
@@ -402,9 +177,7 @@ function renderWcagReview(result: AuditResultJson): string {
           <h2 id="wcag-review-heading" class="text-ally-ink text-xl font-bold">WCAG 2.2 A/AA Review</h2>
           <p class="text-ally-muted mt-1 text-sm">Dataset ${escapeHtml(wcag.standard.datasetRevision)}</p>
         </div>
-        <and-badge variant="${ai?.status === 'completed' ? 'default' : ai?.status === 'failed' || ai?.status === 'unavailable' ? 'destructive' : 'secondary'}">
-          AI ${escapeHtml(ai?.status ?? 'disabled')}
-        </and-badge>
+        ${renderAiStatus(ai?.status)}
       </div>
       <div class="report-grid mt-4">
         ${renderMetric('Review coverage', `${escapeHtml(counts.coveragePercent)}% (${escapeHtml(counts.covered)} / ${escapeHtml(wcag.criteria.length)})`, 'success')}
@@ -435,6 +208,24 @@ function renderWcagReview(result: AuditResultJson): string {
       }
     </section>
   `;
+}
+
+function renderAiStatus(status: AiReviewJson['status'] | undefined): string {
+  switch (status) {
+    case 'completed':
+      return renderTag('success', 'AI review completed');
+    case 'partial':
+      return renderTag('warning', 'AI review incomplete');
+    case 'failed':
+      return renderTag('danger', 'AI review failed');
+    case 'unavailable':
+      return renderTag('warning', 'AI review unavailable');
+    case 'pending':
+      return renderTag('neutral', 'AI review in progress');
+    case 'disabled':
+    case undefined:
+      return renderTag('neutral', 'AI review not requested');
+  }
 }
 
 function countWcagStatuses(criteria: NonNullable<AuditResultJson['wcagReview']>['criteria']) {
@@ -484,7 +275,7 @@ function renderAiReview(review: AiReviewJson['reviews'][number]): string {
   return `
     <and-card class="block" padded="true">
       <div class="flex flex-wrap items-center gap-2">
-        <and-badge variant="${result.outcome === 'potential-issue' ? 'destructive' : 'secondary'}">${escapeHtml(result.outcome)}</and-badge>
+        ${renderTag(result.outcome === 'potential-issue' ? 'warning' : 'neutral', result.outcome.replaceAll('-', ' '))}
         <and-badge variant="outline">Confidence ${escapeHtml(result.confidence)}</and-badge>
       </div>
       <h3 class="text-ally-ink mt-3 font-semibold">${escapeHtml(review.task.criterion)} ${escapeHtml(review.task.rule.title)}</h3>
@@ -495,110 +286,6 @@ function renderAiReview(review: AiReviewJson['reviews'][number]): string {
           : `<p class="text-ally-muted mt-2 text-sm leading-6">${escapeHtml(result.suggestedReview)}</p>`
       }
     </and-card>
-  `;
-}
-
-function renderFinding(
-  finding: NonNullable<AuditResultJson['findings']>[number],
-  remediation: RemediationJson | undefined,
-): string {
-  const elementLabel = targetLabel(finding.target);
-
-  return `
-    <li>
-      <and-card class="block" padded="true">
-        <article aria-labelledby="finding-${escapeHtml(finding.id)}">
-          <div class="flex flex-wrap items-center gap-2">
-            <and-badge variant="secondary">${escapeHtml(finding.severity)}</and-badge>
-            <and-badge variant="outline">${escapeHtml(finding.engineIds.join(', '))}</and-badge>
-          </div>
-          <h3 id="finding-${escapeHtml(finding.id)}" class="text-ally-ink mt-3 font-semibold">${escapeHtml(finding.title)}</h3>
-          ${
-            finding.description === undefined || finding.description === ''
-              ? ''
-              : `<p class="text-ally-muted mt-2 text-sm leading-6">${escapeHtml(finding.description)}</p>`
-          }
-          ${
-            elementLabel === ''
-              ? ''
-              : `<div class="mt-3 rounded-md border border-[var(--ally-secondary-border)] bg-[var(--ally-field-bg)] px-3 py-2">
-                  <p class="text-xs font-semibold text-ally-muted">Affected element</p>
-                  <p class="mt-1 break-words text-sm">${elementLabel}</p>
-                </div>`
-          }
-          ${remediation === undefined ? '' : renderRemediation(remediation)}
-        </article>
-      </and-card>
-    </li>
-  `;
-}
-
-function targetLabel(target: NonNullable<AuditResultJson['findings']>[number]['target']): string {
-  if (target === undefined) return '';
-
-  const parts = [
-    target.tagName === undefined
-      ? ''
-      : `<span class="font-mono text-xs">&lt;${escapeHtml(target.tagName)}&gt;</span>`,
-    target.label === undefined || target.label === ''
-      ? ''
-      : `<span>${escapeHtml(target.label)}</span>`,
-  ].filter(Boolean);
-
-  const path = target.selector ?? target.path;
-  if (path !== undefined && path !== '') {
-    parts.push(
-      `<span class="block break-all font-mono text-xs text-ally-muted">${escapeHtml(path)}</span>`,
-    );
-  }
-
-  if (parts.length > 0) return parts.join(' ');
-  return '<span class="text-ally-muted">No stable element label was reported.</span>';
-}
-
-function renderRemediation(remediation: RemediationJson): string {
-  return `
-    <section class="mt-4 rounded-md border border-emerald-700/40 bg-emerald-950/20 px-3 py-3" aria-label="Fix recommendation">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h4 class="text-sm font-semibold text-ally-ink">Fix recommendation</h4>
-        <span class="text-xs font-semibold uppercase text-ally-muted">${escapeHtml(remediation.confidence)}</span>
-      </div>
-      <p class="mt-2 text-sm font-semibold">${escapeHtml(remediation.summary)}</p>
-      <p class="mt-1 text-sm text-ally-muted">${escapeHtml(remediation.why)}</p>
-      <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm">
-        ${remediation.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}
-      </ol>
-      ${
-        remediation.goodExample === undefined && remediation.badExample === undefined
-          ? ''
-          : `<div class="mt-3 grid gap-2 md:grid-cols-2">
-              ${renderCodeExample('Good example', remediation.goodExample)}
-              ${renderCodeExample('Avoid', remediation.badExample)}
-            </div>`
-      }
-      ${
-        remediation.references === undefined || remediation.references.length === 0
-          ? ''
-          : `<ul class="mt-3 space-y-1" role="list">
-              ${remediation.references
-                .map(
-                  (reference) =>
-                    `<li class="text-xs"><a class="underline decoration-slate-400 underline-offset-2 hover:decoration-current" href="${escapeHtml(reference.url)}">${escapeHtml(reference.label)}</a></li>`,
-                )
-                .join('')}
-            </ul>`
-      }
-    </section>
-  `;
-}
-
-function renderCodeExample(label: string, value: string | undefined): string {
-  if (value === undefined) return '';
-  return `
-    <div>
-      <p class="text-xs font-semibold text-ally-muted">${escapeHtml(label)}</p>
-      <pre class="mt-1 whitespace-pre-wrap break-all rounded border border-[var(--ally-secondary-border)] bg-[var(--ally-field-bg)] p-2 font-mono text-xs"><code>${escapeHtml(value)}</code></pre>
-    </div>
   `;
 }
 
@@ -627,6 +314,11 @@ function aiReviewMetricValue(ai: AiReviewJson | undefined, reviewedCount: number
   }
 }
 
+function keyboardLabel(status: string): string {
+  if (status === 'ok') return 'Checked';
+  return status === 'failed' ? 'Failed' : 'Not checked';
+}
+
 function renderMetric(label: string, value: unknown, icon: string, muted = false): string {
   return `
     <and-card class="metric-card" padded="true">
@@ -643,13 +335,28 @@ function renderMetric(label: string, value: unknown, icon: string, muted = false
   `;
 }
 
-async function loadResult(): Promise<AuditResultJson> {
-  const response = await fetch(`${apiBase}/api/audits/${encodeURIComponent(id)}/result`, {
-    credentials: 'include',
-  });
+async function loadResult(auditId: string = id): Promise<AuditResultJson> {
+  const response = await (samplePath === undefined
+    ? fetch(`${apiBase}/api/audits/${encodeURIComponent(auditId)}/result`, {
+        credentials: 'include',
+      })
+    : fetch(samplePath));
   if (response.status === 401) throw new Error('Sign in to view this audit report.');
   if (!response.ok) throw new Error('The report is not available yet.');
   return (await response.json()) as AuditResultJson;
+}
+
+/** The report is complete without this, so whatever goes wrong here stays here. */
+async function showComparison(result: AuditResultJson): Promise<void> {
+  const response = await fetch(`${apiBase}/api/audits`, { credentials: 'include' });
+  if (!response.ok) return;
+  const { audits } = (await response.json()) as { audits: Parameters<typeof previousAudit>[0] };
+  const previous = previousAudit(audits, id);
+  if (previous === undefined) return;
+
+  const before = await loadResult(previous.id);
+  const place = document.querySelector('#comparison');
+  if (place !== null) place.innerHTML = renderComparison(before, result);
 }
 
 /** The AI review is added to the report after it is published, so look again for a while. */
@@ -665,22 +372,26 @@ async function waitForAiReview(): Promise<void> {
   }
 }
 
-if (id === '') {
-  if (root) {
-    root.innerHTML =
-      '<and-alert variant="destructive"><and-icon slot="icon" name="alert-circle"></and-icon>Missing audit id.</and-alert>';
-  }
+function showProblem(message: string): void {
+  if (root === null) return;
+  root.innerHTML = `
+    <h1 class="text-ally-ink text-3xl font-bold">Report</h1>
+    <p class="mt-4">${renderTag('danger', 'Not available')} ${escapeHtml(message)}</p>
+    <p class="mt-4"><a class="underline underline-offset-2" href="/dashboard">Go to your audits</a></p>
+  `;
+}
+
+if (id === '' && samplePath === undefined) {
+  showProblem('This link has no audit in it.');
 } else {
   loadResult()
     .then((result) => {
       render(result);
+      if (samplePath !== undefined) return;
       if (result.aiReview?.status === 'pending') void waitForAiReview();
+      showComparison(result).catch(() => undefined);
     })
     .catch((error: unknown) => {
-      if (root) {
-        root.innerHTML = `<and-alert variant="destructive"><and-icon slot="icon" name="alert-circle"></and-icon>${escapeHtml(error instanceof Error ? error.message : String(error))}</and-alert>`;
-      }
+      showProblem(error instanceof Error ? error.message : String(error));
     });
 }
-
-export {};
