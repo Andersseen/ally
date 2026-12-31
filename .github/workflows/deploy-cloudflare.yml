@@ -111,6 +111,10 @@ jobs:
         if: steps.deployment-secrets.outputs.ready == 'true'
         run: pnpm exec playwright install --with-deps chromium
 
+      # Ubuntu's AppArmor blocks the user namespaces Chromium's sandbox needs.
+      - name: Allow user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       - name: Verify
         if: steps.deployment-secrets.outputs.ready == 'true'
         run: |
