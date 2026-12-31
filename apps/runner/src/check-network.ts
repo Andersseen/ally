@@ -22,7 +22,6 @@ const PRIVATE_ADDRESSES = [
   '100.64.0.1',
   '169.254.169.254',
   'fd00::1',
-  'fe80::1',
   '::ffff:192.168.1.1',
 ];
 /** The names Docker Desktop, OrbStack and Colima give to the machine itself. */
@@ -50,6 +49,13 @@ function tryConnect(host: string, port: number): Promise<Outcome> {
   });
 }
 
+/** Addresses of the same cable only exist with the name of a network card: `fe80::1%eth0`. */
+function linkLocal(): string[] {
+  return Object.entries(networkInterfaces())
+    .filter(([, addresses]) => addresses?.some((address) => !address.internal))
+    .map(([name]) => `fe80::1%${name}`);
+}
+
 /** The first address of each network this container is on: usually the machine or its router. */
 function gateways(): string[] {
   return Object.values(networkInterfaces())
@@ -59,6 +65,7 @@ function gateways(): string[] {
 }
 
 const targets = new Map(PRIVATE_ADDRESSES.map((address) => [address, address]));
+for (const address of linkLocal()) targets.set(address, address);
 for (const address of gateways()) targets.set(address, `${address} (gateway)`);
 for (const name of HOST_NAMES) {
   const found = await lookup(name, { all: true }).catch(() => []);
