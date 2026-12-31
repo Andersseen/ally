@@ -16,7 +16,10 @@ docker run --security-opt seccomp=docker/seccomp-chromium.json ally-runner
 ```
 
 [`docker/seccomp-chromium.json`](../docker/seccomp-chromium.json) is Playwright's
-profile: Docker's default plus `clone`, `setns` and `unshare`. Do not use
+profile plus `chroot`: Docker's default with `clone`, `setns`, `unshare` and
+`chroot` allowed. Chromium calls `chroot` inside its own user namespace, and
+Docker only allows it to containers that keep the `SYS_CHROOT` capability, which
+`compose.yaml` drops. The kernel still asks for that capability. Do not use
 `--privileged`, `--cap-add=SYS_ADMIN` or `seccomp=unconfined` instead: they give
 away far more than the sandbox protects.
 
