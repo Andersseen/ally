@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { AllyFinding } from './dedupe.js';
 import type { FindingCategory } from './category.js';
-import { HALF_PENALTY, SCORE_METHODOLOGY, SCORE_VERSION, scoreAudit } from './score.js';
+import {
+  compareScores,
+  scoreCaveats,
+  HALF_PENALTY,
+  SCORE_METHODOLOGY,
+  SCORE_VERSION,
+  scoreAudit,
+} from './score.js';
 import type { Severity } from './severity.js';
 import type { RuleStandard, WcagCriterion } from './wcag.js';
 
@@ -140,5 +147,48 @@ describe('scoreAudit', () => {
     expect(text).not.toContain('compliant');
     expect(text).not.toContain('certif');
     expect(SCORE_METHODOLOGY.limits[0]).toContain('does not mean');
+  });
+});
+
+describe('scoreCaveats', () => {
+  it('stays quiet for a current score with every engine', () => {
+    expect(
+      scoreCaveats({ scoreVersion: SCORE_VERSION, enginesSucceeded: 5, enginesConfigured: 5 }),
+    ).toEqual([]);
+  });
+
+  it('names an older or unknown methodology and a missing engine', () => {
+    expect(scoreCaveats({ scoreVersion: 1, enginesSucceeded: 4, enginesConfigured: 5 })).toEqual([
+      expect.stringContaining('v1'),
+      expect.stringContaining('4 of 5 engines'),
+    ]);
+    expect(scoreCaveats({ scoreVersion: null })).toHaveLength(1);
+  });
+});
+
+describe('compareScores', () => {
+  const base = { score: 70, scoreVersion: 2, enginesSucceeded: 5 };
+
+  it('reports the difference between two scores produced the same way', () => {
+    expect(compareScores(base, { ...base, score: 85 })).toEqual({ comparable: true, delta: 15 });
+  });
+
+  it('refuses to compare two versions of the methodology', () => {
+    expect(compareScores({ ...base, scoreVersion: 1 }, base)).toEqual({
+      comparable: false,
+      reason: 'score-version',
+    });
+  });
+
+  it('refuses to compare a different number of engines, or different ones', () => {
+    const engines = { comparable: false, reason: 'engines' };
+
+    expect(compareScores({ ...base, enginesSucceeded: 4 }, base)).toEqual(engines);
+    expect(
+      compareScores(
+        { ...base, engineIds: ['axe', 'ibm'] },
+        { ...base, engineIds: ['axe', 'alfa'] },
+      ),
+    ).toEqual(engines);
   });
 });

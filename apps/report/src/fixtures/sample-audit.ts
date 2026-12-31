@@ -149,6 +149,8 @@ export const SAMPLE_AUDIT: AuditResult = {
       sharedContributions: 1,
     },
   ],
+  aaaFindings: [],
+  manualReview: [],
   findings: [
     {
       id: 'ally-0001',

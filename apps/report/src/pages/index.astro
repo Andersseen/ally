@@ -1,7 +1,9 @@
 ---
+import AaaSection from '../components/AaaSection.astro';
 import EngineContributions from '../components/EngineContributions.astro';
 import FindingsSection from '../components/FindingsSection.astro';
 import KeyboardSection from '../components/KeyboardSection.astro';
+import ManualReviewSection from '../components/ManualReviewSection.astro';
 import MarkupValidationSection from '../components/MarkupValidationSection.astro';
 import Methodology from '../components/Methodology.astro';
 import Overview from '../components/Overview.astro';
@@ -45,11 +47,13 @@ const { result, isSample } = await loadAudit();
         {isSample && <SampleDataNotice />}
       </div>
 
-      <ScoreCard score={result.score} />
+      <ScoreCard score={result.score} engines={result.engines} />
       <Overview result={result} />
       <WcagReviewSection result={result} />
       <EngineContributions engines={result.engines} contributions={result.contributions} />
       <FindingsSection findings={result.findings} remediations={result.remediations} />
+      <ManualReviewSection items={result.manualReview} />
+      {result.aaaFindings.length > 0 && <AaaSection findings={result.aaaFindings} />}
       {result.keyboard && <KeyboardSection keyboard={result.keyboard} />}
       {result.markupValidation && <MarkupValidationSection validation={result.markupValidation} />}
       <Methodology result={result} />

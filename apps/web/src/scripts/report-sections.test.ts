@@ -1,0 +1,81 @@
+import { describe, expect, test } from 'vitest';
+import {
+  extrasMarkdown,
+  renderAaaFindings,
+  renderManualReview,
+  renderMarkupValidation,
+  renderMissingEngines,
+} from './report-sections';
+
+const engines = [
+  { status: 'ok' as const, engine: { name: 'axe-core' } },
+  { status: 'failed' as const, engine: { name: 'HTML_CodeSniffer' } },
+];
+
+describe('hosted report sections', () => {
+  test('warns by name when an engine is missing, and stays quiet when none is', () => {
+    expect(renderMissingEngines({ engines })).toContain(
+      '1 of 2 engines did not run: HTML_CodeSniffer.',
+    );
+    expect(renderMissingEngines({ engines: engines.slice(0, 1) })).toBe('');
+  });
+
+  test('lists manual review questions with how often and where', () => {
+    const html = renderManualReview({
+      manualReview: [
+        {
+          title: 'Check that <b>text</b> has contrast',
+          engineId: 'htmlcs',
+          rawSeverity: 'warning',
+          occurrences: 12,
+          wcag: [{ id: '1.4.3' }],
+          targets: [{ selector: '#a' }],
+        },
+      ],
+    });
+
+    expect(html).toContain('12 places · WCAG 1.4.3 · htmlcs (warning)');
+    expect(html).toContain('first 1 of 12');
+    expect(html).toContain('&lt;b&gt;');
+    expect(html).not.toContain('<b>');
+  });
+
+  test('shows the markup result, including why it did not run', () => {
+    expect(
+      renderMarkupValidation({
+        markupValidation: {
+          status: 'ok',
+          errors: [{ severity: 'error', message: 'Stray end tag', line: 4, column: 2 }],
+          warnings: [],
+        },
+      }),
+    ).toContain('(line 4, column 2): Stray end tag');
+
+    expect(
+      renderMarkupValidation({
+        markupValidation: { status: 'failed', error: { message: 'needs Java' } },
+      }),
+    ).toContain('did not run: needs Java');
+  });
+
+  test('renders nothing for a report stored before these lists existed', () => {
+    expect(
+      [renderManualReview, renderAaaFindings, renderMarkupValidation, renderMissingEngines].map(
+        (render) => render({}),
+      ),
+    ).toEqual(['', '', '', '']);
+    expect(extrasMarkdown({})).toEqual([]);
+  });
+
+  test('exports the same information as Markdown', () => {
+    const markdown = extrasMarkdown({
+      engines,
+      aaaFindings: [{ title: 'Enhanced contrast' }],
+      markupValidation: { status: 'ok', errors: [], warnings: [] },
+    }).join('\n');
+
+    expect(markdown).toContain('Incomplete audit');
+    expect(markdown).toContain('- Enhanced contrast');
+    expect(markdown).toContain('No problems found in the HTML.');
+  });
+});

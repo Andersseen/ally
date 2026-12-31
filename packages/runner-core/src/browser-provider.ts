@@ -1,5 +1,5 @@
 import { withPage } from '@ally/browser';
-import type { Page } from '@ally/browser';
+import type { Page, PageResponse } from '@ally/browser';
 import { guardPage } from '@ally/net-guard/node';
 import type { AssertPublicUrlOptions } from '@ally/net-guard/node';
 
@@ -20,7 +20,10 @@ export interface BrowserProviderOptions {
  * contract without touching `executeAuditJob`.
  */
 export interface BrowserProvider {
-  open<T>(options: BrowserProviderOptions, use: (page: Page) => Promise<T>): Promise<T>;
+  open<T>(
+    options: BrowserProviderOptions,
+    use: (page: Page, response: PageResponse) => Promise<T>,
+  ): Promise<T>;
 }
 
 /**
@@ -31,7 +34,10 @@ export interface BrowserProvider {
  * when `use` throws.
  */
 export class PlaywrightChromiumBrowserProvider implements BrowserProvider {
-  open<T>(options: BrowserProviderOptions, use: (page: Page) => Promise<T>): Promise<T> {
+  open<T>(
+    options: BrowserProviderOptions,
+    use: (page: Page, response: PageResponse) => Promise<T>,
+  ): Promise<T> {
     return withPage(options.url, use, {
       headless: true,
       timeoutMs: options.navigationTimeoutMs,

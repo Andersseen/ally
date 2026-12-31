@@ -38,12 +38,19 @@ export function normalizeVnuOutput(raw: VnuJsonOutput): NormalizedMarkupIssues {
   return { errors, warnings, info };
 }
 
+/**
+ * Reads the checker's JSON report.
+ *
+ * It shares a stream with the JVM, which writes notices such as "Picked up
+ * JAVA_TOOL_OPTIONS" ahead of it, so everything before the report is skipped.
+ */
 export function parseVnuJson(output: string): VnuJsonOutput {
-  const trimmed = output.trim();
-  if (trimmed === '') return { messages: [] };
-  const parsed: unknown = JSON.parse(trimmed);
-  if (typeof parsed !== 'object' || parsed === null) return { messages: [] };
-  return parsed;
+  if (output.trim() === '') return { messages: [] };
+
+  const start = output.search(/^\{\s*"/m);
+  if (start < 0) throw new Error('The Nu HTML Checker did not return a JSON report.');
+
+  return JSON.parse(output.slice(start, output.lastIndexOf('}') + 1)) as VnuJsonOutput;
 }
 
 function toIssue(message: VnuMessage): MarkupIssue {

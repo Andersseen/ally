@@ -13,6 +13,8 @@ function result(overrides: Partial<AuditResult> = {}): AuditResult {
     engines: [],
     contributions: [],
     findings: [],
+    aaaFindings: [],
+    manualReview: [],
     score: {
       value: 82,
       version: 1,

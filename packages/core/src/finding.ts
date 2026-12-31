@@ -76,6 +76,13 @@ export interface NormalizedFinding {
   readonly wcag: readonly WcagCriterion[];
   readonly target?: FindingTarget;
   readonly evidence: readonly Evidence[];
+  /**
+   * Set when the engine asked a question instead of reporting a failure.
+   *
+   * Such a finding goes to the audit's manual-review list: it is never merged
+   * with a failure, never counted as a finding, and never scored.
+   */
+  readonly needsReview?: true;
 }
 
 /** Builds the conventional per-engine finding identifier. */

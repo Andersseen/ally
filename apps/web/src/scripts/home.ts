@@ -1,3 +1,5 @@
+import { scoreCaveats } from '@ally/core';
+import type { ListedScore } from '@ally/core';
 import './design-system';
 
 const form = document.querySelector('#audit-form');
@@ -66,7 +68,7 @@ interface AuditListItem {
   readonly updatedAt: string;
   readonly startedAt?: string | null;
   readonly completedAt?: string | null;
-  readonly summary?: { readonly score: number | null };
+  readonly summary?: ListedScore & { readonly score: number | null };
 }
 
 async function refreshAuth(): Promise<void> {
@@ -262,6 +264,7 @@ function recentAuditRow(audit: AuditListItem): string {
       ? String(audit.summary?.score ?? '')
       : '—';
   const isDone = audit.status === 'completed';
+  const caveats = isDone && audit.summary !== undefined ? scoreCaveats(audit.summary) : [];
   const isTerminal = isTerminalStatus(audit.status);
   const badgeVariant = audit.status === 'failed' ? 'destructive' : isDone ? 'default' : 'secondary';
   const hostname = safeHostname(audit.url);
@@ -296,6 +299,7 @@ function recentAuditRow(audit: AuditListItem): string {
         <span class="sr-only">Score </span>
         <span class="text-ally-ink text-lg font-bold tabular-nums">${escapeHtml(score)}</span>
         <span>${isDone ? '/100' : ''}</span>
+        ${caveats.map((caveat) => `<span class="block text-xs">${escapeHtml(caveat)}</span>`).join('')}
       </div>
       <div class="flex flex-wrap items-center gap-2 md:justify-end">
         <and-badge variant="${badgeVariant}">${escapeHtml(audit.status)}</and-badge>

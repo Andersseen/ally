@@ -1,11 +1,14 @@
 ---
-import type { AutomatedScore } from '@ally/core';
+import type { AuditResult, AutomatedScore } from '@ally/core';
 
 interface Props {
   score: AutomatedScore;
+  engines: AuditResult['engines'];
 }
 
-const { score } = Astro.props;
+const { score, engines } = Astro.props;
+
+const missing = engines.filter((run) => run.status === 'failed').map((run) => run.engine.name);
 ---
 
 {
@@ -35,6 +38,21 @@ const { score } = Astro.props;
       score.penalty
     }
   </p>
+
+  {
+    missing.length > 0 && (
+      <p
+        class="mt-4 rounded-lg border border-amber-500 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-500/60 dark:bg-amber-950/40 dark:text-amber-100"
+        data-testid="missing-engines"
+      >
+        <strong>
+          {missing.length} of {engines.length} engines did not run: {missing.join(', ')}.
+        </strong>{' '}
+        This audit checked less than it should have, so the score is not comparable with an audit
+        where every engine ran.
+      </p>
+    )
+  }
 
   <p
     class="mt-4 border-l-4 border-slate-400 pl-3 text-sm text-slate-700 dark:border-slate-600 dark:text-slate-300"

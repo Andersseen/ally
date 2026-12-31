@@ -62,6 +62,9 @@ export type {
   TraversalStop,
 } from './keyboard.js';
 
+export { collectManualReview } from './manual-review.js';
+export type { ManualReviewItem } from './manual-review.js';
+
 export type {
   MarkupIssue,
   MarkupIssueSeverity,
@@ -75,6 +78,8 @@ export type { AuditOptionsSnapshot } from './options.js';
 export type { Remediation, RemediationConfidence, RemediationReference } from './remediation.js';
 
 export {
+  compareScores,
+  scoreCaveats,
   HALF_PENALTY,
   SCORE_METHODOLOGY,
   SCORE_VERSION,
@@ -82,7 +87,13 @@ export {
   STANDARD_WEIGHTS,
   scoreAudit,
 } from './score.js';
-export type { AutomatedScore, ScoreBreakdownEntry } from './score.js';
+export type {
+  AutomatedScore,
+  ScoreBreakdownEntry,
+  ListedScore,
+  ScoreComparison,
+  ScoreProvenance,
+} from './score.js';
 
 export {
   compareSeverity,

@@ -7,8 +7,11 @@ import type { RuleStandard } from './wcag.js';
  *
  * Bump whenever weights or the formula change, so two scores are only ever
  * compared when they were produced the same way.
+ *
+ * - 1: every normalized finding was scored.
+ * - 2: engine questions and AAA-only findings are listed apart and not scored.
  */
-export const SCORE_VERSION = 1;
+export const SCORE_VERSION = 2;
 
 /**
  * Penalty weight per severity.
@@ -76,6 +79,72 @@ export interface AutomatedScore {
   readonly groupCount: number;
 }
 
+/** What has to match before two scores can be compared. */
+export interface ScoreProvenance {
+  readonly score: number;
+  readonly scoreVersion: number;
+  readonly enginesSucceeded: number;
+  /** Ids of the engines that ran, when they are known. */
+  readonly engineIds?: readonly string[];
+}
+
+export type ScoreComparison =
+  | { readonly comparable: true; readonly delta: number }
+  | { readonly comparable: false; readonly reason: 'score-version' | 'engines' };
+
+/**
+ * Compares two scores, or says why they cannot be.
+ *
+ * A different methodology or a missing engine moves the number on its own, so
+ * showing the difference would report an improvement nobody made.
+ */
+export function compareScores(before: ScoreProvenance, after: ScoreProvenance): ScoreComparison {
+  if (before.scoreVersion !== after.scoreVersion) {
+    return { comparable: false, reason: 'score-version' };
+  }
+
+  const sameEngines =
+    before.engineIds === undefined || after.engineIds === undefined
+      ? before.enginesSucceeded === after.enginesSucceeded
+      : [...before.engineIds].sort().join() === [...after.engineIds].sort().join();
+  if (!sameEngines) return { comparable: false, reason: 'engines' };
+
+  return { comparable: true, delta: after.score - before.score };
+}
+
+/** What is known about an old audit's score. Lists carry this much and no more. */
+export interface ListedScore {
+  readonly scoreVersion?: number | null;
+  readonly enginesSucceeded?: number | null;
+  readonly enginesConfigured?: number | null;
+}
+
+/**
+ * What a reader needs to know before putting a listed score beside another.
+ *
+ * Audits are listed one under the other, which invites a comparison. Empty when
+ * the score was computed today's way with every engine.
+ */
+export function scoreCaveats(score: ListedScore): readonly string[] {
+  const caveats: string[] = [];
+  const version = score.scoreVersion;
+  const ran = score.enginesSucceeded;
+  const configured = score.enginesConfigured;
+
+  if (version !== SCORE_VERSION) {
+    caveats.push(
+      typeof version === 'number'
+        ? `Older scoring (v${String(version)}), not comparable with v${String(SCORE_VERSION)}`
+        : 'Unknown scoring version, not comparable',
+    );
+  }
+  if (typeof ran === 'number' && typeof configured === 'number' && ran < configured) {
+    caveats.push(`Only ${String(ran)} of ${String(configured)} engines ran, not comparable`);
+  }
+
+  return caveats;
+}
+
 /**
  * A short, versioned description of how the score was produced.
  *
@@ -88,6 +157,7 @@ export const SCORE_METHODOLOGY = {
   summary:
     'A weighted penalty over deduplicated findings, mapped onto 0–100. It summarizes automated results only.',
   steps: [
+    'Questions an engine leaves to a person, and findings that only cite AAA criteria, are listed separately and never scored.',
     'Findings are deduplicated across engines first, so a problem several engines report is penalized once.',
     'Unique findings are grouped by rule family and success criterion, so one recurring problem does not scale linearly with the number of affected elements.',
     'Each group costs its most urgent severity weight, multiplied by 1 + ln(number of findings in the group).',
@@ -98,6 +168,7 @@ export const SCORE_METHODOLOGY = {
     'A score of 100 does not mean the page conforms to WCAG.',
     'Automated engines detect only a subset of accessibility barriers.',
     'Engine failures reduce audit coverage; they never lower the score.',
+    'Two scores are only comparable when the same version and the same engines produced them.',
   ],
 } as const;
 

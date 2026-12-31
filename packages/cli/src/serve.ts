@@ -5,6 +5,7 @@ import type { AddressInfo } from 'node:net';
 import { extname, join, resolve, sep } from 'node:path';
 import { AUDIT_FILE_NAME, REPORT_DIR_NAME } from '@ally/reporter-json';
 import type { AuditResult } from '@ally/core';
+import { scoreCaveats } from '@ally/core';
 import { performAudit } from './audit.js';
 import { buildReport } from './report-build.js';
 import { renderStudioPage } from './studio-page.js';
@@ -26,7 +27,7 @@ import type { Console } from './main.js';
  */
 const HOST = '127.0.0.1';
 
-/** Runs one audit at a time. Chromium plus four engines is not something to run concurrently. */
+/** Runs one audit at a time. Chromium plus five engines is not something to run concurrently. */
 const REPORTS_PREFIX = '/reports/';
 
 export interface StudioServer {
@@ -187,6 +188,11 @@ async function listAudits(outDir: string): Promise<readonly StoredAudit[]> {
         slug,
         url: result.target.url,
         score: result.score.value,
+        caveats: scoreCaveats({
+          scoreVersion: result.score.version,
+          enginesSucceeded: result.coverage?.enginesSucceeded,
+          enginesConfigured: result.coverage?.enginesConfigured,
+        }),
         finishedAt: result.finishedAt,
         hasReport: await exists(join(outDir, slug, REPORT_DIR_NAME, 'index.html')),
       });

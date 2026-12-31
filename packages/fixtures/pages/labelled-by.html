@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Named by reference — Ally fixture</title>
+    <style>
+      body {
+        margin: 0;
+        background: #ffffff;
+        color: #111827;
+        font-family: system-ui, sans-serif;
+      }
+      .layout {
+        margin: 0 auto;
+        max-width: 40rem;
+        padding: 1.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      Controls named with `aria-labelledby`. HTML_CodeSniffer resolves those ids
+      with `getElementById`, which exists on a document and not on an element,
+      so this page makes the whole engine fail when it is handed <html>.
+    -->
+    <main id="main" class="layout">
+      <h1>Named by reference</h1>
+      <form action="/search" method="get">
+        <p id="query-name">Search the catalogue</p>
+        <input name="query" type="text" aria-labelledby="query-name" />
+        <button type="submit">Search</button>
+      </form>
+    </main>
+  </body>
+</html>

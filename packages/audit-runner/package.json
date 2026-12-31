@@ -18,7 +18,7 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "clean": "rm -rf dist .turbo",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run"
   },
   "dependencies": {
     "@ally/analyzer-ai": "workspace:*",
@@ -36,6 +36,7 @@
   },
   "devDependencies": {
     "@ally/config": "workspace:*",
+    "@ally/fixtures": "workspace:*",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

@@ -6,9 +6,11 @@ import { formatCriteria, SEVERITY_BADGE, STANDARD_LABELS } from '../lib/format.j
 interface Props {
   finding: AllyFinding;
   remediation?: Remediation;
+  /** False for cards outside the filtered list. */
+  filterable?: boolean;
 }
 
-const { finding, remediation } = Astro.props;
+const { finding, remediation, filterable = true } = Astro.props;
 
 const level = strictestLevel(finding.wcag);
 
@@ -19,7 +21,8 @@ const showSelector =
 
 // Filter state travels on the element as data attributes, so the filtering
 // script never needs a copy of the audit model.
-const filterData = {
+const filterData = filterable && {
+  'data-finding': '',
   'data-severity': finding.severity,
   'data-standard': finding.standard,
   'data-level': level ?? 'none',
@@ -30,7 +33,6 @@ const filterData = {
 
 <li
   class="rounded-lg border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900"
-  data-finding
   {...filterData}
 >
   <div class="px-4 py-3">

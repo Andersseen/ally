@@ -17,6 +17,8 @@ export interface StoredAudit {
   readonly slug: string;
   readonly url: string;
   readonly score: number;
+  /** Why this score cannot be put beside a current one. */
+  readonly caveats?: readonly string[];
   readonly finishedAt: string;
   /** True when a built report exists next to the artifact. */
   readonly hasReport: boolean;
@@ -129,7 +131,7 @@ const SCRIPT = `
       button.disabled = true;
       button.textContent = 'Auditing…';
       status.textContent =
-        'Running four engines and the keyboard analysis, then building the report. This usually takes 15 to 40 seconds.';
+        'Running five engines and the keyboard analysis, then building the report. This usually takes 15 to 40 seconds.';
     });
   }
 `;
@@ -177,7 +179,7 @@ ${error}
     <button type="submit">Run audit</button>
   </div>
   <p class="hint" id="submit-status" role="status">
-    Four engines plus a keyboard and focus analysis. Takes 15 to 40 seconds.
+    Five engines plus a keyboard and focus analysis. Takes 15 to 40 seconds.
   </p>
 </form>
 
@@ -212,9 +214,13 @@ function renderAudit(audit: StoredAudit): string {
     ? `<a href="/reports/${encodeURIComponent(audit.slug)}/">${target}</a>`
     : `${target} <span class="hint">(no report built)</span>`;
 
+  const caveats = (audit.caveats ?? [])
+    .map((caveat) => ` <span class="hint">(${escapeHtml(caveat)})</span>`)
+    .join('');
+
   return `<li>
     <span class="score">${String(audit.score)}<span class="hint"> / 100</span></span>
-    <span class="target">${label}</span>
+    <span class="target">${label}${caveats}</span>
     <span class="when">${when}</span>
   </li>`;
 }

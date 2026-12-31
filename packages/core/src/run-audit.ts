@@ -14,11 +14,12 @@ import type { NormalizedFinding } from './finding.js';
 import type { AuditHooks } from './hooks.js';
 import { summarizeKeyboard } from './keyboard.js';
 import type { KeyboardAnalyzer, KeyboardReport } from './keyboard.js';
+import { collectManualReview } from './manual-review.js';
 import { normalizeAuditOptions } from './options.js';
 import type { AuditOptionsSnapshot } from './options.js';
 import { scoreAudit } from './score.js';
 import { countBySeverity } from './severity.js';
-import { RULE_STANDARDS } from './wcag.js';
+import { isAaaOnly, RULE_STANDARDS } from './wcag.js';
 import type { RuleStandard } from './wcag.js';
 
 export interface RunAuditOptions<TPage> {
@@ -45,7 +46,8 @@ export interface RunAuditOptions<TPage> {
  * runs and the audit continues, so one broken engine never costs the results
  * of the others — and the failure is reported rather than swallowed.
  *
- * The pipeline is: run → normalize → deduplicate → score.
+ * The pipeline is: run → normalize → set questions aside → deduplicate → set AAA
+ * aside → score.
  */
 export async function runAudit<TPage>(options: RunAuditOptions<TPage>): Promise<AuditRun> {
   const clock = options.clock ?? Date.now;
@@ -53,6 +55,7 @@ export async function runAudit<TPage>(options: RunAuditOptions<TPage>): Promise<
 
   const engineRuns: EngineRun[] = [];
   const findings: NormalizedFinding[] = [];
+  const questions: NormalizedFinding[] = [];
   const raw = new Map<string, unknown>();
 
   // Sequential by design: engines share a single page and most of them inject
@@ -65,8 +68,11 @@ export async function runAudit<TPage>(options: RunAuditOptions<TPage>): Promise<
       const output = await engine.run(options.context);
       raw.set(engine.id, output.raw);
 
-      const engineFindings = engine.normalize(output.raw);
-      findings.push(...engineFindings);
+      const normalized = engine.normalize(output.raw);
+      const engineFindings = normalized.filter((finding) => finding.needsReview !== true);
+      const engineQuestions = normalized.filter((finding) => finding.needsReview === true);
+      for (const finding of engineFindings) findings.push(finding);
+      for (const question of engineQuestions) questions.push(question);
 
       const durationMs = clock() - engineStartedAt;
       engineRuns.push({
@@ -75,6 +81,7 @@ export async function runAudit<TPage>(options: RunAuditOptions<TPage>): Promise<
         durationMs,
         rawFindingCount: output.rawCount,
         findingCount: engineFindings.length,
+        ...(engineQuestions.length === 0 ? {} : { reviewCount: engineQuestions.length }),
         ...(output.notes === undefined || output.notes.length === 0 ? {} : { notes: output.notes }),
       });
       options.hooks?.onStage?.({ stage: engine.id, status: 'ok', durationMs });
@@ -93,7 +100,11 @@ export async function runAudit<TPage>(options: RunAuditOptions<TPage>): Promise<
 
   const keyboard = await runKeyboard(options, clock, raw, findings);
 
+  // Partitioned after deduplication: a problem one engine files under AAA and
+  // another under AA is one problem, and it belongs with the AA ones.
   const deduped = dedupeFindings(findings);
+  const scored = deduped.findings.filter((finding) => !isAaaOnly(finding.wcag));
+  const aaaFindings = deduped.findings.filter((finding) => isAaaOnly(finding.wcag));
   const finishedAt = clock();
 
   return {
@@ -108,12 +119,14 @@ export async function runAudit<TPage>(options: RunAuditOptions<TPage>): Promise<
       finishedAt: new Date(finishedAt).toISOString(),
       durationMs: finishedAt - startedAt,
       engines: engineRuns,
-      contributions: contributionsOf(engineRuns, deduped.findings),
-      findings: deduped.findings,
+      contributions: contributionsOf(engineRuns, scored),
+      findings: scored,
+      aaaFindings,
+      manualReview: collectManualReview(questions),
       ...(keyboard === undefined ? {} : { keyboard }),
-      score: scoreAudit(deduped.findings),
+      score: scoreAudit(scored),
       coverage: coverageOf(options.engines.length, engineRuns, keyboard),
-      summary: summarize(findings.length, deduped.findings, engineRuns, keyboard),
+      summary: summarize(findings.length, scored, engineRuns, keyboard),
       dedupeVersion: deduped.version,
     },
     raw,

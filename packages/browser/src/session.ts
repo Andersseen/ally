@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import type { Browser, Page } from 'playwright';
+import type { Browser, Page, Response } from 'playwright';
 import { BrowserError } from './errors.js';
 export { addScriptFile } from './scripts.js';
 
@@ -23,9 +23,16 @@ export interface OpenPageOptions {
   readonly beforeGoto?: (page: Page) => Promise<void>;
 }
 
+/** What the server answered, before any script touched it. */
+export interface PageResponse {
+  /** The bytes of the document, or `undefined` when it was not HTML or was unreadable. */
+  readonly body: Uint8Array | undefined;
+}
+
 /** An open page plus the ownership of everything created to serve it. */
 export interface PageSession {
   readonly page: Page;
+  readonly response: PageResponse;
   /** Closes the page, its context and the browser. Safe to call once. */
   close(): Promise<void>;
 }
@@ -61,7 +68,11 @@ export async function openPage(url: string, options: OpenPageOptions = {}): Prom
       throw new BrowserError(`Navigation to ${url} returned HTTP ${response.status()}.`);
     }
 
-    return { page, close: () => browser.close() };
+    return {
+      page,
+      response: { body: await htmlBodyOf(response) },
+      close: () => browser.close(),
+    };
   } catch (cause) {
     // Never leak a browser process because navigation failed.
     await browser.close().catch(() => undefined);
@@ -78,13 +89,30 @@ export async function openPage(url: string, options: OpenPageOptions = {}): Prom
  */
 export async function withPage<T>(
   url: string,
-  use: (page: Page) => Promise<T>,
+  use: (page: Page, response: PageResponse) => Promise<T>,
   options: OpenPageOptions = {},
 ): Promise<T> {
   const session = await openPage(url, options);
   try {
-    return await use(session.page);
+    return await use(session.page, session.response);
   } finally {
     await session.close();
+  }
+}
+
+/**
+ * Reads the document while Chromium still holds it: a later navigation drops it.
+ *
+ * Unreadable is not fatal. Only markup validation needs the original document,
+ * and it reports the gap itself.
+ */
+async function htmlBodyOf(response: Response | null): Promise<Uint8Array | undefined> {
+  if (response === null) return undefined;
+  const type = response.headers()['content-type'] ?? 'text/html';
+  if (!/^(text\/html|application\/xhtml\+xml)\b/i.test(type)) return undefined;
+  try {
+    return (await response.body()) as Uint8Array;
+  } catch {
+    return undefined;
   }
 }

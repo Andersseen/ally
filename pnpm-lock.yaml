@@ -259,6 +259,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@ally/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@andersseen/astro':
         specifier: ^0.0.2
         version: 0.0.2(astro@7.2.4(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.3)(@types/node@22.20.1)(db0@0.3.4)(ioredis@5.11.1)(jiti@2.7.0)(sass@1.103.1)(terser@5.51.0)(yaml@2.9.0))
@@ -296,6 +299,9 @@ importers:
       sass:
         specifier: ^1.103.1
         version: 1.103.1
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.11(@types/node@22.20.1)(jsdom@30.0.1)(vite@8.2.2(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.103.1)(terser@5.51.0)(yaml@2.9.0))
 
   apps/web-analog:
     dependencies:
@@ -529,6 +535,9 @@ importers:
       '@ally/config':
         specifier: workspace:*
         version: link:../config
+      '@ally/fixtures':
+        specifier: workspace:*
+        version: link:../fixtures
       typescript:
         specifier: 'catalog:'
         version: 6.0.3

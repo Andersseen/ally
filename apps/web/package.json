@@ -10,9 +10,11 @@
     "build": "astro build",
     "preview": "astro preview",
     "typecheck": "astro check",
+    "test": "vitest run",
     "clean": "rm -rf dist .astro .turbo"
   },
   "dependencies": {
+    "@ally/core": "workspace:*",
     "@andersseen/astro": "^0.0.2",
     "@andersseen/icon": "^0.1.1",
     "@andersseen/layout": "^0.0.1",
@@ -26,6 +28,7 @@
     "vite": "catalog:"
   },
   "devDependencies": {
+    "vitest": "catalog:",
     "sass": "^1.103.1"
   }
 }

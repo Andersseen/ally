@@ -1,0 +1,60 @@
+---
+import type { ManualReviewItem } from '@ally/core';
+import { formatCriteria } from '../lib/format.js';
+
+interface Props {
+  items: readonly ManualReviewItem[];
+}
+
+const { items } = Astro.props;
+---
+
+{
+  /*
+  Questions, not failures. They sit apart from the findings so nobody reads
+  them as problems the page has, and so the score can ignore them in the open.
+*/
+}
+<section aria-labelledby="manual-review-heading">
+  <h2 id="manual-review-heading" class="text-lg font-semibold">Manual review</h2>
+  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+    Questions the engines could not answer on their own. Someone has to look. They are not failures
+    and they do not change the score.
+  </p>
+
+  {
+    items.length === 0 ? (
+      <p class="mt-3 rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+        No engine asked for a manual check. The parts automation cannot see still need one.
+      </p>
+    ) : (
+      <ul class="mt-3 space-y-2" role="list" data-testid="manual-review-list">
+        {items.map((item) => (
+          <li class="rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-900">
+            <h3 class="font-medium break-words">{item.title}</h3>
+            <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
+              {item.occurrences === 1 ? '1 place' : `${String(item.occurrences)} places`}
+              {item.wcag.length > 0 && ` · WCAG ${formatCriteria(item.wcag)}`}
+              {` · ${item.engineId}`}
+              {item.rawSeverity && ` (${item.rawSeverity})`}
+            </p>
+            {item.targets.length > 0 && (
+              <details class="mt-2">
+                <summary class="rounded text-xs font-medium text-slate-700 dark:text-slate-300">
+                  {item.targets.length < item.occurrences
+                    ? `Where: first ${String(item.targets.length)} of ${String(item.occurrences)}`
+                    : 'Where'}
+                </summary>
+                <ul class="mt-1 space-y-1 font-mono text-xs break-all" role="list">
+                  {item.targets.map((target) => (
+                    <li>{target.selector ?? target.path ?? target.html ?? target.label}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</section>

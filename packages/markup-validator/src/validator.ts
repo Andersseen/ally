@@ -1,3 +1,4 @@
+import { execFile } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -6,9 +7,8 @@ import type { MarkupValidationResult, MarkupValidationTool } from '@ally/core';
 import { normalizeVnuOutput, parseVnuJson } from './normalize.js';
 
 const require = createRequire(import.meta.url);
-const vnuModule = require('vnu-jar') as {
-  readonly vnu?: { check(args?: readonly string[]): Promise<string> };
-};
+/** `vnu-jar` exports the path of the jar as a String object. */
+const vnuJar = String(require('vnu-jar'));
 const vnuPackage = require('vnu-jar/package.json') as { readonly version?: string };
 
 export const NU_HTML_CHECKER: MarkupValidationTool = {
@@ -19,9 +19,23 @@ export const NU_HTML_CHECKER: MarkupValidationTool = {
   ...(vnuPackage.version === undefined ? {} : { version: vnuPackage.version }),
 };
 
+const JAVA_TIMEOUT_MS = 60_000;
+const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
+
+export interface ValidateMarkupOptions {
+  readonly clock?: () => number;
+  /** Java executable. Defaults to the one on `PATH`. */
+  readonly java?: string;
+}
+
+/** The result to report when there is no document to validate. */
+export function markupUnavailable(message: string): MarkupValidationResult {
+  return { status: 'failed', durationMs: 0, error: { message }, tool: NU_HTML_CHECKER };
+}
+
 export async function validateMarkup(
-  html: string,
-  options: { readonly clock?: () => number } = {},
+  html: string | Uint8Array,
+  options: ValidateMarkupOptions = {},
 ): Promise<MarkupValidationResult> {
   const clock = options.clock ?? Date.now;
   const startedAt = clock();
@@ -29,8 +43,8 @@ export async function validateMarkup(
   const file = join(directory, 'document.html');
 
   try {
-    await writeFile(file, html, 'utf8');
-    const output = await runVnu(file);
+    await writeFile(file, html);
+    const output = await runVnu(file, options.java ?? 'java');
     const issues = normalizeVnuOutput(parseVnuJson(output));
 
     return {
@@ -40,16 +54,6 @@ export async function validateMarkup(
       tool: NU_HTML_CHECKER,
     };
   } catch (error) {
-    const parsed = parseMaybeVnuFailure(error);
-    if (parsed !== undefined) {
-      return {
-        status: 'ok',
-        durationMs: clock() - startedAt,
-        ...normalizeVnuOutput(parsed),
-        tool: NU_HTML_CHECKER,
-      };
-    }
-
     return {
       status: 'failed',
       durationMs: clock() - startedAt,
@@ -61,20 +65,32 @@ export async function validateMarkup(
   }
 }
 
-async function runVnu(file: string): Promise<string> {
-  if (vnuModule.vnu?.check === undefined) {
-    throw new Error('vnu-jar did not expose its check API.');
-  }
-  return vnuModule.vnu.check(['--format', 'json', file]);
-}
+/**
+ * Runs the checker with the Java that is installed.
+ *
+ * `vnu-jar` has its own launcher, but without Java it downloads a runtime at
+ * audit time. A runner should not fetch and execute a binary because an image
+ * was built without one, so a missing Java is reported instead.
+ */
+function runVnu(file: string, java: string): Promise<string> {
+  // `--exit-zero-always`: finding errors in a page is a successful run.
+  const args = ['-jar', vnuJar, '--format', 'json', '--exit-zero-always', file];
 
-function parseMaybeVnuFailure(error: unknown) {
-  const message = error instanceof Error ? error.message : String(error);
-  try {
-    return parseVnuJson(message);
-  } catch {
-    return undefined;
-  }
+  return new Promise((resolve, reject) => {
+    execFile(
+      java,
+      args,
+      { timeout: JAVA_TIMEOUT_MS, maxBuffer: MAX_OUTPUT_BYTES },
+      (error, _stdout, stderr) => {
+        if (error === null) resolve(stderr);
+        else if ('code' in error && error.code === 'ENOENT') {
+          reject(new Error('Markup validation needs Java 11 or newer, and none is installed.'));
+        } else {
+          reject(new Error(`The Nu HTML Checker did not finish: ${error.message}`));
+        }
+      },
+    );
+  });
 }
 
 function toFailure(error: unknown): { readonly message: string; readonly stack?: string } {

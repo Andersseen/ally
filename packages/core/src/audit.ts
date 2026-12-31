@@ -1,6 +1,7 @@
 import type { AllyFinding } from './dedupe.js';
 import type { EngineMetadata } from './engine.js';
 import type { KeyboardReport, KeyboardSummary } from './keyboard.js';
+import type { ManualReviewItem } from './manual-review.js';
 import type { MarkupValidationResult } from './markup.js';
 import type { AuditOptionsSnapshot } from './options.js';
 import type { Remediation } from './remediation.js';
@@ -87,6 +88,8 @@ export type EngineRun =
       readonly rawFindingCount: number;
       /** Findings after translation into Ally's model. */
       readonly findingCount: number;
+      /** Questions the engine left to a person. Never counted as findings. */
+      readonly reviewCount?: number;
       /** Ways this run was degraded without failing. See {@link EngineOutput}. */
       readonly notes?: readonly string[];
     }
@@ -124,7 +127,7 @@ export interface EngineContribution {
 export interface AuditSummary {
   /** Findings across all sources, before deduplication. */
   readonly totalFindings: number;
-  /** Findings remaining after cross-engine deduplication. */
+  /** Findings remaining after cross-engine deduplication, AAA-only ones excluded. */
   readonly uniqueFindings: number;
   readonly bySeverity: SeverityCounts;
   readonly byStandard: Readonly<Record<RuleStandard, number>>;
@@ -165,8 +168,17 @@ export interface AuditResult {
   readonly durationMs: number;
   readonly engines: readonly EngineRun[];
   readonly contributions: readonly EngineContribution[];
-  /** Deduplicated findings, most urgent first. */
+  /**
+   * Deduplicated findings, most urgent first.
+   *
+   * Everything here counts towards the score. The report covers WCAG A and AA,
+   * so findings that cite AAA criteria and nothing else are in `aaaFindings`.
+   */
   readonly findings: readonly AllyFinding[];
+  /** Deduplicated findings that only cite AAA criteria. Never scored. */
+  readonly aaaFindings: readonly AllyFinding[];
+  /** Questions the engines left to a person. Never scored. */
+  readonly manualReview: readonly ManualReviewItem[];
   readonly keyboard?: KeyboardReport;
   readonly markupValidation?: MarkupValidationResult;
   readonly remediations?: Readonly<Record<string, Remediation>>;

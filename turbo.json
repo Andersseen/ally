@@ -13,6 +13,7 @@
     },
     "test": {
       "dependsOn": ["^build"],
+      "passThroughEnv": ["PLAYWRIGHT_BROWSERS_PATH"],
       "outputs": []
     },
     "test:e2e": {
