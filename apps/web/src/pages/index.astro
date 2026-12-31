@@ -7,7 +7,7 @@ const loginUrl = `${apiBase}/api/auth/login?returnTo=${encodeURIComponent('/dash
 ---
 
 <BaseLayout title="Sign in">
-  <main class="shell" and-layout="vertical gap:xl">
+  <main id="main" class="shell" and-layout="vertical gap:xl">
     <header class="topbar" and-layout="horizontal align:center justify:between gap:md wrap:wrap">
       <a class="brand-mark" href="/">
         <span class="brand-icon" aria-hidden="true">
@@ -16,7 +16,6 @@ const loginUrl = `${apiBase}/api/auth/login?returnTo=${encodeURIComponent('/dash
         <span>Ally</span>
       </a>
       <div and-layout="horizontal align:center gap:sm wrap:wrap">
-        <and-badge variant="secondary">Protected audit dashboard</and-badge>
         <ThemeToggle />
       </div>
     </header>
@@ -35,8 +34,8 @@ const loginUrl = `${apiBase}/api/auth/login?returnTo=${encodeURIComponent('/dash
           </div>
 
           <p class="hero-copy auth-copy">
-            Hosted audits use Cloudflare resources, so the dashboard is available only after
-            dev-auth verifies your session.
+            Ally opens a page in a real browser, checks it with five engines and tells you what to
+            fix first. Running audits needs an account.
           </p>
 
           <p id="auth-status" class="text-ally-muted text-sm" aria-live="polite">
@@ -48,6 +47,7 @@ const loginUrl = `${apiBase}/api/auth/login?returnTo=${encodeURIComponent('/dash
               <and-icon name="arrow-right" size="18"></and-icon>
               Sign in
             </a>
+            <a class="action-link action-link-secondary" href="/sample">See a sample report</a>
           </div>
         </div>
       </and-card>

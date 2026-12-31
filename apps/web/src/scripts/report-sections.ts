@@ -83,13 +83,6 @@ export function missingEnginesMessage(result: ReportExtras): string | undefined 
   );
 }
 
-export function renderMissingEngines(result: ReportExtras): string {
-  const message = missingEnginesMessage(result);
-  return message === undefined
-    ? ''
-    : `<div class="${WARNING} mt-6" data-testid="missing-engines">${escapeHtml(message)}</div>`;
-}
-
 function places(count: number): string {
   return count === 1 ? '1 place' : `${String(count)} places`;
 }

@@ -30,6 +30,12 @@ export type { FindingCategory } from './category.js';
 export { criteriaRelation, DEDUPE_VERSION, dedupeFindings } from './dedupe.js';
 export type { AllyFinding, DedupeConfidence, DedupeResult, FindingSource } from './dedupe.js';
 
+export { compareAudits } from './compare-audits.js';
+export type { AuditComparison, ComparableAudit } from './compare-audits.js';
+
+export { groupFindings } from './group-findings.js';
+export type { FindingGroup } from './group-findings.js';
+
 export { DEFAULT_FINDINGS_PER_RULE, limitFindings, ruleKey } from './limit-findings.js';
 export type { OmittedFindings } from './limit-findings.js';
 

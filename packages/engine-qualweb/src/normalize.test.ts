@@ -136,6 +136,16 @@ describe('normalizeQualwebResults', () => {
     expect(findings).toHaveLength(1);
   });
 
+  it('does not take `inherit` for a size in inches', () => {
+    const fontSize = (size: string) =>
+      assertion({
+        code: 'QW-WCAG-T28',
+        results: [{ verdict: 'failed', elements: [{ pointer: 'h2' }], attributes: [size] }],
+      });
+    expect(normalizeQualwebResults(raw([fontSize('inherit')]))).toEqual([]);
+    expect(normalizeQualwebResults(raw([fontSize('1in')]))).toHaveLength(1);
+  });
+
   it('splits one result across the elements it names', () => {
     const findings = normalizeQualwebResults(
       raw([

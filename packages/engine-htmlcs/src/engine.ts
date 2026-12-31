@@ -26,6 +26,7 @@ export function createHtmlCsEngine(): AuditEngine<Page, HtmlCsRawOutput> {
         return new Promise<HtmlCsRawOutput>((resolve, reject) => {
           const global = window as unknown as {
             HTMLCS?: {
+              getTranslation(key: string): string | undefined;
               getMessages(): readonly {
                 type: number;
                 msg: string;
@@ -55,6 +56,14 @@ export function createHtmlCsEngine(): AuditEngine<Page, HtmlCsRawOutput> {
             reject(new Error('HTML_CodeSniffer did not install a global HTMLCS object.'));
             return;
           }
+
+          // Its autocomplete rule asks for `InvalidAutoComplete_…` and its texts are
+          // called `InvalidAutocomplete_…`, so one such error aborted the engine.
+          const translate = htmlcs.getTranslation.bind(htmlcs);
+          htmlcs.getTranslation = (key) =>
+            translate(key) ??
+            translate(key.replace('InvalidAutoComplete', 'InvalidAutocomplete')) ??
+            key;
 
           htmlcs.process(
             'WCAG2AA',

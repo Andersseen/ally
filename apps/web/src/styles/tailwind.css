@@ -1,3 +1,5 @@
-@import '@andersseen/web-components/style.css';
+/* The components bring a reset. Outside a layer it would win over every Tailwind class. */
+@layer theme, base, vendor, components, utilities;
+@import '@andersseen/web-components/style.css' layer(vendor);
 @import '@andersseen/motion/style.css';
 @import 'tailwindcss';

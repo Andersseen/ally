@@ -26,7 +26,7 @@ const filterData = filterable && {
   'data-severity': finding.severity,
   'data-standard': finding.standard,
   'data-level': level ?? 'none',
-  'data-engines': finding.engineIds.join(' '),
+  'data-engine': finding.engineIds.join(' '),
   'data-category': finding.category,
 };
 ---

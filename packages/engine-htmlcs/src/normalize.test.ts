@@ -37,6 +37,23 @@ describe('normalizeHtmlCsResults', () => {
     expect(toSeverity(3)).toBe('minor');
   });
 
+  test('does not repeat its mistake about URL fields', () => {
+    const inField = (type: string): HtmlCsRawOutput => ({
+      standard: 'WCAG2AA',
+      messages: [
+        {
+          type: 1,
+          typeName: 'error',
+          message: 'Invalid autocomplete value: url. Element does not belong to Url control group.',
+          code: 'WCAG2AA.Principle1.Guideline1_3.1_3_5.H98',
+          target: { html: `<input type="${type}" autocomplete="url">`, tagName: 'input' },
+        },
+      ],
+    });
+    expect(normalizeHtmlCsResults(inField('url'))).toEqual([]);
+    expect(normalizeHtmlCsResults(inField('number'))).toHaveLength(1);
+  });
+
   test('leaves notices and warnings to manual review', () => {
     const [error, warning] = normalizeHtmlCsResults(RAW);
     const [notice] = normalizeHtmlCsResults({

@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+---
+
+<BaseLayout title="Page not found">
+  <main id="main" class="shell" and-layout="vertical gap:xl">
+    <header class="topbar" and-layout="horizontal align:center justify:between gap:md wrap:wrap">
+      <a class="brand-mark" href="/">
+        <span class="brand-icon" aria-hidden="true">
+          <img class="brand-logo" src="/logo.svg" alt="" width="28" height="28" />
+        </span>
+        <span>Ally</span>
+      </a>
+      <ThemeToggle />
+    </header>
+
+    <section class="py-10">
+      <h1 class="text-ally-ink text-4xl font-bold">Page not found</h1>
+      <p class="hero-copy mt-4">
+        There is nothing at this address. The link may be wrong, or the page may have moved.
+      </p>
+      <p class="mt-6">
+        <a class="action-link" href="/">Go to the start</a>
+      </p>
+    </section>
+  </main>
+</BaseLayout>

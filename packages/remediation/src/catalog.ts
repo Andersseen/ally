@@ -21,8 +21,7 @@ export type RemediationFamily =
   | 'link-name'
   | 'media-text-alternative'
   | 'timing'
-  | 'parsing'
-  | 'generic';
+  | 'parsing';
 
 export const REMEDIATION_CATALOG: Readonly<Record<RemediationFamily, Remediation>> = {
   'accessible-name': {
@@ -298,19 +297,10 @@ export const REMEDIATION_CATALOG: Readonly<Record<RemediationFamily, Remediation
     ],
     confidence: 'medium',
   },
-  generic: {
-    summary: 'Review the finding and follow the linked engine guidance.',
-    why: 'This finding was normalized, but Ally does not yet have a specific deterministic remediation for its family.',
-    steps: [
-      'Read the engine evidence and documentation links.',
-      'Fix the underlying semantic or interaction issue.',
-      'Retest with Ally and manual assistive-technology review where appropriate.',
-    ],
-    confidence: 'manual-review',
-  },
 };
 
-export function familyOf(finding: AllyFinding): RemediationFamily {
+/** `undefined` when Ally has nothing specific to say about the finding. */
+export function familyOf(finding: AllyFinding): RemediationFamily | undefined {
   const ruleIds = finding.sources.map((source) => source.ruleId);
   if (ruleIds.some((id) => /image|img|non-text|1\.1\.1/.test(id))) return 'image-alt';
   if (
@@ -341,7 +331,7 @@ export function familyOf(finding: AllyFinding): RemediationFamily {
   if (categoryMatches(finding.category, 'media')) return 'media-text-alternative';
   if (categoryMatches(finding.category, 'timing-and-motion')) return 'timing';
   if (categoryMatches(finding.category, 'parsing-and-markup')) return 'parsing';
-  return 'generic';
+  return undefined;
 }
 
 function categoryMatches(category: FindingCategory, expected: FindingCategory): boolean {

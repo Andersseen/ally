@@ -8,6 +8,8 @@ export interface OmittedFindings {
   /** How many findings of one rule are kept. */
   readonly limit: number;
   readonly rules: readonly {
+    /** See {@link ruleKey}. */
+    readonly key: string;
     readonly title: string;
     readonly stored: number;
     readonly total: number;
@@ -29,12 +31,12 @@ export function limitFindings(
   result: AuditResult,
   limit: number = DEFAULT_FINDINGS_PER_RULE,
 ): AuditResult {
-  const rules = new Map<string, { title: string; stored: number; total: number }>();
+  const rules = new Map<string, { key: string; title: string; stored: number; total: number }>();
   const dropped = new Set<string>();
 
   const keep = (finding: AllyFinding): boolean => {
     const key = ruleKey(finding);
-    const rule = rules.get(key) ?? { title: finding.title, stored: 0, total: 0 };
+    const rule = rules.get(key) ?? { key, title: finding.title, stored: 0, total: 0 };
     rules.set(key, rule);
     rule.total += 1;
     if (rule.stored >= limit) {

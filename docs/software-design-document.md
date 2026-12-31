@@ -68,6 +68,7 @@ claimable conformance workflows.
 | `packages/browser`           | Browser/session helpers used by local Playwright execution.                                                                                                                                                   |
 | `packages/net-guard`         | SSRF protection: portable syntactic checks plus a Node-only DNS-aware egress proxy for the browser.                                                                                                           |
 | `packages/runner-core`       | Environment-agnostic hosted-job execution (`executeAuditJob`): claim → run → persist/fail, behind `RunnerPersistencePort`/`BrowserProvider`. Used by both `apps/runner` and `apps/worker`'s local-dev server. |
+| `packages/report-ui`         | Finding filters and failure wording shared by `apps/report` and `apps/web`.                                                                                                                                   |
 | `packages/reporter-json`     | JSON serialization and raw artifact naming.                                                                                                                                                                   |
 | `docs`                       | Hosted MVP notes, OpenAPI contract, auth registration prompt, and this SDD.                                                                                                                                   |
 
@@ -447,11 +448,3 @@ Recommended next tests:
 ## 15. Next Decisions
 
 - Add per-user quotas/rate limits.
-- Consider extracting a shared `packages/report-ui` if `apps/report`
-  (Tailwind Astro build-time components) and `apps/web`'s report rendering
-  (a small `and-*` web-component runtime renderer) grow enough overlapping
-  logic to justify it. Evaluated for this milestone: the only real overlap
-  today is a handful of pure formatting helpers
-  (`apps/report/src/lib/format.ts`), the two are different rendering systems
-  by design, and forcing a shared package now would be premature
-  abstraction — revisit if that changes.

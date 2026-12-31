@@ -10,11 +10,13 @@
     "build": "astro build",
     "preview": "astro preview",
     "typecheck": "astro check",
-    "test": "vitest run",
-    "clean": "rm -rf dist .astro .turbo"
+    "test": "vitest run src",
+    "clean": "rm -rf dist .astro .turbo",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@ally/core": "workspace:*",
+    "@ally/report-ui": "workspace:*",
     "@andersseen/astro": "^0.0.2",
     "@andersseen/icon": "^0.1.1",
     "@andersseen/layout": "^0.0.1",
@@ -28,7 +30,10 @@
     "vite": "catalog:"
   },
   "devDependencies": {
-    "vitest": "catalog:",
-    "sass": "^1.103.1"
+    "@ally/audit-runner": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "sass": "^1.103.1",
+    "vitest": "catalog:"
   }
 }

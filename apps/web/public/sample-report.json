@@ -1,0 +1,5662 @@
+{
+ "schemaVersion": 2,
+ "target": {
+  "url": "https://plants.example/sample.html"
+ },
+ "options": {
+  "keyboard": true,
+  "recommendations": true,
+  "markupValidation": true,
+  "aiReview": false
+ },
+ "startedAt": "2026-12-31T16:52:55.478Z",
+ "finishedAt": "2026-12-31T16:52:57.353Z",
+ "durationMs": 1875,
+ "engines": [
+  {
+   "status": "ok",
+   "engine": {
+    "id": "axe-core",
+    "name": "axe-core",
+    "homepage": "https://github.com/dequelabs/axe-core",
+    "license": "MPL-2.0",
+    "version": "4.13.0"
+   },
+   "durationMs": 134,
+   "rawFindingCount": 10,
+   "findingCount": 10
+  },
+  {
+   "status": "ok",
+   "engine": {
+    "id": "ibm-equal-access",
+    "name": "IBM Equal Access",
+    "homepage": "https://github.com/IBMa/equal-access",
+    "license": "Apache-2.0",
+    "version": "4.0.30"
+   },
+   "durationMs": 100,
+   "rawFindingCount": 8,
+   "findingCount": 8
+  },
+  {
+   "status": "ok",
+   "engine": {
+    "id": "alfa",
+    "name": "Siteimprove Alfa",
+    "homepage": "https://github.com/Siteimprove/alfa",
+    "license": "MIT",
+    "version": "0.119.0"
+   },
+   "durationMs": 152,
+   "rawFindingCount": 19,
+   "findingCount": 19
+  },
+  {
+   "status": "ok",
+   "engine": {
+    "id": "qualweb",
+    "name": "QualWeb",
+    "homepage": "https://github.com/qualweb/core",
+    "license": "ISC",
+    "version": "0.8.5"
+   },
+   "durationMs": 576,
+   "rawFindingCount": 17,
+   "findingCount": 17
+  },
+  {
+   "status": "ok",
+   "engine": {
+    "id": "htmlcs",
+    "name": "HTML_CodeSniffer",
+    "homepage": "https://github.com/squizlabs/HTML_CodeSniffer",
+    "license": "BSD-3-Clause",
+    "version": "2.5.1"
+   },
+   "durationMs": 880,
+   "rawFindingCount": 49,
+   "findingCount": 9,
+   "reviewCount": 40
+  }
+ ],
+ "contributions": [
+  {
+   "engineId": "axe-core",
+   "engineName": "axe-core",
+   "status": "ok",
+   "durationMs": 134,
+   "rawFindings": 10,
+   "normalizedFindings": 10,
+   "mergedFindings": 10,
+   "uniqueContributions": 0,
+   "exclusiveFindings": 0,
+   "sharedContributions": 10
+  },
+  {
+   "engineId": "ibm-equal-access",
+   "engineName": "IBM Equal Access",
+   "status": "ok",
+   "durationMs": 100,
+   "rawFindings": 8,
+   "normalizedFindings": 8,
+   "mergedFindings": 8,
+   "uniqueContributions": 1,
+   "exclusiveFindings": 1,
+   "sharedContributions": 7
+  },
+  {
+   "engineId": "alfa",
+   "engineName": "Siteimprove Alfa",
+   "status": "ok",
+   "durationMs": 152,
+   "rawFindings": 19,
+   "normalizedFindings": 19,
+   "mergedFindings": 11,
+   "uniqueContributions": 1,
+   "exclusiveFindings": 1,
+   "sharedContributions": 10
+  },
+  {
+   "engineId": "qualweb",
+   "engineName": "QualWeb",
+   "status": "ok",
+   "durationMs": 576,
+   "rawFindings": 17,
+   "normalizedFindings": 17,
+   "mergedFindings": 13,
+   "uniqueContributions": 4,
+   "exclusiveFindings": 4,
+   "sharedContributions": 9
+  },
+  {
+   "engineId": "htmlcs",
+   "engineName": "HTML_CodeSniffer",
+   "status": "ok",
+   "durationMs": 880,
+   "rawFindings": 49,
+   "normalizedFindings": 9,
+   "mergedFindings": 9,
+   "uniqueContributions": 2,
+   "exclusiveFindings": 2,
+   "sharedContributions": 7
+  }
+ ],
+ "findings": [
+  {
+   "id": "ally-0001",
+   "fingerprint": "text-alternatives@/html[1]/body[1]/main[1]/img[1]",
+   "category": "text-alternatives",
+   "standard": "wcag",
+   "severity": "critical",
+   "title": "Images must have alternative text",
+   "description": "Ensure <img> elements have alternative text or a role of none or presentation",
+   "wcag": [
+    {
+     "id": "1.1.1",
+     "level": "A",
+     "title": "Non-text Content"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/img[1]",
+    "selector": "img:nth-child(4)",
+    "html": "<img src=\"data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==\" width=\"120\" height=\"120\">",
+    "tagName": "img"
+   },
+   "helpUrls": [
+    "https://dequeuniversity.com/rules/axe/4.13/image-alt?application=axeAPI",
+    "https://able.ibm.com/rules/archives/latest/doc/en-US/img_alt_valid.html",
+    "https://alfa.siteimprove.com/rules/sia-r2",
+    "https://www.w3.org/WAI/standards-guidelines/act/rules/23a2a8/",
+    "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
+   ],
+   "evidence": [
+    {
+     "engineId": "axe-core",
+     "message": "Fix any of the following: Element does not have an alt attribute aria-label attribute does not exist or is empty aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty Element has no title attribute Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+    },
+    {
+     "engineId": "ibm-equal-access",
+     "message": "The image has neither an accessible name nor is marked as decorative or redundant",
+     "code": "fail_no_alt"
+    },
+    {
+     "engineId": "alfa",
+     "message": "The image does not have an accessible name",
+     "code": "1"
+    },
+    {
+     "engineId": "qualweb",
+     "message": "The test target doesn't have an accessible name.",
+     "code": "F1"
+    },
+    {
+     "engineId": "htmlcs",
+     "message": "Img element missing an alt attribute. Use the alt attribute to specify a short text alternative.",
+     "code": "WCAG2AA.Principle1.Guideline1_1.1_1_1.H37"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "axe-core:image-alt:8",
+     "engineId": "axe-core",
+     "ruleId": "image-alt",
+     "severity": "critical",
+     "rawSeverity": "critical",
+     "title": "Images must have alternative text",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/image-alt?application=axeAPI",
+     "wcag": [
+      {
+       "id": "1.1.1",
+       "level": "A",
+       "title": "Non-text Content"
+      }
+     ]
+    },
+    {
+     "findingId": "ibm-equal-access:img_alt_valid:2",
+     "engineId": "ibm-equal-access",
+     "ruleId": "img_alt_valid",
+     "severity": "serious",
+     "rawSeverity": "VIOLATION",
+     "title": "The image has neither an accessible name nor is marked as decorative or redundant",
+     "helpUrl": "https://able.ibm.com/rules/archives/latest/doc/en-US/img_alt_valid.html",
+     "wcag": [
+      {
+       "id": "1.1.1",
+       "level": "A",
+       "title": "Non-text Content"
+      }
+     ]
+    },
+    {
+     "findingId": "alfa:sia-r2:4",
+     "engineId": "alfa",
+     "ruleId": "sia-r2",
+     "severity": "moderate",
+     "title": "The image does not have an accessible name",
+     "helpUrl": "https://alfa.siteimprove.com/rules/sia-r2",
+     "wcag": [
+      {
+       "id": "1.1.1",
+       "level": "A",
+       "title": "Non-text Content"
+      }
+     ]
+    },
+    {
+     "findingId": "qualweb:QW-ACT-R17:4",
+     "engineId": "qualweb",
+     "ruleId": "QW-ACT-R17",
+     "severity": "moderate",
+     "rawSeverity": "failed",
+     "title": "Image has accessible name",
+     "helpUrl": "https://www.w3.org/WAI/standards-guidelines/act/rules/23a2a8/",
+     "wcag": [
+      {
+       "id": "1.1.1",
+       "level": "A",
+       "title": "Non-text Content"
+      }
+     ]
+    },
+    {
+     "findingId": "htmlcs:1.1.1:12",
+     "engineId": "htmlcs",
+     "ruleId": "1.1.1",
+     "severity": "serious",
+     "rawSeverity": "error",
+     "title": "Img element missing an alt attribute. Use the alt attribute to specify a short text alternative.",
+     "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html",
+     "wcag": [
+      {
+       "id": "1.1.1",
+       "level": "A",
+       "title": "Non-text Content"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "axe-core",
+    "ibm-equal-access",
+    "alfa",
+    "qualweb",
+    "htmlcs"
+   ],
+   "engineAgreement": 5,
+   "confidence": "exact"
+  },
+  {
+   "id": "ally-0002",
+   "fingerprint": "text-alternatives@/html[1]/body[1]/main[1]/img[2]",
+   "category": "text-alternatives",
+   "standard": "wcag",
+   "severity": "critical",
+   "title": "Images must have alternative text",
+   "description": "Ensure <img> elements have alternative text or a role of none or presentation",
+   "wcag": [
+    {
+     "id": "1.1.1",
+     "level": "A",
+     "title": "Non-text Content"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/img[2]",
+    "selector": "img:nth-child(8)",
+    "html": "<img src=\"data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==\" width=\"120\" height=\"120\">",
+    "tagName": "img"
+   },
+   "helpUrls": [
+    "https://dequeuniversity.com/rules/axe/4.13/image-alt?application=axeAPI",
+    "https://able.ibm.com/rules/archives/latest/doc/en-US/img_alt_valid.html",
+    "https://alfa.siteimprove.com/rules/sia-r2",
+    "https://www.w3.org/WAI/standards-guidelines/act/rules/23a2a8/",
+    "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
+   ],
+   "evidence": [
+    {
+     "engineId": "axe-core",
+     "message": "Fix any of the following: Element does not have an alt attribute aria-label attribute does not exist or is empty aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty Element has no title attribute Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+    },
+    {
+     "engineId": "ibm-equal-access",
+     "message": "The image has neither an accessible name nor is marked as decorative or redundant",
+     "code": "fail_no_alt"
+    },
+    {
+     "engineId": "alfa",
+     "message": "The image does not have an accessible name",
+     "code": "1"
+    },
+    {
+     "engineId": "qualweb",
+     "message": "The test target doesn't have an accessible name.",
+     "code": "F1"
+    },
+    {
+     "engineId": "htmlcs",
+     "message": "Img element missing an alt attribute. Use the alt attribute to specify a short text alternative.",
+     "code": "WCAG2AA.Principle1.Guideline1_1.1_1_1.H37"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "axe-core:image-alt:9",
+     "engineId": "axe-core",
+     "ruleId": "image-alt",
+     "severity": "critical",
+     "rawSeverity": "critical",
+     "title": "Images must have alternative text",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/image-alt?application=axeAPI",
+     "wcag": [
+      {
+       "id": "1.1.1",
+       "level": "A",
+       "title": "Non-text Content"
+      }
+     ]
+    },
+    {
+     "findingId": "ibm-equal-access:img_alt_valid:5",
+     "engineId": "ibm-equal-access",
+     "ruleId": "img_alt_valid",
+     "severity": "serious",
+     "rawSeverity": "VIOLATION",
+     "title": "The image has neither an accessible name nor is marked as decorative or redundant",
+     "helpUrl": "https://able.ibm.com/rules/archives/latest/doc/en-US/img_alt_valid.html",
+     "wcag": [
+      {
+       "id": "1.1.1",
+       "level": "A",
+       "title": "Non-text Content"
+      }
+     ]
+    },
+    {
+     "findingId": "alfa:sia-r2:5",
+     "engineId": "alfa",
+     "ruleId": "sia-r2",
+     "severity": "moderate",
+     "title": "The image does not have an accessible name",
+     "helpUrl": "https://alfa.siteimprove.com/rules/sia-r2",
+     "wcag": [
+      {
+       "id": "1.1.1",
+       "level": "A",
+       "title": "Non-text Content"
+      }
+     ]
+    },
+    {
+     "findingId": "qualweb:QW-ACT-R17:5",
+     "engineId": "qualweb",
+     "ruleId": "QW-ACT-R17",
+     "severity": "moderate",
+     "rawSeverity": "failed",
+     "title": "Image has accessible name",
+     "helpUrl": "https://www.w3.org/WAI/standards-guidelines/act/rules/23a2a8/",
+     "wcag": [
+      {
+       "id": "1.1.1",
+       "level": "A",
+       "title": "Non-text Content"
+      }
+     ]
+    },
+    {
+     "findingId": "htmlcs:1.1.1:17",
+     "engineId": "htmlcs",
+     "ruleId": "1.1.1",
+     "severity": "serious",
+     "rawSeverity": "error",
+     "title": "Img element missing an alt attribute. Use the alt attribute to specify a short text alternative.",
+     "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html",
+     "wcag": [
+      {
+       "id": "1.1.1",
+       "level": "A",
+       "title": "Non-text Content"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "axe-core",
+    "ibm-equal-access",
+    "alfa",
+    "qualweb",
+    "htmlcs"
+   ],
+   "engineAgreement": 5,
+   "confidence": "exact"
+  },
+  {
+   "id": "ally-0003",
+   "fingerprint": "forms-and-labels@/html[1]/body[1]/main[1]/form[1]/input[1]",
+   "category": "forms-and-labels",
+   "standard": "wcag",
+   "severity": "critical",
+   "title": "Form elements must have labels",
+   "description": "Ensure every form element has a label",
+   "wcag": [
+    {
+     "id": "4.1.2",
+     "level": "A",
+     "title": "Name, Role, Value"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/form[1]/input[1]",
+    "selector": "input",
+    "html": "<input name=\"query\" type=\"text\">",
+    "tagName": "input"
+   },
+   "helpUrls": [
+    "https://dequeuniversity.com/rules/axe/4.13/label?application=axeAPI",
+    "https://able.ibm.com/rules/archives/latest/doc/en-US/input_label_exists.html",
+    "https://alfa.siteimprove.com/rules/sia-r8",
+    "https://www.w3.org/WAI/standards-guidelines/act/rules/e086e5/"
+   ],
+   "evidence": [
+    {
+     "engineId": "axe-core",
+     "message": "Fix any of the following: Element does not have an implicit (wrapped) <label> Element does not have an explicit <label> aria-label attribute does not exist or is empty aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty Element has no title attribute Element has no placeholder attribute Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+    },
+    {
+     "engineId": "ibm-equal-access",
+     "message": "Form control element <input> has no associated label",
+     "code": "Fail_1"
+    },
+    {
+     "engineId": "alfa",
+     "message": "The form field does not have an accessible name",
+     "code": "1"
+    },
+    {
+     "engineId": "qualweb",
+     "message": "The test target accessible name doesn't exist or it's empty ('').",
+     "code": "F1"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "axe-core:label:10",
+     "engineId": "axe-core",
+     "ruleId": "label",
+     "severity": "critical",
+     "rawSeverity": "critical",
+     "title": "Form elements must have labels",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/label?application=axeAPI",
+     "wcag": [
+      {
+       "id": "4.1.2",
+       "level": "A",
+       "title": "Name, Role, Value"
+      }
+     ]
+    },
+    {
+     "findingId": "ibm-equal-access:input_label_exists:1",
+     "engineId": "ibm-equal-access",
+     "ruleId": "input_label_exists",
+     "severity": "serious",
+     "rawSeverity": "VIOLATION",
+     "title": "Form control element <input> has no associated label",
+     "helpUrl": "https://able.ibm.com/rules/archives/latest/doc/en-US/input_label_exists.html",
+     "wcag": [
+      {
+       "id": "4.1.2",
+       "level": "A",
+       "title": "Name, Role, Value"
+      }
+     ]
+    },
+    {
+     "findingId": "alfa:sia-r8:18",
+     "engineId": "alfa",
+     "ruleId": "sia-r8",
+     "severity": "moderate",
+     "title": "The form field does not have an accessible name",
+     "helpUrl": "https://alfa.siteimprove.com/rules/sia-r8",
+     "wcag": [
+      {
+       "id": "4.1.2",
+       "level": "A",
+       "title": "Name, Role, Value"
+      }
+     ]
+    },
+    {
+     "findingId": "qualweb:QW-ACT-R16:3",
+     "engineId": "qualweb",
+     "ruleId": "QW-ACT-R16",
+     "severity": "moderate",
+     "rawSeverity": "failed",
+     "title": "Form control has accessible name",
+     "helpUrl": "https://www.w3.org/WAI/standards-guidelines/act/rules/e086e5/",
+     "wcag": [
+      {
+       "id": "4.1.2",
+       "level": "A",
+       "title": "Name, Role, Value"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "axe-core",
+    "ibm-equal-access",
+    "alfa",
+    "qualweb"
+   ],
+   "engineAgreement": 4,
+   "confidence": "exact"
+  },
+  {
+   "id": "ally-0004",
+   "fingerprint": "name-role-value@/html[1]/body[1]/main[1]/form[1]/button[1]",
+   "category": "name-role-value",
+   "standard": "wcag",
+   "severity": "critical",
+   "title": "Buttons must have discernible text",
+   "description": "Ensure buttons have discernible text",
+   "wcag": [
+    {
+     "id": "4.1.2",
+     "level": "A",
+     "title": "Name, Role, Value"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/form[1]/button[1]",
+    "selector": "button[type=\"submit\"]",
+    "html": "<button type=\"submit\"><span aria-hidden=\"true\">🔍</span></button>",
+    "tagName": "button"
+   },
+   "helpUrls": [
+    "https://dequeuniversity.com/rules/axe/4.13/button-name?application=axeAPI",
+    "https://alfa.siteimprove.com/rules/sia-r12",
+    "https://www.w3.org/WAI/standards-guidelines/act/rules/97a4e1/"
+   ],
+   "evidence": [
+    {
+     "engineId": "axe-core",
+     "message": "Fix any of the following: Element does not have inner text that is visible to screen readers aria-label attribute does not exist or is empty aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty Element has no title attribute Element does not have an implicit (wrapped) <label> Element does not have an explicit <label> Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+    },
+    {
+     "engineId": "alfa",
+     "message": "The button does not have an accessible name",
+     "code": "1"
+    },
+    {
+     "engineId": "qualweb",
+     "message": "The test target doesn't have an accessible name, or it's empty ('').",
+     "code": "F1"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "axe-core:button-name:2",
+     "engineId": "axe-core",
+     "ruleId": "button-name",
+     "severity": "critical",
+     "rawSeverity": "critical",
+     "title": "Buttons must have discernible text",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/button-name?application=axeAPI",
+     "wcag": [
+      {
+       "id": "4.1.2",
+       "level": "A",
+       "title": "Name, Role, Value"
+      }
+     ]
+    },
+    {
+     "findingId": "alfa:sia-r12:2",
+     "engineId": "alfa",
+     "ruleId": "sia-r12",
+     "severity": "moderate",
+     "title": "The button does not have an accessible name",
+     "helpUrl": "https://alfa.siteimprove.com/rules/sia-r12",
+     "wcag": [
+      {
+       "id": "4.1.2",
+       "level": "A",
+       "title": "Name, Role, Value"
+      }
+     ]
+    },
+    {
+     "findingId": "qualweb:QW-ACT-R11:1",
+     "engineId": "qualweb",
+     "ruleId": "QW-ACT-R11",
+     "severity": "moderate",
+     "rawSeverity": "failed",
+     "title": "Button has accessible name",
+     "helpUrl": "https://www.w3.org/WAI/standards-guidelines/act/rules/97a4e1/",
+     "wcag": [
+      {
+       "id": "4.1.2",
+       "level": "A",
+       "title": "Name, Role, Value"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "axe-core",
+    "alfa",
+    "qualweb"
+   ],
+   "engineAgreement": 3,
+   "confidence": "exact"
+  },
+  {
+   "id": "ally-0005",
+   "fingerprint": "color-contrast@/html[1]/body[1]/main[1]/p[1]",
+   "category": "color-contrast",
+   "standard": "wcag",
+   "severity": "serious",
+   "title": "Elements must meet minimum color contrast ratio thresholds",
+   "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+   "wcag": [
+    {
+     "id": "1.4.3",
+     "level": "AA",
+     "title": "Contrast (Minimum)"
+    },
+    {
+     "id": "1.4.6",
+     "level": "AAA",
+     "title": "Contrast (Enhanced)"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/p[1]",
+    "selector": ".price:nth-child(5)",
+    "html": "<p class=\"price\">24 € with the pot</p>",
+    "label": "24 € with the pot",
+    "tagName": "p"
+   },
+   "helpUrls": [
+    "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+    "https://able.ibm.com/rules/archives/latest/doc/en-US/text_contrast_sufficient.html",
+    "https://alfa.siteimprove.com/rules/sia-r69",
+    "https://www.w3.org/WAI/standards-guidelines/act/rules/afw4f7/",
+    "https://www.w3.org/WAI/standards-guidelines/act/rules/09o5cg/",
+    "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+   ],
+   "evidence": [
+    {
+     "engineId": "axe-core",
+     "message": "Fix any of the following: Element has insufficient color contrast of 2.64 (foreground color: #9aa0a6, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "engineId": "ibm-equal-access",
+     "message": "Text contrast of 2.64 with its background is less than the WCAG AA minimum requirements for text of size 16px and weight of 400",
+     "code": "fail_contrast"
+    },
+    {
+     "engineId": "alfa",
+     "message": "The highest possible contrast of the text is 2.64:1 which is below the required contrast of 4.5:1",
+     "code": "1"
+    },
+    {
+     "engineId": "qualweb",
+     "message": "Element has contrast ratio lower than minimum.",
+     "code": "F1"
+    },
+    {
+     "engineId": "qualweb",
+     "message": "Element has contrast ratio lower than minimum.",
+     "code": "F1"
+    },
+    {
+     "engineId": "htmlcs",
+     "message": "This element has insufficient contrast at this conformance level. Expected a contrast ratio of at least 4.5:1, but text in this element has a contrast ratio of 2.64:1. Recommendation: change text colour to #71777d.",
+     "code": "WCAG2AA.Principle1.Guideline1_4.1_4_3.G18.Fail"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "axe-core:color-contrast:3",
+     "engineId": "axe-core",
+     "ruleId": "color-contrast",
+     "severity": "serious",
+     "rawSeverity": "serious",
+     "title": "Elements must meet minimum color contrast ratio thresholds",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+     "wcag": [
+      {
+       "id": "1.4.3",
+       "level": "AA",
+       "title": "Contrast (Minimum)"
+      }
+     ]
+    },
+    {
+     "findingId": "ibm-equal-access:text_contrast_sufficient:3",
+     "engineId": "ibm-equal-access",
+     "ruleId": "text_contrast_sufficient",
+     "severity": "serious",
+     "rawSeverity": "VIOLATION",
+     "title": "Text contrast of 2.64 with its background is less than the WCAG AA minimum requirements for text of size 16px and weight of 400",
+     "helpUrl": "https://able.ibm.com/rules/archives/latest/doc/en-US/text_contrast_sufficient.html",
+     "wcag": [
+      {
+       "id": "1.4.3",
+       "level": "AA",
+       "title": "Contrast (Minimum)"
+      }
+     ]
+    },
+    {
+     "findingId": "alfa:sia-r69:11",
+     "engineId": "alfa",
+     "ruleId": "sia-r69",
+     "severity": "moderate",
+     "title": "The highest possible contrast of the text is 2.64:1 which is below the required contrast of 4.5:1",
+     "helpUrl": "https://alfa.siteimprove.com/rules/sia-r69",
+     "wcag": [
+      {
+       "id": "1.4.3",
+       "level": "AA",
+       "title": "Contrast (Minimum)"
+      },
+      {
+       "id": "1.4.6",
+       "level": "AAA",
+       "title": "Contrast (Enhanced)"
+      }
+     ]
+    },
+    {
+     "findingId": "qualweb:QW-ACT-R37:6",
+     "engineId": "qualweb",
+     "ruleId": "QW-ACT-R37",
+     "severity": "moderate",
+     "rawSeverity": "failed",
+     "title": "Text has minimum contrast",
+     "helpUrl": "https://www.w3.org/WAI/standards-guidelines/act/rules/afw4f7/",
+     "wcag": [
+      {
+       "id": "1.4.3",
+       "level": "AA",
+       "title": "Contrast (Minimum)"
+      }
+     ]
+    },
+    {
+     "findingId": "qualweb:QW-ACT-R76:10",
+     "engineId": "qualweb",
+     "ruleId": "QW-ACT-R76",
+     "severity": "moderate",
+     "rawSeverity": "failed",
+     "title": "Text has enhanced contrast",
+     "helpUrl": "https://www.w3.org/WAI/standards-guidelines/act/rules/09o5cg/",
+     "wcag": [
+      {
+       "id": "1.4.6",
+       "level": "AAA",
+       "title": "Contrast (Enhanced)"
+      }
+     ]
+    },
+    {
+     "findingId": "htmlcs:1.4.3:14",
+     "engineId": "htmlcs",
+     "ruleId": "1.4.3",
+     "severity": "serious",
+     "rawSeverity": "error",
+     "title": "This element has insufficient contrast at this conformance level. Expected a contrast ratio of at least 4.5:1, but text in this element has a contrast ratio of 2.64:1. Recommendation:  change text colour to #71777d.",
+     "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+     "wcag": [
+      {
+       "id": "1.4.3",
+       "level": "AA",
+       "title": "Contrast (Minimum)"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "axe-core",
+    "ibm-equal-access",
+    "alfa",
+    "qualweb",
+    "htmlcs"
+   ],
+   "engineAgreement": 5,
+   "confidence": "probable"
+  },
+  {
+   "id": "ally-0006",
+   "fingerprint": "color-contrast@/html[1]/body[1]/main[1]/button[1]",
+   "category": "color-contrast",
+   "standard": "wcag",
+   "severity": "serious",
+   "title": "Elements must meet minimum color contrast ratio thresholds",
+   "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+   "wcag": [
+    {
+     "id": "1.4.3",
+     "level": "AA",
+     "title": "Contrast (Minimum)"
+    },
+    {
+     "id": "1.4.6",
+     "level": "AAA",
+     "title": "Contrast (Enhanced)"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/button[1]",
+    "selector": ".buy[type=\"button\"]:nth-child(6)",
+    "html": "<button class=\"buy\" type=\"button\">Add to basket</button>",
+    "label": "Add to basket",
+    "tagName": "button"
+   },
+   "helpUrls": [
+    "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+    "https://able.ibm.com/rules/archives/latest/doc/en-US/text_contrast_sufficient.html",
+    "https://alfa.siteimprove.com/rules/sia-r69",
+    "https://www.w3.org/WAI/standards-guidelines/act/rules/afw4f7/",
+    "https://www.w3.org/WAI/standards-guidelines/act/rules/09o5cg/",
+    "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+   ],
+   "evidence": [
+    {
+     "engineId": "axe-core",
+     "message": "Fix any of the following: Element has insufficient color contrast of 1.66 (foreground color: #ffffff, background color: #a7d3b5, font size: 10.0pt (13.3333px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "engineId": "ibm-equal-access",
+     "message": "Text contrast of 1.66 with its background is less than the WCAG AA minimum requirements for text of size 13.3333px and weight of 400",
+     "code": "fail_contrast"
+    },
+    {
+     "engineId": "alfa",
+     "message": "The highest possible contrast of the text is 1.66:1 which is below the required contrast of 4.5:1",
+     "code": "1"
+    },
+    {
+     "engineId": "qualweb",
+     "message": "Element has contrast ratio lower than minimum.",
+     "code": "F1"
+    },
+    {
+     "engineId": "qualweb",
+     "message": "Element has contrast ratio lower than minimum.",
+     "code": "F1"
+    },
+    {
+     "engineId": "htmlcs",
+     "message": "This element has insufficient contrast at this conformance level. Expected a contrast ratio of at least 4.5:1, but text in this element has a contrast ratio of 1.66:1. Recommendation: change background to #548062.",
+     "code": "WCAG2AA.Principle1.Guideline1_4.1_4_3.G18.Fail"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "axe-core:color-contrast:4",
+     "engineId": "axe-core",
+     "ruleId": "color-contrast",
+     "severity": "serious",
+     "rawSeverity": "serious",
+     "title": "Elements must meet minimum color contrast ratio thresholds",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+     "wcag": [
+      {
+       "id": "1.4.3",
+       "level": "AA",
+       "title": "Contrast (Minimum)"
+      }
+     ]
+    },
+    {
+     "findingId": "ibm-equal-access:text_contrast_sufficient:4",
+     "engineId": "ibm-equal-access",
+     "ruleId": "text_contrast_sufficient",
+     "severity": "serious",
+     "rawSeverity": "VIOLATION",
+     "title": "Text contrast of 1.66 with its background is less than the WCAG AA minimum requirements for text of size 13.3333px and weight of 400",
+     "helpUrl": "https://able.ibm.com/rules/archives/latest/doc/en-US/text_contrast_sufficient.html",
+     "wcag": [
+      {
+       "id": "1.4.3",
+       "level": "AA",
+       "title": "Contrast (Minimum)"
+      }
+     ]
+    },
+    {
+     "findingId": "alfa:sia-r69:12",
+     "engineId": "alfa",
+     "ruleId": "sia-r69",
+     "severity": "moderate",
+     "title": "The highest possible contrast of the text is 1.66:1 which is below the required contrast of 4.5:1",
+     "helpUrl": "https://alfa.siteimprove.com/rules/sia-r69",
+     "wcag": [
+      {
+       "id": "1.4.3",
+       "level": "AA",
+       "title": "Contrast (Minimum)"
+      },
+      {
+       "id": "1.4.6",
+       "level": "AAA",
+       "title": "Contrast (Enhanced)"
+      }
+     ]
+    },
+    {
+     "findingId": "qualweb:QW-ACT-R37:7",
+     "engineId": "qualweb",
+     "ruleId": "QW-ACT-R37",
+     "severity": "moderate",
+     "rawSeverity": "failed",
+     "title": "Text has minimum contrast",
+     "helpUrl": "https://www.w3.org/WAI/standards-guidelines/act/rules/afw4f7/",
+     "wcag": [
+      {
+       "id": "1.4.3",
+       "level": "AA",
+       "title": "Contrast (Minimum)"
+      }
+     ]
+    },
+    {
+     "findingId": "qualweb:QW-ACT-R76:11",
+     "engineId": "qualweb",
+     "ruleId": "QW-ACT-R76",
+     "severity": "moderate",
+     "rawSeverity": "failed",
+     "title": "Text has enhanced contrast",
+     "helpUrl": "https://www.w3.org/WAI/standards-guidelines/act/rules/09o5cg/",
+     "wcag": [
+      {
+       "id": "1.4.6",
+       "level": "AAA",
+       "title": "Contrast (Enhanced)"
+      }
+     ]
+    },
+    {
+     "findingId": "htmlcs:1.4.3:15",
+     "engineId": "htmlcs",
+     "ruleId": "1.4.3",
+     "severity": "serious",
+     "rawSeverity": "error",
+     "title": "This element has insufficient contrast at this conformance level. Expected a contrast ratio of at least 4.5:1, but text in this element has a contrast ratio of 1.66:1. Recommendation:  change background to #548062.",
+     "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+     "wcag": [
+      {
+       "id": "1.4.3",
+       "level": "AA",
+       "title": "Contrast (Minimum)"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "axe-core",
+    "ibm-equal-access",
+    "alfa",
+    "qualweb",
+    "htmlcs"
+   ],
+   "engineAgreement": 5,
+   "confidence": "probable"
+  },
+  {
+   "id": "ally-0007",
+   "fingerprint": "color-contrast@/html[1]/body[1]/main[1]/p[2]",
+   "category": "color-contrast",
+   "standard": "wcag",
+   "severity": "serious",
+   "title": "Elements must meet minimum color contrast ratio thresholds",
+   "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+   "wcag": [
+    {
+     "id": "1.4.3",
+     "level": "AA",
+     "title": "Contrast (Minimum)"
+    },
+    {
+     "id": "1.4.6",
+     "level": "AAA",
+     "title": "Contrast (Enhanced)"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/p[2]",
+    "selector": ".price:nth-child(9)",
+    "html": "<p class=\"price\">18 € with the pot</p>",
+    "label": "18 € with the pot",
+    "tagName": "p"
+   },
+   "helpUrls": [
+    "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+    "https://able.ibm.com/rules/archives/latest/doc/en-US/text_contrast_sufficient.html",
+    "https://alfa.siteimprove.com/rules/sia-r69",
+    "https://www.w3.org/WAI/standards-guidelines/act/rules/afw4f7/",
+    "https://www.w3.org/WAI/standards-guidelines/act/rules/09o5cg/",
+    "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+   ],
+   "evidence": [
+    {
+     "engineId": "axe-core",
+     "message": "Fix any of the following: Element has insufficient color contrast of 2.64 (foreground color: #9aa0a6, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "engineId": "ibm-equal-access",
+     "message": "Text contrast of 2.64 with its background is less than the WCAG AA minimum requirements for text of size 16px and weight of 400",
+     "code": "fail_contrast"
+    },
+    {
+     "engineId": "alfa",
+     "message": "The highest possible contrast of the text is 2.64:1 which is below the required contrast of 4.5:1",
+     "code": "1"
+    },
+    {
+     "engineId": "qualweb",
+     "message": "Element has contrast ratio lower than minimum.",
+     "code": "F1"
+    },
+    {
+     "engineId": "qualweb",
+     "message": "Element has contrast ratio lower than minimum.",
+     "code": "F1"
+    },
+    {
+     "engineId": "htmlcs",
+     "message": "This element has insufficient contrast at this conformance level. Expected a contrast ratio of at least 4.5:1, but text in this element has a contrast ratio of 2.64:1. Recommendation: change text colour to #71777d.",
+     "code": "WCAG2AA.Principle1.Guideline1_4.1_4_3.G18.Fail"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "axe-core:color-contrast:5",
+     "engineId": "axe-core",
+     "ruleId": "color-contrast",
+     "severity": "serious",
+     "rawSeverity": "serious",
+     "title": "Elements must meet minimum color contrast ratio thresholds",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+     "wcag": [
+      {
+       "id": "1.4.3",
+       "level": "AA",
+       "title": "Contrast (Minimum)"
+      }
+     ]
+    },
+    {
+     "findingId": "ibm-equal-access:text_contrast_sufficient:6",
+     "engineId": "ibm-equal-access",
+     "ruleId": "text_contrast_sufficient",
+     "severity": "serious",
+     "rawSeverity": "VIOLATION",
+     "title": "Text contrast of 2.64 with its background is less than the WCAG AA minimum requirements for text of size 16px and weight of 400",
+     "helpUrl": "https://able.ibm.com/rules/archives/latest/doc/en-US/text_contrast_sufficient.html",
+     "wcag": [
+      {
+       "id": "1.4.3",
+       "level": "AA",
+       "title": "Contrast (Minimum)"
+      }
+     ]
+    },
+    {
+     "findingId": "alfa:sia-r69:13",
+     "engineId": "alfa",
+     "ruleId": "sia-r69",
+     "severity": "moderate",
+     "title": "The highest possible contrast of the text is 2.64:1 which is below the required contrast of 4.5:1",
+     "helpUrl": "https://alfa.siteimprove.com/rules/sia-r69",
+     "wcag": [
+      {
+       "id": "1.4.3",
+       "level": "AA",
+       "title": "Contrast (Minimum)"
+      },
+      {
+       "id": "1.4.6",
+       "level": "AAA",
+       "title": "Contrast (Enhanced)"
+      }
+     ]
+    },
+    {
+     "findingId": "qualweb:QW-ACT-R37:8",
+     "engineId": "qualweb",
+     "ruleId": "QW-ACT-R37",
+     "severity": "moderate",
+     "rawSeverity": "failed",
+     "title": "Text has minimum contrast",
+     "helpUrl": "https://www.w3.org/WAI/standards-guidelines/act/rules/afw4f7/",
+     "wcag": [
+      {
+       "id": "1.4.3",
+       "level": "AA",
+       "title": "Contrast (Minimum)"
+      }
+     ]
+    },
+    {
+     "findingId": "qualweb:QW-ACT-R76:12",
+     "engineId": "qualweb",
+     "ruleId": "QW-ACT-R76",
+     "severity": "moderate",
+     "rawSeverity": "failed",
+     "title": "Text has enhanced contrast",
+     "helpUrl": "https://www.w3.org/WAI/standards-guidelines/act/rules/09o5cg/",
+     "wcag": [
+      {
+       "id": "1.4.6",
+       "level": "AAA",
+       "title": "Contrast (Enhanced)"
+      }
+     ]
+    },
+    {
+     "findingId": "htmlcs:1.4.3:19",
+     "engineId": "htmlcs",
+     "ruleId": "1.4.3",
+     "severity": "serious",
+     "rawSeverity": "error",
+     "title": "This element has insufficient contrast at this conformance level. Expected a contrast ratio of at least 4.5:1, but text in this element has a contrast ratio of 2.64:1. Recommendation:  change text colour to #71777d.",
+     "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+     "wcag": [
+      {
+       "id": "1.4.3",
+       "level": "AA",
+       "title": "Contrast (Minimum)"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "axe-core",
+    "ibm-equal-access",
+    "alfa",
+    "qualweb",
+    "htmlcs"
+   ],
+   "engineAgreement": 5,
+   "confidence": "probable"
+  },
+  {
+   "id": "ally-0008",
+   "fingerprint": "color-contrast@/html[1]/body[1]/main[1]/button[2]",
+   "category": "color-contrast",
+   "standard": "wcag",
+   "severity": "serious",
+   "title": "Elements must meet minimum color contrast ratio thresholds",
+   "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+   "wcag": [
+    {
+     "id": "1.4.3",
+     "level": "AA",
+     "title": "Contrast (Minimum)"
+    },
+    {
+     "id": "1.4.6",
+     "level": "AAA",
+     "title": "Contrast (Enhanced)"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/button[2]",
+    "selector": ".buy[type=\"button\"]:nth-child(10)",
+    "html": "<button class=\"buy\" type=\"button\">Add to basket</button>",
+    "label": "Add to basket",
+    "tagName": "button"
+   },
+   "helpUrls": [
+    "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+    "https://able.ibm.com/rules/archives/latest/doc/en-US/text_contrast_sufficient.html",
+    "https://alfa.siteimprove.com/rules/sia-r69",
+    "https://www.w3.org/WAI/standards-guidelines/act/rules/afw4f7/",
+    "https://www.w3.org/WAI/standards-guidelines/act/rules/09o5cg/",
+    "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+   ],
+   "evidence": [
+    {
+     "engineId": "axe-core",
+     "message": "Fix any of the following: Element has insufficient color contrast of 1.66 (foreground color: #ffffff, background color: #a7d3b5, font size: 10.0pt (13.3333px), font weight: normal). Expected contrast ratio of 4.5:1"
+    },
+    {
+     "engineId": "ibm-equal-access",
+     "message": "Text contrast of 1.66 with its background is less than the WCAG AA minimum requirements for text of size 13.3333px and weight of 400",
+     "code": "fail_contrast"
+    },
+    {
+     "engineId": "alfa",
+     "message": "The highest possible contrast of the text is 1.66:1 which is below the required contrast of 4.5:1",
+     "code": "1"
+    },
+    {
+     "engineId": "qualweb",
+     "message": "Element has contrast ratio lower than minimum.",
+     "code": "F1"
+    },
+    {
+     "engineId": "qualweb",
+     "message": "Element has contrast ratio lower than minimum.",
+     "code": "F1"
+    },
+    {
+     "engineId": "htmlcs",
+     "message": "This element has insufficient contrast at this conformance level. Expected a contrast ratio of at least 4.5:1, but text in this element has a contrast ratio of 1.66:1. Recommendation: change background to #548062.",
+     "code": "WCAG2AA.Principle1.Guideline1_4.1_4_3.G18.Fail"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "axe-core:color-contrast:6",
+     "engineId": "axe-core",
+     "ruleId": "color-contrast",
+     "severity": "serious",
+     "rawSeverity": "serious",
+     "title": "Elements must meet minimum color contrast ratio thresholds",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=axeAPI",
+     "wcag": [
+      {
+       "id": "1.4.3",
+       "level": "AA",
+       "title": "Contrast (Minimum)"
+      }
+     ]
+    },
+    {
+     "findingId": "ibm-equal-access:text_contrast_sufficient:7",
+     "engineId": "ibm-equal-access",
+     "ruleId": "text_contrast_sufficient",
+     "severity": "serious",
+     "rawSeverity": "VIOLATION",
+     "title": "Text contrast of 1.66 with its background is less than the WCAG AA minimum requirements for text of size 13.3333px and weight of 400",
+     "helpUrl": "https://able.ibm.com/rules/archives/latest/doc/en-US/text_contrast_sufficient.html",
+     "wcag": [
+      {
+       "id": "1.4.3",
+       "level": "AA",
+       "title": "Contrast (Minimum)"
+      }
+     ]
+    },
+    {
+     "findingId": "alfa:sia-r69:14",
+     "engineId": "alfa",
+     "ruleId": "sia-r69",
+     "severity": "moderate",
+     "title": "The highest possible contrast of the text is 1.66:1 which is below the required contrast of 4.5:1",
+     "helpUrl": "https://alfa.siteimprove.com/rules/sia-r69",
+     "wcag": [
+      {
+       "id": "1.4.3",
+       "level": "AA",
+       "title": "Contrast (Minimum)"
+      },
+      {
+       "id": "1.4.6",
+       "level": "AAA",
+       "title": "Contrast (Enhanced)"
+      }
+     ]
+    },
+    {
+     "findingId": "qualweb:QW-ACT-R37:9",
+     "engineId": "qualweb",
+     "ruleId": "QW-ACT-R37",
+     "severity": "moderate",
+     "rawSeverity": "failed",
+     "title": "Text has minimum contrast",
+     "helpUrl": "https://www.w3.org/WAI/standards-guidelines/act/rules/afw4f7/",
+     "wcag": [
+      {
+       "id": "1.4.3",
+       "level": "AA",
+       "title": "Contrast (Minimum)"
+      }
+     ]
+    },
+    {
+     "findingId": "qualweb:QW-ACT-R76:13",
+     "engineId": "qualweb",
+     "ruleId": "QW-ACT-R76",
+     "severity": "moderate",
+     "rawSeverity": "failed",
+     "title": "Text has enhanced contrast",
+     "helpUrl": "https://www.w3.org/WAI/standards-guidelines/act/rules/09o5cg/",
+     "wcag": [
+      {
+       "id": "1.4.6",
+       "level": "AAA",
+       "title": "Contrast (Enhanced)"
+      }
+     ]
+    },
+    {
+     "findingId": "htmlcs:1.4.3:20",
+     "engineId": "htmlcs",
+     "ruleId": "1.4.3",
+     "severity": "serious",
+     "rawSeverity": "error",
+     "title": "This element has insufficient contrast at this conformance level. Expected a contrast ratio of at least 4.5:1, but text in this element has a contrast ratio of 1.66:1. Recommendation:  change background to #548062.",
+     "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+     "wcag": [
+      {
+       "id": "1.4.3",
+       "level": "AA",
+       "title": "Contrast (Minimum)"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "axe-core",
+    "ibm-equal-access",
+    "alfa",
+    "qualweb",
+    "htmlcs"
+   ],
+   "engineAgreement": 5,
+   "confidence": "probable"
+  },
+  {
+   "id": "ally-0009",
+   "fingerprint": "name-role-value@/html[1]/body[1]/main[1]/div[1]",
+   "category": "name-role-value",
+   "standard": "wcag",
+   "severity": "serious",
+   "title": "ARIA commands must have an accessible name",
+   "description": "Ensure every ARIA button, link and menuitem has an accessible name",
+   "wcag": [
+    {
+     "id": "4.1.2",
+     "level": "A",
+     "title": "Name, Role, Value"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/div[1]",
+    "selector": "div",
+    "html": "<div role=\"button\" tabindex=\"0\"></div>",
+    "tagName": "div"
+   },
+   "helpUrls": [
+    "https://dequeuniversity.com/rules/axe/4.13/aria-command-name?application=axeAPI",
+    "https://alfa.siteimprove.com/rules/sia-r12",
+    "https://www.w3.org/WAI/standards-guidelines/act/rules/97a4e1/",
+    "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html"
+   ],
+   "evidence": [
+    {
+     "engineId": "axe-core",
+     "message": "Fix any of the following: Element does not have text that is visible to screen readers aria-label attribute does not exist or is empty aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty Element has no title attribute"
+    },
+    {
+     "engineId": "alfa",
+     "message": "The button does not have an accessible name",
+     "code": "1"
+    },
+    {
+     "engineId": "qualweb",
+     "message": "The test target doesn't have an accessible name, or it's empty ('').",
+     "code": "F1"
+    },
+    {
+     "engineId": "htmlcs",
+     "message": "This element has role of \"button\" but does not have a name available to an accessibility API. Valid names are: element content, aria-label 4_1_2_attribute, aria-labelledby 4_1_2_attribute.",
+     "code": "WCAG2AA.Principle4.Guideline4_1.4_1_2.H91.Div.Name"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "axe-core:aria-command-name:1",
+     "engineId": "axe-core",
+     "ruleId": "aria-command-name",
+     "severity": "serious",
+     "rawSeverity": "serious",
+     "title": "ARIA commands must have an accessible name",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/aria-command-name?application=axeAPI",
+     "wcag": [
+      {
+       "id": "4.1.2",
+       "level": "A",
+       "title": "Name, Role, Value"
+      }
+     ]
+    },
+    {
+     "findingId": "alfa:sia-r12:3",
+     "engineId": "alfa",
+     "ruleId": "sia-r12",
+     "severity": "moderate",
+     "title": "The button does not have an accessible name",
+     "helpUrl": "https://alfa.siteimprove.com/rules/sia-r12",
+     "wcag": [
+      {
+       "id": "4.1.2",
+       "level": "A",
+       "title": "Name, Role, Value"
+      }
+     ]
+    },
+    {
+     "findingId": "qualweb:QW-ACT-R11:2",
+     "engineId": "qualweb",
+     "ruleId": "QW-ACT-R11",
+     "severity": "moderate",
+     "rawSeverity": "failed",
+     "title": "Button has accessible name",
+     "helpUrl": "https://www.w3.org/WAI/standards-guidelines/act/rules/97a4e1/",
+     "wcag": [
+      {
+       "id": "4.1.2",
+       "level": "A",
+       "title": "Name, Role, Value"
+      }
+     ]
+    },
+    {
+     "findingId": "htmlcs:4.1.2:23",
+     "engineId": "htmlcs",
+     "ruleId": "4.1.2",
+     "severity": "serious",
+     "rawSeverity": "error",
+     "title": "This element has role of \"button\" but does not have a name available to an accessibility API. Valid names are: element content, aria-label 4_1_2_attribute, aria-labelledby 4_1_2_attribute.",
+     "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html",
+     "wcag": [
+      {
+       "id": "4.1.2",
+       "level": "A",
+       "title": "Name, Role, Value"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "axe-core",
+    "alfa",
+    "qualweb",
+    "htmlcs"
+   ],
+   "engineAgreement": 4,
+   "confidence": "exact"
+  },
+  {
+   "id": "ally-0010",
+   "fingerprint": "forms-and-labels@/html[1]/body[1]/main[1]/div[1]",
+   "category": "forms-and-labels",
+   "standard": "wcag",
+   "severity": "serious",
+   "title": "Form control with \"button\" role has no associated label",
+   "wcag": [
+    {
+     "id": "4.1.2",
+     "level": "A",
+     "title": "Name, Role, Value"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/div[1]",
+    "selector": "/html[1]/body[1]/main[1]/div[1]",
+    "html": "<div tabindex=\"0\" role=\"button\">"
+   },
+   "helpUrls": [
+    "https://able.ibm.com/rules/archives/latest/doc/en-US/input_label_exists.html"
+   ],
+   "evidence": [
+    {
+     "engineId": "ibm-equal-access",
+     "message": "Form control with \"button\" role has no associated label",
+     "code": "Fail_2"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "ibm-equal-access:input_label_exists:8",
+     "engineId": "ibm-equal-access",
+     "ruleId": "input_label_exists",
+     "severity": "serious",
+     "rawSeverity": "VIOLATION",
+     "title": "Form control with \"button\" role has no associated label",
+     "helpUrl": "https://able.ibm.com/rules/archives/latest/doc/en-US/input_label_exists.html",
+     "wcag": [
+      {
+       "id": "4.1.2",
+       "level": "A",
+       "title": "Name, Role, Value"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "ibm-equal-access"
+   ],
+   "engineAgreement": 1,
+   "confidence": "none"
+  },
+  {
+   "id": "ally-0011",
+   "fingerprint": "name-role-value@/html[1]/body[1]/main[1]/form[1]/input[1]",
+   "category": "name-role-value",
+   "standard": "wcag",
+   "severity": "serious",
+   "title": "This textinput element does not have a name available to an accessibility API. Valid names are: label element, title 4_1_2_attribute, aria-label 4_1_2_attribute, aria-labelledby 4_1_2_attribute.",
+   "wcag": [
+    {
+     "id": "4.1.2",
+     "level": "A",
+     "title": "Name, Role, Value"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/form[1]/input[1]",
+    "html": "<input name=\"query\" type=\"text\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; form:nth-child(2) &gt; input:nth-child(1)\">",
+    "tagName": "input"
+   },
+   "helpUrls": [
+    "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html"
+   ],
+   "evidence": [
+    {
+     "engineId": "htmlcs",
+     "message": "This textinput element does not have a name available to an accessibility API. Valid names are: label element, title 4_1_2_attribute, aria-label 4_1_2_attribute, aria-labelledby 4_1_2_attribute.",
+     "code": "WCAG2AA.Principle4.Guideline4_1.4_1_2.H91.InputText.Name"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "htmlcs:4.1.2:6",
+     "engineId": "htmlcs",
+     "ruleId": "4.1.2",
+     "severity": "serious",
+     "rawSeverity": "error",
+     "title": "This textinput element does not have a name available to an accessibility API. Valid names are: label element, title 4_1_2_attribute, aria-label 4_1_2_attribute, aria-labelledby 4_1_2_attribute.",
+     "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html",
+     "wcag": [
+      {
+       "id": "4.1.2",
+       "level": "A",
+       "title": "Name, Role, Value"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "htmlcs"
+   ],
+   "engineAgreement": 1,
+   "confidence": "none"
+  },
+  {
+   "id": "ally-0012",
+   "fingerprint": "headings-and-structure@/html[1]/body[1]/main[1]/form[1]/input[1]",
+   "category": "headings-and-structure",
+   "standard": "wcag",
+   "severity": "serious",
+   "title": "This form field should be labelled in some way. Use the label element (either with a \"for\" attribute or wrapped around the form field), or \"title\", \"aria-label\" or \"aria-labelledby\" attributes as appropriate.",
+   "wcag": [
+    {
+     "id": "1.3.1",
+     "level": "A",
+     "title": "Info and Relationships"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/form[1]/input[1]",
+    "html": "<input name=\"query\" type=\"text\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; form:nth-child(2) &gt; input:nth-child(1)\">",
+    "tagName": "input"
+   },
+   "helpUrls": [
+    "https://www.w3.org/WAI/WCAG22/Understanding/1-3-1.html"
+   ],
+   "evidence": [
+    {
+     "engineId": "htmlcs",
+     "message": "This form field should be labelled in some way. Use the label element (either with a \"for\" attribute or wrapped around the form field), or \"title\", \"aria-label\" or \"aria-labelledby\" attributes as appropriate.",
+     "code": "WCAG2AA.Principle1.Guideline1_3.1_3_1.F68"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "htmlcs:1.3.1:7",
+     "engineId": "htmlcs",
+     "ruleId": "1.3.1",
+     "severity": "serious",
+     "rawSeverity": "error",
+     "title": "This form field should be labelled in some way. Use the label element (either with a \"for\" attribute or wrapped around the form field), or \"title\", \"aria-label\" or \"aria-labelledby\" attributes as appropriate.",
+     "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/1-3-1.html",
+     "wcag": [
+      {
+       "id": "1.3.1",
+       "level": "A",
+       "title": "Info and Relationships"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "htmlcs"
+   ],
+   "engineAgreement": 1,
+   "confidence": "none"
+  },
+  {
+   "id": "ally-0013",
+   "fingerprint": "headings-and-structure@/html[1]/body[1]/main[1]/h4[1]",
+   "category": "headings-and-structure",
+   "standard": "best-practice",
+   "severity": "moderate",
+   "title": "Heading levels should only increase by one",
+   "description": "Ensure the order of headings is semantically correct",
+   "wcag": [],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/h4[1]",
+    "selector": "h4",
+    "html": "<h4>Delivery</h4>",
+    "tagName": "h4"
+   },
+   "helpUrls": [
+    "https://dequeuniversity.com/rules/axe/4.13/heading-order?application=axeAPI",
+    "https://alfa.siteimprove.com/rules/sia-r53"
+   ],
+   "evidence": [
+    {
+     "engineId": "axe-core",
+     "message": "Fix any of the following: Heading order invalid"
+    },
+    {
+     "engineId": "alfa",
+     "message": "The heading skips one or more levels",
+     "code": "1"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "axe-core:heading-order:7",
+     "engineId": "axe-core",
+     "ruleId": "heading-order",
+     "severity": "moderate",
+     "rawSeverity": "moderate",
+     "title": "Heading levels should only increase by one",
+     "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/heading-order?application=axeAPI",
+     "wcag": []
+    },
+    {
+     "findingId": "alfa:sia-r53:6",
+     "engineId": "alfa",
+     "ruleId": "sia-r53",
+     "severity": "minor",
+     "title": "The heading skips one or more levels",
+     "helpUrl": "https://alfa.siteimprove.com/rules/sia-r53",
+     "wcag": []
+    }
+   ],
+   "engineIds": [
+    "axe-core",
+    "alfa"
+   ],
+   "engineAgreement": 2,
+   "confidence": "probable"
+  },
+  {
+   "id": "ally-0014",
+   "fingerprint": "headings-and-structure@/html[1]/body[1]/main[1]/h2[2]",
+   "category": "headings-and-structure",
+   "standard": "wcag",
+   "severity": "moderate",
+   "title": "Organizing a page using headings",
+   "description": "The objective of this technique is to ensure that sections have headings that identify them and that the heading are used in the correct order",
+   "wcag": [
+    {
+     "id": "1.3.1",
+     "level": "A",
+     "title": "Info and Relationships"
+    },
+    {
+     "id": "2.4.10",
+     "level": "AAA",
+     "title": "Section Headings"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/h2[2]",
+    "selector": "html > body:nth-child(2) > main:nth-child(1) > h2:nth-child(7)",
+    "html": "<h2>Snake plant</h2>"
+   },
+   "helpUrls": [
+    "https://www.w3.org/WAI/WCAG21/Techniques/general/G141"
+   ],
+   "evidence": [
+    {
+     "engineId": "qualweb",
+     "message": "Headings are not in the correct order.",
+     "code": "F1"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "qualweb:QW-WCAG-T9:14",
+     "engineId": "qualweb",
+     "ruleId": "QW-WCAG-T9",
+     "severity": "moderate",
+     "rawSeverity": "failed",
+     "title": "Organizing a page using headings",
+     "helpUrl": "https://www.w3.org/WAI/WCAG21/Techniques/general/G141",
+     "wcag": [
+      {
+       "id": "1.3.1",
+       "level": "A",
+       "title": "Info and Relationships"
+      },
+      {
+       "id": "2.4.10",
+       "level": "AAA",
+       "title": "Section Headings"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "qualweb"
+   ],
+   "engineAgreement": 1,
+   "confidence": "none"
+  },
+  {
+   "id": "ally-0015",
+   "fingerprint": "links-and-navigation@/html[1]/body[1]/main[1]/form[1]/input[1]",
+   "category": "links-and-navigation",
+   "standard": "wcag",
+   "severity": "moderate",
+   "title": "Adding a link at the top of each page that goes directly to the main content area",
+   "description": "The objective of this technique is to provide a mechanism to bypass blocks of material that are repeated on multiple Web pages by skipping directly to the main content of the Web page.",
+   "wcag": [
+    {
+     "id": "2.4.1",
+     "level": "A",
+     "title": "Bypass Blocks"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/form[1]/input[1]",
+    "selector": "html > body:nth-child(2) > main:nth-child(1) > form:nth-child(2) > input:nth-child(1)",
+    "html": "<input name=\"query\" type=\"text\">"
+   },
+   "helpUrls": [
+    "https://www.w3.org/WAI/WCAG21/Techniques/general/G1"
+   ],
+   "evidence": [
+    {
+     "engineId": "qualweb",
+     "message": "The first focusable control on the Web page is not a link.",
+     "code": "F4"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "qualweb:QW-WCAG-T23:15",
+     "engineId": "qualweb",
+     "ruleId": "QW-WCAG-T23",
+     "severity": "moderate",
+     "rawSeverity": "failed",
+     "title": "Adding a link at the top of each page that goes directly to the main content area",
+     "helpUrl": "https://www.w3.org/WAI/WCAG21/Techniques/general/G1",
+     "wcag": [
+      {
+       "id": "2.4.1",
+       "level": "A",
+       "title": "Bypass Blocks"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "qualweb"
+   ],
+   "engineAgreement": 1,
+   "confidence": "none"
+  },
+  {
+   "id": "ally-0016",
+   "fingerprint": "forms-and-labels@/html[1]/body[1]/main[1]/form[1]/input[1]",
+   "category": "forms-and-labels",
+   "standard": "wcag",
+   "severity": "moderate",
+   "title": "Positioning labels to maximize predictability of relationships",
+   "description": "This technique checks the correct position of labels in forms",
+   "wcag": [
+    {
+     "id": "1.3.1",
+     "level": "A",
+     "title": "Info and Relationships"
+    },
+    {
+     "id": "3.3.2",
+     "level": "A",
+     "title": "Labels or Instructions"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/form[1]/input[1]",
+    "selector": "html > body:nth-child(2) > main:nth-child(1) > form:nth-child(2) > input:nth-child(1)",
+    "html": "<input name=\"query\" type=\"text\">"
+   },
+   "helpUrls": [
+    "https://www.w3.org/WAI/WCAG21/Techniques/general/G162.html"
+   ],
+   "evidence": [
+    {
+     "engineId": "qualweb",
+     "message": "The form field has incorrect positioned label.",
+     "code": "F1"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "qualweb:QW-WCAG-T17:16",
+     "engineId": "qualweb",
+     "ruleId": "QW-WCAG-T17",
+     "severity": "moderate",
+     "rawSeverity": "failed",
+     "title": "Positioning labels to maximize predictability of relationships",
+     "helpUrl": "https://www.w3.org/WAI/WCAG21/Techniques/general/G162.html",
+     "wcag": [
+      {
+       "id": "1.3.1",
+       "level": "A",
+       "title": "Info and Relationships"
+      },
+      {
+       "id": "3.3.2",
+       "level": "A",
+       "title": "Labels or Instructions"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "qualweb"
+   ],
+   "engineAgreement": 1,
+   "confidence": "none"
+  },
+  {
+   "id": "ally-0025",
+   "fingerprint": "links-and-navigation@/",
+   "category": "links-and-navigation",
+   "standard": "best-practice",
+   "severity": "minor",
+   "title": "The first tabbable element in the document is not a semantic link",
+   "wcag": [],
+   "target": {
+    "path": "/",
+    "selector": "/"
+   },
+   "helpUrls": [
+    "https://alfa.siteimprove.com/rules/sia-r87"
+   ],
+   "evidence": [
+    {
+     "engineId": "alfa",
+     "message": "The first tabbable element in the document is not a semantic link",
+     "code": "1"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "alfa:sia-r87:19",
+     "engineId": "alfa",
+     "ruleId": "sia-r87",
+     "severity": "minor",
+     "title": "The first tabbable element in the document is not a semantic link",
+     "helpUrl": "https://alfa.siteimprove.com/rules/sia-r87",
+     "wcag": []
+    }
+   ],
+   "engineIds": [
+    "alfa"
+   ],
+   "engineAgreement": 1,
+   "confidence": "none"
+  },
+  {
+   "id": "ally-0026",
+   "fingerprint": "unlocated@qualweb:QW-BP17:17",
+   "category": "forms-and-labels",
+   "standard": "best-practice",
+   "severity": "minor",
+   "title": "Adding a link at the beginning of a block of repeated content to go to the end of the block",
+   "description": "The objective of this technique is to provide a mechanism to bypass a block of material by skipping to the end of the block.",
+   "wcag": [
+    {
+     "id": "2.4.1",
+     "level": "A",
+     "title": "Bypass Blocks"
+    }
+   ],
+   "helpUrls": [
+    "https://www.w3.org/WAI/WCAG21/Techniques/general/G123"
+   ],
+   "evidence": [
+    {
+     "engineId": "qualweb",
+     "message": "This page does not have links.",
+     "code": "F1"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "qualweb:QW-BP17:17",
+     "engineId": "qualweb",
+     "ruleId": "QW-BP17",
+     "severity": "minor",
+     "rawSeverity": "failed",
+     "title": "Adding a link at the beginning of a block of repeated content to go to the end of the block",
+     "helpUrl": "https://www.w3.org/WAI/WCAG21/Techniques/general/G123",
+     "wcag": [
+      {
+       "id": "2.4.1",
+       "level": "A",
+       "title": "Bypass Blocks"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "qualweb"
+   ],
+   "engineAgreement": 1,
+   "confidence": "none"
+  }
+ ],
+ "aaaFindings": [
+  {
+   "id": "ally-0017",
+   "fingerprint": "other@/html[1]/body[1]/main[1]/form[1]/button[1]",
+   "category": "other",
+   "standard": "wcag",
+   "severity": "minor",
+   "title": "Target has insufficient size",
+   "wcag": [
+    {
+     "id": "2.5.5",
+     "level": "AAA",
+     "title": "Target Size (Enhanced)"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/form[1]/button[1]",
+    "selector": "/html[1]/body[1]/main[1]/form[1]/button[1]",
+    "html": "<button type=\"submit\">",
+    "tagName": "button"
+   },
+   "helpUrls": [
+    "https://alfa.siteimprove.com/rules/sia-r111"
+   ],
+   "evidence": [
+    {
+     "engineId": "alfa",
+     "message": "Target has insufficient size",
+     "code": "1"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "alfa:sia-r111:1",
+     "engineId": "alfa",
+     "ruleId": "sia-r111",
+     "severity": "minor",
+     "title": "Target has insufficient size",
+     "helpUrl": "https://alfa.siteimprove.com/rules/sia-r111",
+     "wcag": [
+      {
+       "id": "2.5.5",
+       "level": "AAA",
+       "title": "Target Size (Enhanced)"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "alfa"
+   ],
+   "engineAgreement": 1,
+   "confidence": "none"
+  },
+  {
+   "id": "ally-0018",
+   "fingerprint": "color-contrast@/html[1]/body[1]/main[1]/p[1]",
+   "category": "color-contrast",
+   "standard": "wcag",
+   "severity": "minor",
+   "title": "The highest possible contrast of the text is 2.64:1 which is below the required contrast of 7:1",
+   "wcag": [
+    {
+     "id": "1.4.6",
+     "level": "AAA",
+     "title": "Contrast (Enhanced)"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/p[1]",
+    "selector": "/html[1]/body[1]/main[1]/p[1]/text()[1]"
+   },
+   "helpUrls": [
+    "https://alfa.siteimprove.com/rules/sia-r66"
+   ],
+   "evidence": [
+    {
+     "engineId": "alfa",
+     "message": "The highest possible contrast of the text is 2.64:1 which is below the required contrast of 7:1",
+     "code": "1"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "alfa:sia-r66:7",
+     "engineId": "alfa",
+     "ruleId": "sia-r66",
+     "severity": "minor",
+     "title": "The highest possible contrast of the text is 2.64:1 which is below the required contrast of 7:1",
+     "helpUrl": "https://alfa.siteimprove.com/rules/sia-r66",
+     "wcag": [
+      {
+       "id": "1.4.6",
+       "level": "AAA",
+       "title": "Contrast (Enhanced)"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "alfa"
+   ],
+   "engineAgreement": 1,
+   "confidence": "none"
+  },
+  {
+   "id": "ally-0019",
+   "fingerprint": "color-contrast@/html[1]/body[1]/main[1]/button[1]",
+   "category": "color-contrast",
+   "standard": "wcag",
+   "severity": "minor",
+   "title": "The highest possible contrast of the text is 1.66:1 which is below the required contrast of 7:1",
+   "wcag": [
+    {
+     "id": "1.4.6",
+     "level": "AAA",
+     "title": "Contrast (Enhanced)"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/button[1]",
+    "selector": "/html[1]/body[1]/main[1]/button[1]/text()[1]"
+   },
+   "helpUrls": [
+    "https://alfa.siteimprove.com/rules/sia-r66"
+   ],
+   "evidence": [
+    {
+     "engineId": "alfa",
+     "message": "The highest possible contrast of the text is 1.66:1 which is below the required contrast of 7:1",
+     "code": "1"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "alfa:sia-r66:8",
+     "engineId": "alfa",
+     "ruleId": "sia-r66",
+     "severity": "minor",
+     "title": "The highest possible contrast of the text is 1.66:1 which is below the required contrast of 7:1",
+     "helpUrl": "https://alfa.siteimprove.com/rules/sia-r66",
+     "wcag": [
+      {
+       "id": "1.4.6",
+       "level": "AAA",
+       "title": "Contrast (Enhanced)"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "alfa"
+   ],
+   "engineAgreement": 1,
+   "confidence": "none"
+  },
+  {
+   "id": "ally-0020",
+   "fingerprint": "color-contrast@/html[1]/body[1]/main[1]/p[2]",
+   "category": "color-contrast",
+   "standard": "wcag",
+   "severity": "minor",
+   "title": "The highest possible contrast of the text is 2.64:1 which is below the required contrast of 7:1",
+   "wcag": [
+    {
+     "id": "1.4.6",
+     "level": "AAA",
+     "title": "Contrast (Enhanced)"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/p[2]",
+    "selector": "/html[1]/body[1]/main[1]/p[2]/text()[1]"
+   },
+   "helpUrls": [
+    "https://alfa.siteimprove.com/rules/sia-r66"
+   ],
+   "evidence": [
+    {
+     "engineId": "alfa",
+     "message": "The highest possible contrast of the text is 2.64:1 which is below the required contrast of 7:1",
+     "code": "1"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "alfa:sia-r66:9",
+     "engineId": "alfa",
+     "ruleId": "sia-r66",
+     "severity": "minor",
+     "title": "The highest possible contrast of the text is 2.64:1 which is below the required contrast of 7:1",
+     "helpUrl": "https://alfa.siteimprove.com/rules/sia-r66",
+     "wcag": [
+      {
+       "id": "1.4.6",
+       "level": "AAA",
+       "title": "Contrast (Enhanced)"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "alfa"
+   ],
+   "engineAgreement": 1,
+   "confidence": "none"
+  },
+  {
+   "id": "ally-0021",
+   "fingerprint": "color-contrast@/html[1]/body[1]/main[1]/button[2]",
+   "category": "color-contrast",
+   "standard": "wcag",
+   "severity": "minor",
+   "title": "The highest possible contrast of the text is 1.66:1 which is below the required contrast of 7:1",
+   "wcag": [
+    {
+     "id": "1.4.6",
+     "level": "AAA",
+     "title": "Contrast (Enhanced)"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/button[2]",
+    "selector": "/html[1]/body[1]/main[1]/button[2]/text()[1]"
+   },
+   "helpUrls": [
+    "https://alfa.siteimprove.com/rules/sia-r66"
+   ],
+   "evidence": [
+    {
+     "engineId": "alfa",
+     "message": "The highest possible contrast of the text is 1.66:1 which is below the required contrast of 7:1",
+     "code": "1"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "alfa:sia-r66:10",
+     "engineId": "alfa",
+     "ruleId": "sia-r66",
+     "severity": "minor",
+     "title": "The highest possible contrast of the text is 1.66:1 which is below the required contrast of 7:1",
+     "helpUrl": "https://alfa.siteimprove.com/rules/sia-r66",
+     "wcag": [
+      {
+       "id": "1.4.6",
+       "level": "AAA",
+       "title": "Contrast (Enhanced)"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "alfa"
+   ],
+   "engineAgreement": 1,
+   "confidence": "none"
+  },
+  {
+   "id": "ally-0022",
+   "fingerprint": "parsing-and-markup@/html[1]/body[1]/main[1]/p[1]",
+   "category": "parsing-and-markup",
+   "standard": "wcag",
+   "severity": "minor",
+   "title": "The line height of the paragraph is `normal` which will result in a line height of less than 1.5",
+   "wcag": [
+    {
+     "id": "1.4.8",
+     "level": "AAA",
+     "title": "Visual Presentation"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/p[1]",
+    "selector": "/html[1]/body[1]/main[1]/p[1]",
+    "html": "<p class=\"price\">",
+    "tagName": "p"
+   },
+   "helpUrls": [
+    "https://alfa.siteimprove.com/rules/sia-r73"
+   ],
+   "evidence": [
+    {
+     "engineId": "alfa",
+     "message": "The line height of the paragraph is `normal` which will result in a line height of less than 1.5",
+     "code": "1"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "alfa:sia-r73:15",
+     "engineId": "alfa",
+     "ruleId": "sia-r73",
+     "severity": "minor",
+     "title": "The line height of the paragraph is `normal` which will result in a line height of less than 1.5",
+     "helpUrl": "https://alfa.siteimprove.com/rules/sia-r73",
+     "wcag": [
+      {
+       "id": "1.4.8",
+       "level": "AAA",
+       "title": "Visual Presentation"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "alfa"
+   ],
+   "engineAgreement": 1,
+   "confidence": "none"
+  },
+  {
+   "id": "ally-0023",
+   "fingerprint": "parsing-and-markup@/html[1]/body[1]/main[1]/p[2]",
+   "category": "parsing-and-markup",
+   "standard": "wcag",
+   "severity": "minor",
+   "title": "The line height of the paragraph is `normal` which will result in a line height of less than 1.5",
+   "wcag": [
+    {
+     "id": "1.4.8",
+     "level": "AAA",
+     "title": "Visual Presentation"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/p[2]",
+    "selector": "/html[1]/body[1]/main[1]/p[2]",
+    "html": "<p class=\"price\">",
+    "tagName": "p"
+   },
+   "helpUrls": [
+    "https://alfa.siteimprove.com/rules/sia-r73"
+   ],
+   "evidence": [
+    {
+     "engineId": "alfa",
+     "message": "The line height of the paragraph is `normal` which will result in a line height of less than 1.5",
+     "code": "1"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "alfa:sia-r73:16",
+     "engineId": "alfa",
+     "ruleId": "sia-r73",
+     "severity": "minor",
+     "title": "The line height of the paragraph is `normal` which will result in a line height of less than 1.5",
+     "helpUrl": "https://alfa.siteimprove.com/rules/sia-r73",
+     "wcag": [
+      {
+       "id": "1.4.8",
+       "level": "AAA",
+       "title": "Visual Presentation"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "alfa"
+   ],
+   "engineAgreement": 1,
+   "confidence": "none"
+  },
+  {
+   "id": "ally-0024",
+   "fingerprint": "parsing-and-markup@/html[1]/body[1]/main[1]/p[3]",
+   "category": "parsing-and-markup",
+   "standard": "wcag",
+   "severity": "minor",
+   "title": "The line height of the paragraph is `normal` which will result in a line height of less than 1.5",
+   "wcag": [
+    {
+     "id": "1.4.8",
+     "level": "AAA",
+     "title": "Visual Presentation"
+    }
+   ],
+   "target": {
+    "path": "/html[1]/body[1]/main[1]/p[3]",
+    "selector": "/html[1]/body[1]/main[1]/p[3]",
+    "html": "<p>",
+    "tagName": "p"
+   },
+   "helpUrls": [
+    "https://alfa.siteimprove.com/rules/sia-r73"
+   ],
+   "evidence": [
+    {
+     "engineId": "alfa",
+     "message": "The line height of the paragraph is `normal` which will result in a line height of less than 1.5",
+     "code": "1"
+    }
+   ],
+   "sources": [
+    {
+     "findingId": "alfa:sia-r73:17",
+     "engineId": "alfa",
+     "ruleId": "sia-r73",
+     "severity": "minor",
+     "title": "The line height of the paragraph is `normal` which will result in a line height of less than 1.5",
+     "helpUrl": "https://alfa.siteimprove.com/rules/sia-r73",
+     "wcag": [
+      {
+       "id": "1.4.8",
+       "level": "AAA",
+       "title": "Visual Presentation"
+      }
+     ]
+    }
+   ],
+   "engineIds": [
+    "alfa"
+   ],
+   "engineAgreement": 1,
+   "confidence": "none"
+  }
+ ],
+ "manualReview": [
+  {
+   "id": "review-0001",
+   "engineId": "htmlcs",
+   "ruleId": "2.4.2",
+   "rawSeverity": "notice",
+   "title": "Check that the title element describes the document.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html",
+   "wcag": [
+    {
+     "id": "2.4.2",
+     "level": "A",
+     "title": "Page Titled"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]/head[1]/title[1]",
+     "html": "<title qw-selector=\"html &gt; head:nth-child(1) &gt; title:nth-child(3)\">",
+     "label": "Plants for small flats",
+     "tagName": "title"
+    }
+   ]
+  },
+  {
+   "id": "review-0002",
+   "engineId": "htmlcs",
+   "ruleId": "3.3.1",
+   "rawSeverity": "notice",
+   "title": "If an input error is automatically detected in this form, check that the item(s) in error are identified and the error(s) are described to the user in text.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/3-3-1.html",
+   "wcag": [
+    {
+     "id": "3.3.1",
+     "level": "A",
+     "title": "Error Identification"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]/body[1]/main[1]/form[1]",
+     "html": "<form action=\"/search\" method=\"get\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; form:nth-child(2)\">",
+     "label": "🔍",
+     "tagName": "form"
+    }
+   ]
+  },
+  {
+   "id": "review-0003",
+   "engineId": "htmlcs",
+   "ruleId": "3.3.2",
+   "rawSeverity": "notice",
+   "title": "Check that descriptive labels or instructions (including for required fields) are provided for user input in this form.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html",
+   "wcag": [
+    {
+     "id": "3.3.2",
+     "level": "A",
+     "title": "Labels or Instructions"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]/body[1]/main[1]/form[1]",
+     "html": "<form action=\"/search\" method=\"get\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; form:nth-child(2)\">",
+     "label": "🔍",
+     "tagName": "form"
+    }
+   ]
+  },
+  {
+   "id": "review-0004",
+   "engineId": "htmlcs",
+   "ruleId": "3.3.3",
+   "rawSeverity": "notice",
+   "title": "Check that this form provides suggested corrections to errors in user input, unless it would jeopardize the security or purpose of the content.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/3-3-3.html",
+   "wcag": [
+    {
+     "id": "3.3.3",
+     "level": "AA",
+     "title": "Error Suggestion"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]/body[1]/main[1]/form[1]",
+     "html": "<form action=\"/search\" method=\"get\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; form:nth-child(2)\">",
+     "label": "🔍",
+     "tagName": "form"
+    }
+   ]
+  },
+  {
+   "id": "review-0005",
+   "engineId": "htmlcs",
+   "ruleId": "3.3.4",
+   "rawSeverity": "notice",
+   "title": "If this form would bind a user to a financial or legal commitment, modify/delete user-controllable data, or submit test responses, ensure that submissions are either reversible, checked for input errors, and/or confirmed by the user.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/3-3-4.html",
+   "wcag": [
+    {
+     "id": "3.3.4",
+     "level": "AA",
+     "title": "Error Prevention (Legal, Financial, Data)"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]/body[1]/main[1]/form[1]",
+     "html": "<form action=\"/search\" method=\"get\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; form:nth-child(2)\">",
+     "label": "🔍",
+     "tagName": "form"
+    }
+   ]
+  },
+  {
+   "id": "review-0006",
+   "engineId": "htmlcs",
+   "ruleId": "1.3.5",
+   "rawSeverity": "notice",
+   "title": "Check that the input field serves a purpose identified in the Input Purposes for User Interface Components section; and that the content is implemented using technologies with support for identifying the expected meaning for form input data.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/1-3-5.html",
+   "wcag": [
+    {
+     "id": "1.3.5",
+     "level": "AA",
+     "title": "Identify Input Purpose"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]/body[1]/main[1]/form[1]/input[1]",
+     "html": "<input name=\"query\" type=\"text\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; form:nth-child(2) &gt; input:nth-child(1)\">",
+     "tagName": "input"
+    }
+   ]
+  },
+  {
+   "id": "review-0007",
+   "engineId": "htmlcs",
+   "ruleId": "1.3.5",
+   "rawSeverity": "notice",
+   "title": "This element does not have an autocomplete attribute. If this field collects information about the user, consider adding one to comply with this Success Criterion.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/1-3-5.html",
+   "wcag": [
+    {
+     "id": "1.3.5",
+     "level": "AA",
+     "title": "Identify Input Purpose"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]/body[1]/main[1]/form[1]/input[1]",
+     "html": "<input name=\"query\" type=\"text\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; form:nth-child(2) &gt; input:nth-child(1)\">",
+     "tagName": "input"
+    }
+   ]
+  },
+  {
+   "id": "review-0008",
+   "engineId": "htmlcs",
+   "ruleId": "3.2.1",
+   "rawSeverity": "notice",
+   "title": "Check that a change of context does not occur when this input field receives focus.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/3-2-1.html",
+   "wcag": [
+    {
+     "id": "3.2.1",
+     "level": "A",
+     "title": "On Focus"
+    }
+   ],
+   "occurrences": 4,
+   "targets": [
+    {
+     "path": "/html[1]/body[1]/main[1]/form[1]/input[1]",
+     "html": "<input name=\"query\" type=\"text\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; form:nth-child(2) &gt; input:nth-child(1)\">",
+     "tagName": "input"
+    },
+    {
+     "path": "/html[1]/body[1]/main[1]/form[1]/button[1]",
+     "html": "<button type=\"submit\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; form:nth-child(2) &gt; button:nth-child(2)\">",
+     "label": "🔍",
+     "tagName": "button"
+    },
+    {
+     "path": "/html[1]/body[1]/main[1]/button[1]",
+     "html": "<button class=\"buy\" type=\"button\" qw-css-rules=\"true\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; button:nth-child(6)\">",
+     "label": "Add to basket",
+     "tagName": "button"
+    },
+    {
+     "path": "/html[1]/body[1]/main[1]/button[2]",
+     "html": "<button class=\"buy\" type=\"button\" qw-css-rules=\"true\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; button:nth-child(10)\">",
+     "label": "Add to basket",
+     "tagName": "button"
+    }
+   ]
+  },
+  {
+   "id": "review-0009",
+   "engineId": "htmlcs",
+   "ruleId": "1.1.1",
+   "rawSeverity": "notice",
+   "title": "If this image cannot be fully described in a short text alternative, ensure a long text alternative is also available, such as in the body text or through a link.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html",
+   "wcag": [
+    {
+     "id": "1.1.1",
+     "level": "A",
+     "title": "Non-text Content"
+    }
+   ],
+   "occurrences": 2,
+   "targets": [
+    {
+     "path": "/html[1]/body[1]/main[1]/img[1]",
+     "html": "<img src=\"data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==\" width=\"120\" height=\"120\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; img:nth-child(4)\">",
+     "tagName": "img"
+    },
+    {
+     "path": "/html[1]/body[1]/main[1]/img[2]",
+     "html": "<img src=\"data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==\" width=\"120\" height=\"120\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; img:nth-child(8)\">",
+     "tagName": "img"
+    }
+   ]
+  },
+  {
+   "id": "review-0010",
+   "engineId": "htmlcs",
+   "ruleId": "WCAG2AA.Principle1.Guideline1_3.1_3_1_A.G141",
+   "rawSeverity": "warning",
+   "title": "The heading structure is not logically nested. This h4 element should be an h3 to be properly nested.",
+   "wcag": [],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]/body[1]/main[1]/h4[1]",
+     "html": "<h4 qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; h4:nth-child(11)\">",
+     "label": "Delivery",
+     "tagName": "h4"
+    }
+   ]
+  },
+  {
+   "id": "review-0011",
+   "engineId": "htmlcs",
+   "ruleId": "1.3.2",
+   "rawSeverity": "notice",
+   "title": "Check that the content is ordered in a meaningful sequence when linearised, such as when style sheets are disabled.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/1-3-2.html",
+   "wcag": [
+    {
+     "id": "1.3.2",
+     "level": "A",
+     "title": "Meaningful Sequence"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0012",
+   "engineId": "htmlcs",
+   "ruleId": "1.3.3",
+   "rawSeverity": "notice",
+   "title": "Where instructions are provided for understanding the content, do not rely on sensory characteristics alone (such as shape, size or location) to describe objects.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/1-3-3.html",
+   "wcag": [
+    {
+     "id": "1.3.3",
+     "level": "A",
+     "title": "Sensory Characteristics"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0013",
+   "engineId": "htmlcs",
+   "ruleId": "1.3.4",
+   "rawSeverity": "notice",
+   "title": "Check that content does not restrict its view and operation to a single display orientation, such as portrait or landscape, unless a specific display orientation is essential.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/1-3-4.html",
+   "wcag": [
+    {
+     "id": "1.3.4",
+     "level": "AA",
+     "title": "Orientation"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0014",
+   "engineId": "htmlcs",
+   "ruleId": "1.4.1",
+   "rawSeverity": "notice",
+   "title": "Check that any information conveyed using colour alone is also available in text, or through other visual cues.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/1-4-1.html",
+   "wcag": [
+    {
+     "id": "1.4.1",
+     "level": "A",
+     "title": "Use of Color"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0015",
+   "engineId": "htmlcs",
+   "ruleId": "1.4.4",
+   "rawSeverity": "notice",
+   "title": "Check that text can be resized without assistive technology up to 200 percent without loss of content or functionality.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/1-4-4.html",
+   "wcag": [
+    {
+     "id": "1.4.4",
+     "level": "AA",
+     "title": "Resize Text"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0016",
+   "engineId": "htmlcs",
+   "ruleId": "1.4.5",
+   "rawSeverity": "notice",
+   "title": "If the technologies being used can achieve the visual presentation, check that text is used to convey information rather than images of text, except when the image of text is essential to the information being conveyed, or can be visually customised to the user's requirements.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/1-4-5.html",
+   "wcag": [
+    {
+     "id": "1.4.5",
+     "level": "AA",
+     "title": "Images of Text"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0017",
+   "engineId": "htmlcs",
+   "ruleId": "1.4.10",
+   "rawSeverity": "notice",
+   "title": "Check that content can be presented without loss of information or functionality, and without requiring scrolling in two dimensions for:     Vertical scrolling content at a width equivalent to 320 CSS pixels;     Horizontal scrolling content at a height equivalent to 256 CSS pixels;     Except for parts of the content which require two-dimensional layout for usage or meaning.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/1-4-10.html",
+   "wcag": [
+    {
+     "id": "1.4.10",
+     "level": "AA",
+     "title": "Reflow"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0018",
+   "engineId": "htmlcs",
+   "ruleId": "1.4.11",
+   "rawSeverity": "notice",
+   "title": "Check that the visual presentation of the following have a contrast ratio of at least 3:1 against adjacent color(s):     User Interface Components: Visual information required to identify user interface components and states, except for inactive components or where the appearance of the component is determined by the user agent and not modified by the author;     Graphical Objects: Parts of graphics required to understand the content, except when a particular presentation of graphics is essential to the information being conveyed.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/1-4-11.html",
+   "wcag": [
+    {
+     "id": "1.4.11",
+     "level": "AA",
+     "title": "Non-text Contrast"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0019",
+   "engineId": "htmlcs",
+   "ruleId": "1.4.12",
+   "rawSeverity": "notice",
+   "title": "Check that no loss of content or functionality occurs by setting all of the following and by changing no other style property:              Line height (line spacing) to at least 1.5 times the font size;         Spacing following paragraphs to at least 2 times the font size;         Letter spacing (tracking) to at least 0.12 times the font size;         Word spacing to at least 0.16 times the font size.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/1-4-12.html",
+   "wcag": [
+    {
+     "id": "1.4.12",
+     "level": "AA",
+     "title": "Text Spacing"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0020",
+   "engineId": "htmlcs",
+   "ruleId": "1.4.13",
+   "rawSeverity": "notice",
+   "title": "Check that where receiving and then removing pointer hover or keyboard focus triggers additional content to become visible and then hidden, the following are true:              Dismissable: A mechanism is available to dismiss the additional content without moving pointer hover or keyboard focus, unless the additional content communicates an input error or does not obscure or replace other content;         Hoverable: If pointer hover can trigger the additional content, then the pointer can be moved over the additional content without the additional content disappearing;         Persistent: The additional content remains visible until the hover or focus trigger is removed, the user dismisses it, or its information is no longer valid.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/1-4-13.html",
+   "wcag": [
+    {
+     "id": "1.4.13",
+     "level": "AA",
+     "title": "Content on Hover or Focus"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0021",
+   "engineId": "htmlcs",
+   "ruleId": "2.1.4",
+   "rawSeverity": "notice",
+   "title": "Check that if a keyboard shortcut is implemented in content using only letter (including upper- and lower-case letters), punctuation, number, or symbol characters, then at least one of the following is true:              Turn off: A mechanism is available to turn the shortcut off;         Remap: A mechanism is available to remap the shortcut to use one or more non-printable keyboard characters (e.g. Ctrl, Alt, etc);         Active only on focus: The keyboard shortcut for a user interface component is only active when that component has focus.     ",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/2-1-4.html",
+   "wcag": [
+    {
+     "id": "2.1.4",
+     "level": "A",
+     "title": "Character Key Shortcuts"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0022",
+   "engineId": "htmlcs",
+   "ruleId": "2.2.2",
+   "rawSeverity": "notice",
+   "title": "If any part of the content moves, scrolls or blinks for more than 5 seconds, or auto-updates, check that there is a mechanism available to pause, stop, or hide the content.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/2-2-2.html",
+   "wcag": [
+    {
+     "id": "2.2.2",
+     "level": "A",
+     "title": "Pause, Stop, Hide"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0023",
+   "engineId": "htmlcs",
+   "ruleId": "2.3.1",
+   "rawSeverity": "notice",
+   "title": "Check that no component of the content flashes more than three times in any 1-second period, or that the size of any flashing area is sufficiently small.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/2-3-1.html",
+   "wcag": [
+    {
+     "id": "2.3.1",
+     "level": "A",
+     "title": "Three Flashes or Below Threshold"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0024",
+   "engineId": "htmlcs",
+   "ruleId": "2.4.1",
+   "rawSeverity": "notice",
+   "title": "Ensure that any common navigation elements can be bypassed; for instance, by use of skip links, header elements, or ARIA landmark roles.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/2-4-1.html",
+   "wcag": [
+    {
+     "id": "2.4.1",
+     "level": "A",
+     "title": "Bypass Blocks"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0025",
+   "engineId": "htmlcs",
+   "ruleId": "2.4.3",
+   "rawSeverity": "notice",
+   "title": "If tabindex is used, check that the tab order specified by the tabindex attributes follows relationships in the content.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/2-4-3.html",
+   "wcag": [
+    {
+     "id": "2.4.3",
+     "level": "A",
+     "title": "Focus Order"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0026",
+   "engineId": "htmlcs",
+   "ruleId": "2.4.5",
+   "rawSeverity": "notice",
+   "title": "If this Web page is not part of a linear process, check that there is more than one way of locating this Web page within a set of Web pages.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/2-4-5.html",
+   "wcag": [
+    {
+     "id": "2.4.5",
+     "level": "AA",
+     "title": "Multiple Ways"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0027",
+   "engineId": "htmlcs",
+   "ruleId": "2.4.6",
+   "rawSeverity": "notice",
+   "title": "Check that headings and labels describe topic or purpose.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/2-4-6.html",
+   "wcag": [
+    {
+     "id": "2.4.6",
+     "level": "AA",
+     "title": "Headings and Labels"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0028",
+   "engineId": "htmlcs",
+   "ruleId": "2.4.7",
+   "rawSeverity": "notice",
+   "title": "Check that there is at least one mode of operation where the keyboard focus indicator can be visually located on user interface controls.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/2-4-7.html",
+   "wcag": [
+    {
+     "id": "2.4.7",
+     "level": "AA",
+     "title": "Focus Visible"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0029",
+   "engineId": "htmlcs",
+   "ruleId": "2.5.1",
+   "rawSeverity": "notice",
+   "title": "Check that all functionality that uses multipoint or path-based gestures for operation can be operated with a single pointer without a path-based gesture, unless a multipoint or path-based gesture is essential.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/2-5-1.html",
+   "wcag": [
+    {
+     "id": "2.5.1",
+     "level": "A",
+     "title": "Pointer Gestures"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0030",
+   "engineId": "htmlcs",
+   "ruleId": "2.5.2",
+   "rawSeverity": "notice",
+   "title": "Check that for functionality that can be operated using a single pointer, at least one of the following is true:         No Down-Event: The down-event of the pointer is not used to execute any part of the function;         Abort or Undo: Completion of the function is on the up-event, and a mechanism is available to abort the function before completion or to undo the function after completion;         Up Reversal: The up-event reverses any outcome of the preceding down-event;         Essential: Completing the function on the down-event is essential.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/2-5-2.html",
+   "wcag": [
+    {
+     "id": "2.5.2",
+     "level": "A",
+     "title": "Pointer Cancellation"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0031",
+   "engineId": "htmlcs",
+   "ruleId": "2.5.3",
+   "rawSeverity": "notice",
+   "title": "Check that for user interface components with labels that include text or images of text, the name contains the text that is presented visually.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/2-5-3.html",
+   "wcag": [
+    {
+     "id": "2.5.3",
+     "level": "A",
+     "title": "Label in Name"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0032",
+   "engineId": "htmlcs",
+   "ruleId": "2.5.4",
+   "rawSeverity": "notice",
+   "title": "Check that functionality that can be operated by device motion or user motion can also be operated by user interface components and responding to the motion can be disabled to prevent accidental actuation, except when:              Supported Interface: The motion is used to operate functionality through an accessibility supported interface;         Essential: The motion is essential for the function and doing so would invalidate the activity.     ",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/2-5-4.html",
+   "wcag": [
+    {
+     "id": "2.5.4",
+     "level": "A",
+     "title": "Motion Actuation"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0033",
+   "engineId": "htmlcs",
+   "ruleId": "3.1.2",
+   "rawSeverity": "notice",
+   "title": "Ensure that any change in language is marked using the lang and/or xml:lang attribute on an element, as appropriate.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/3-1-2.html",
+   "wcag": [
+    {
+     "id": "3.1.2",
+     "level": "AA",
+     "title": "Language of Parts"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0034",
+   "engineId": "htmlcs",
+   "ruleId": "3.2.3",
+   "rawSeverity": "notice",
+   "title": "Check that navigational mechanisms that are repeated on multiple Web pages occur in the same relative order each time they are repeated, unless a change is initiated by the user.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/3-2-3.html",
+   "wcag": [
+    {
+     "id": "3.2.3",
+     "level": "AA",
+     "title": "Consistent Navigation"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0035",
+   "engineId": "htmlcs",
+   "ruleId": "3.2.4",
+   "rawSeverity": "notice",
+   "title": "Check that components that have the same functionality within this Web page are identified consistently in the set of Web pages to which it belongs.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/3-2-4.html",
+   "wcag": [
+    {
+     "id": "3.2.4",
+     "level": "AA",
+     "title": "Consistent Identification"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  },
+  {
+   "id": "review-0036",
+   "engineId": "htmlcs",
+   "ruleId": "4.1.3",
+   "rawSeverity": "notice",
+   "title": "Check that status messages can be programmatically determined through role or properties such that they can be presented to the user by assistive technologies without receiving focus.",
+   "helpUrl": "https://www.w3.org/WAI/WCAG22/Understanding/4-1-3.html",
+   "wcag": [
+    {
+     "id": "4.1.3",
+     "level": "AA",
+     "title": "Status Messages"
+    }
+   ],
+   "occurrences": 1,
+   "targets": [
+    {
+     "path": "/html[1]",
+     "html": "<html lang=\"en\" qw-selector=\"html\">",
+     "label": "Plants for small flats body { margin: 0; background: #ffffff; color: #1f2937; font-family: system-ui, sans-serif; } main…",
+     "tagName": "html"
+    }
+   ]
+  }
+ ],
+ "keyboard": {
+  "status": "ok",
+  "durationMs": 32,
+  "budget": {
+   "maxTabPresses": 120,
+   "maxShiftTabPresses": 30,
+   "timeoutMs": 20000
+  },
+  "expected": [
+   {
+    "path": "/html[1]/body[1]/main[1]/form[1]/input[1]",
+    "tagName": "input",
+    "label": "",
+    "html": "<input name=\"query\" type=\"text\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; form:nth-child(2) &gt; input:nth-child(1)\">"
+   },
+   {
+    "path": "/html[1]/body[1]/main[1]/form[1]/button[1]",
+    "tagName": "button",
+    "label": "🔍",
+    "html": "<button type=\"submit\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; form:nth-child(2) &gt; button:nth-child(2)\">"
+   },
+   {
+    "path": "/html[1]/body[1]/main[1]/button[1]",
+    "tagName": "button",
+    "label": "Add to basket",
+    "html": "<button class=\"buy\" type=\"button\" qw-css-rules=\"true\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; button:nth-child(6)\">"
+   },
+   {
+    "path": "/html[1]/body[1]/main[1]/button[2]",
+    "tagName": "button",
+    "label": "Add to basket",
+    "html": "<button class=\"buy\" type=\"button\" qw-css-rules=\"true\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; button:nth-child(10)\">"
+   },
+   {
+    "path": "/html[1]/body[1]/main[1]/div[1]",
+    "tagName": "div",
+    "label": "",
+    "html": "<div role=\"button\" tabindex=\"0\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; div:nth-child(13)\">",
+    "role": "button",
+    "tabIndex": 0
+   }
+  ],
+  "forward": {
+   "stops": [
+    {
+     "path": "/html[1]/body[1]/main[1]/form[1]/input[1]",
+     "tagName": "input",
+     "label": "",
+     "html": "<input name=\"query\" type=\"text\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; form:nth-child(2) &gt; input:nth-child(1)\">",
+     "order": 1,
+     "expected": true
+    },
+    {
+     "path": "/html[1]/body[1]/main[1]/form[1]/button[1]",
+     "tagName": "button",
+     "label": "🔍",
+     "html": "<button type=\"submit\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; form:nth-child(2) &gt; button:nth-child(2)\">",
+     "order": 2,
+     "expected": true
+    },
+    {
+     "path": "/html[1]/body[1]/main[1]/button[1]",
+     "tagName": "button",
+     "label": "Add to basket",
+     "html": "<button class=\"buy\" type=\"button\" qw-css-rules=\"true\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; button:nth-child(6)\">",
+     "order": 3,
+     "expected": true
+    },
+    {
+     "path": "/html[1]/body[1]/main[1]/button[2]",
+     "tagName": "button",
+     "label": "Add to basket",
+     "html": "<button class=\"buy\" type=\"button\" qw-css-rules=\"true\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; button:nth-child(10)\">",
+     "order": 4,
+     "expected": true
+    },
+    {
+     "path": "/html[1]/body[1]/main[1]/div[1]",
+     "tagName": "div",
+     "label": "",
+     "html": "<div role=\"button\" tabindex=\"0\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; div:nth-child(13)\">",
+     "role": "button",
+     "tabIndex": 0,
+     "order": 5,
+     "expected": true
+    }
+   ],
+   "keyPresses": 7,
+   "stoppedBecause": "completed"
+  },
+  "reverse": {
+   "stops": [
+    {
+     "path": "/html[1]/body[1]/main[1]/div[1]",
+     "tagName": "div",
+     "label": "",
+     "html": "<div role=\"button\" tabindex=\"0\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; div:nth-child(13)\">",
+     "role": "button",
+     "tabIndex": 0,
+     "order": 1,
+     "expected": true
+    },
+    {
+     "path": "/html[1]/body[1]/main[1]/button[2]",
+     "tagName": "button",
+     "label": "Add to basket",
+     "html": "<button class=\"buy\" type=\"button\" qw-css-rules=\"true\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; button:nth-child(10)\">",
+     "order": 2,
+     "expected": true
+    },
+    {
+     "path": "/html[1]/body[1]/main[1]/button[1]",
+     "tagName": "button",
+     "label": "Add to basket",
+     "html": "<button class=\"buy\" type=\"button\" qw-css-rules=\"true\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; button:nth-child(6)\">",
+     "order": 3,
+     "expected": true
+    },
+    {
+     "path": "/html[1]/body[1]/main[1]/form[1]/button[1]",
+     "tagName": "button",
+     "label": "🔍",
+     "html": "<button type=\"submit\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; form:nth-child(2) &gt; button:nth-child(2)\">",
+     "order": 4,
+     "expected": true
+    },
+    {
+     "path": "/html[1]/body[1]/main[1]/form[1]/input[1]",
+     "tagName": "input",
+     "label": "",
+     "html": "<input name=\"query\" type=\"text\" qw-selector=\"html &gt; body:nth-child(2) &gt; main:nth-child(1) &gt; form:nth-child(2) &gt; input:nth-child(1)\">",
+     "order": 5,
+     "expected": true
+    }
+   ],
+   "keyPresses": 6,
+   "stoppedBecause": "completed"
+  },
+  "anomalies": []
+ },
+ "score": {
+  "value": 32,
+  "version": 2,
+  "penalty": 86.166,
+  "breakdown": [
+   {
+    "severity": "critical",
+    "standard": "wcag",
+    "groups": 3,
+    "findings": 7,
+    "penalty": 54.848
+   },
+   {
+    "severity": "serious",
+    "standard": "wcag",
+    "groups": 2,
+    "findings": 5,
+    "penalty": 20.318
+   },
+   {
+    "severity": "moderate",
+    "standard": "best-practice",
+    "groups": 1,
+    "findings": 1,
+    "penalty": 1.2
+   },
+   {
+    "severity": "moderate",
+    "standard": "wcag",
+    "groups": 3,
+    "findings": 3,
+    "penalty": 9
+   },
+   {
+    "severity": "minor",
+    "standard": "best-practice",
+    "groups": 2,
+    "findings": 2,
+    "penalty": 0.8
+   }
+  ],
+  "findingCount": 18,
+  "groupCount": 11
+ },
+ "coverage": {
+  "enginesConfigured": 5,
+  "enginesSucceeded": 5,
+  "keyboardAnalysis": "ok"
+ },
+ "summary": {
+  "totalFindings": 63,
+  "uniqueFindings": 18,
+  "bySeverity": {
+   "critical": 4,
+   "serious": 8,
+   "moderate": 4,
+   "minor": 2,
+   "info": 0
+  },
+  "byStandard": {
+   "wcag": 15,
+   "best-practice": 3,
+   "unknown": 0
+  },
+  "enginesSucceeded": 5,
+  "enginesFailed": 0,
+  "keyboard": {
+   "expectedTabbable": 5,
+   "observedStops": 5,
+   "anomalies": 0,
+   "stoppedBecause": "completed"
+  }
+ },
+ "dedupeVersion": 1,
+ "markupValidation": {
+  "status": "ok",
+  "durationMs": 938,
+  "errors": [
+   {
+    "severity": "error",
+    "message": "An “img” element must have an “alt” attribute, except under certain conditions. For details, consult guidance on providing text alternatives for images.",
+    "line": 43,
+    "column": 7,
+    "extract": "h2>\n      <img\n        src=\"data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==\"\n        width=\"120\"\n        height=\"120\"\n      />\n     ",
+    "source": "nu-html-checker"
+   },
+   {
+    "severity": "error",
+    "message": "An “img” element must have an “alt” attribute, except under certain conditions. For details, consult guidance on providing text alternatives for images.",
+    "line": 51,
+    "column": 7,
+    "extract": "h2>\n      <img\n        src=\"data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==\"\n        width=\"120\"\n        height=\"120\"\n      />\n     ",
+    "source": "nu-html-checker"
+   },
+   {
+    "severity": "error",
+    "message": "The heading “h4” (with computed level 4) follows the heading “h2” (with computed level 2), skipping 1 heading level.",
+    "column": 7,
+    "extract": "on>\n      <h4>Delive",
+    "source": "nu-html-checker"
+   }
+  ],
+  "warnings": [],
+  "info": [
+   {
+    "severity": "info",
+    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
+    "column": 5,
+    "extract": "head>\n    <meta charset=\"utf-8\" />\n    <",
+    "source": "nu-html-checker"
+   },
+   {
+    "severity": "info",
+    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
+    "column": 5,
+    "extract": "8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <",
+    "source": "nu-html-checker"
+   },
+   {
+    "severity": "info",
+    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
+    "column": 9,
+    "extract": ">\n        <input name=\"query\" type=\"text\" />\n     ",
+    "source": "nu-html-checker"
+   },
+   {
+    "severity": "info",
+    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
+    "line": 43,
+    "column": 7,
+    "extract": "h2>\n      <img\n        src=\"data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==\"\n        width=\"120\"\n        height=\"120\"\n      />\n     ",
+    "source": "nu-html-checker"
+   },
+   {
+    "severity": "info",
+    "message": "Trailing slash on void elements has no effect and interacts badly with unquoted attribute values.",
+    "line": 51,
+    "column": 7,
+    "extract": "h2>\n      <img\n        src=\"data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==\"\n        width=\"120\"\n        height=\"120\"\n      />\n     ",
+    "source": "nu-html-checker"
+   }
+  ],
+  "tool": {
+   "id": "nu-html-checker",
+   "name": "Nu HTML Checker",
+   "homepage": "https://github.com/validator/validator",
+   "license": "MIT",
+   "version": "26.8.21"
+  }
+ },
+ "remediations": {
+  "ally-0001": {
+   "summary": "Add an appropriate text alternative.",
+   "why": "Images that convey information need text alternatives so the information is available without vision.",
+   "steps": [
+    "Use an alt attribute for informative images.",
+    "Use alt=\"\" for decorative images that should be ignored.",
+    "Avoid repeating nearby visible text unless the image itself is the only place it appears."
+   ],
+   "goodExample": "<img src=\"chart.png\" alt=\"Revenue increased 18% in Q4\">",
+   "badExample": "<img src=\"chart.png\">",
+   "confidence": "high",
+   "references": [
+    {
+     "label": "WCAG 1.1.1 Non-text Content",
+     "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
+    }
+   ]
+  },
+  "ally-0002": {
+   "summary": "Add an appropriate text alternative.",
+   "why": "Images that convey information need text alternatives so the information is available without vision.",
+   "steps": [
+    "Use an alt attribute for informative images.",
+    "Use alt=\"\" for decorative images that should be ignored.",
+    "Avoid repeating nearby visible text unless the image itself is the only place it appears."
+   ],
+   "goodExample": "<img src=\"chart.png\" alt=\"Revenue increased 18% in Q4\">",
+   "badExample": "<img src=\"chart.png\">",
+   "confidence": "high",
+   "references": [
+    {
+     "label": "WCAG 1.1.1 Non-text Content",
+     "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
+    }
+   ]
+  },
+  "ally-0003": {
+   "summary": "Associate the field with a label or clear instructions.",
+   "why": "A form field needs a programmatic name so users know what information to enter.",
+   "steps": [
+    "Use a visible <label> with for/id when possible.",
+    "For grouped choices, use fieldset and legend.",
+    "Keep placeholder text as a hint, not the only label."
+   ],
+   "goodExample": "<label for=\"email\">Email</label>\n<input id=\"email\" type=\"email\">",
+   "badExample": "<input type=\"email\" placeholder=\"Email\">",
+   "confidence": "high",
+   "references": [
+    {
+     "label": "WCAG 3.3.2 Labels or Instructions",
+     "url": "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html"
+    }
+   ]
+  },
+  "ally-0004": {
+   "summary": "Provide an accessible name.",
+   "why": "People using assistive technologies need controls to expose a clear name that describes their purpose.",
+   "steps": [
+    "Prefer visible text inside the control.",
+    "Use a native label or aria-labelledby when the visible label lives elsewhere.",
+    "Use aria-label only when a visible label is not practical."
+   ],
+   "goodExample": "<button>Save changes</button>",
+   "badExample": "<button><svg aria-hidden=\"true\"></svg></button>",
+   "confidence": "high",
+   "references": [
+    {
+     "label": "WCAG 4.1.2 Name, Role, Value",
+     "url": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html"
+    }
+   ]
+  },
+  "ally-0005": {
+   "summary": "Increase text contrast against its background.",
+   "why": "Low contrast makes text hard to read for people with low vision, color-vision differences, or glare.",
+   "steps": [
+    "Adjust foreground or background colors to meet the relevant contrast threshold.",
+    "Check normal text separately from large text.",
+    "Do not rely on color alone to communicate state."
+   ],
+   "confidence": "high",
+   "references": [
+    {
+     "label": "WCAG 1.4.3 Contrast (Minimum)",
+     "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+    }
+   ]
+  },
+  "ally-0006": {
+   "summary": "Increase text contrast against its background.",
+   "why": "Low contrast makes text hard to read for people with low vision, color-vision differences, or glare.",
+   "steps": [
+    "Adjust foreground or background colors to meet the relevant contrast threshold.",
+    "Check normal text separately from large text.",
+    "Do not rely on color alone to communicate state."
+   ],
+   "confidence": "high",
+   "references": [
+    {
+     "label": "WCAG 1.4.3 Contrast (Minimum)",
+     "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+    }
+   ]
+  },
+  "ally-0007": {
+   "summary": "Increase text contrast against its background.",
+   "why": "Low contrast makes text hard to read for people with low vision, color-vision differences, or glare.",
+   "steps": [
+    "Adjust foreground or background colors to meet the relevant contrast threshold.",
+    "Check normal text separately from large text.",
+    "Do not rely on color alone to communicate state."
+   ],
+   "confidence": "high",
+   "references": [
+    {
+     "label": "WCAG 1.4.3 Contrast (Minimum)",
+     "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+    }
+   ]
+  },
+  "ally-0008": {
+   "summary": "Increase text contrast against its background.",
+   "why": "Low contrast makes text hard to read for people with low vision, color-vision differences, or glare.",
+   "steps": [
+    "Adjust foreground or background colors to meet the relevant contrast threshold.",
+    "Check normal text separately from large text.",
+    "Do not rely on color alone to communicate state."
+   ],
+   "confidence": "high",
+   "references": [
+    {
+     "label": "WCAG 1.4.3 Contrast (Minimum)",
+     "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+    }
+   ]
+  },
+  "ally-0009": {
+   "summary": "Provide an accessible name.",
+   "why": "People using assistive technologies need controls to expose a clear name that describes their purpose.",
+   "steps": [
+    "Prefer visible text inside the control.",
+    "Use a native label or aria-labelledby when the visible label lives elsewhere.",
+    "Use aria-label only when a visible label is not practical."
+   ],
+   "goodExample": "<button>Save changes</button>",
+   "badExample": "<button><svg aria-hidden=\"true\"></svg></button>",
+   "confidence": "high",
+   "references": [
+    {
+     "label": "WCAG 4.1.2 Name, Role, Value",
+     "url": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html"
+    }
+   ]
+  },
+  "ally-0010": {
+   "summary": "Associate the field with a label or clear instructions.",
+   "why": "A form field needs a programmatic name so users know what information to enter.",
+   "steps": [
+    "Use a visible <label> with for/id when possible.",
+    "For grouped choices, use fieldset and legend.",
+    "Keep placeholder text as a hint, not the only label."
+   ],
+   "goodExample": "<label for=\"email\">Email</label>\n<input id=\"email\" type=\"email\">",
+   "badExample": "<input type=\"email\" placeholder=\"Email\">",
+   "confidence": "high",
+   "references": [
+    {
+     "label": "WCAG 3.3.2 Labels or Instructions",
+     "url": "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html"
+    }
+   ]
+  },
+  "ally-0013": {
+   "summary": "Keep headings in a logical order.",
+   "why": "People navigating by headings rely on a meaningful outline to understand the page.",
+   "steps": [
+    "Use headings for section structure, not visual size.",
+    "Avoid skipping levels when starting a new subsection.",
+    "Adjust CSS instead of choosing a heading level for appearance."
+   ],
+   "confidence": "medium",
+   "references": [
+    {
+     "label": "WCAG 2.4.6 Headings and Labels",
+     "url": "https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html"
+    }
+   ]
+  }
+ },
+ "aiReview": {
+  "enabled": false,
+  "datasetRevision": "wcag-2.2-aa-sha256-3c3d3f0a",
+  "status": "disabled",
+  "tasks": [],
+  "reviews": []
+ },
+ "wcagReview": {
+  "standard": {
+   "name": "WCAG",
+   "version": "2.2",
+   "levels": [
+    "A",
+    "AA"
+   ],
+   "datasetRevision": "wcag-2.2-aa-sha256-3c3d3f0a"
+  },
+  "criteria": [
+   {
+    "criterion": {
+     "id": "1.1.1",
+     "title": "Non-text Content",
+     "level": "A",
+     "principle": "perceivable",
+     "guideline": "1.1 Text Alternatives",
+     "normativeText": "Provide text alternatives for non-text content so it can be changed into other forms people need.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#non-text-content",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
+     }
+    },
+    "coverage": {
+     "criterion": "1.1.1",
+     "applicability": "conditional",
+     "reviewModes": [
+      "deterministic",
+      "ai-assisted",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "aiReviewer": "reviewImageAlternative",
+     "manualReviewStillPossible": true,
+     "notes": "Ally may create bounded semantic review tasks when deterministic candidate discovery finds applicable evidence."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 2,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "1.2.1",
+     "title": "Audio-only and Video-only (Prerecorded)",
+     "level": "A",
+     "principle": "perceivable",
+     "guideline": "1.2 Time-based Media",
+     "normativeText": "Provide an alternative for prerecorded audio-only and video-only media, with WCAG-defined exceptions.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#audio-only-and-video-only",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/audio-only-and-video-only.html"
+     }
+    },
+    "coverage": {
+     "criterion": "1.2.1",
+     "applicability": "conditional",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "1.2.2",
+     "title": "Captions (Prerecorded)",
+     "level": "A",
+     "principle": "perceivable",
+     "guideline": "1.2 Time-based Media",
+     "normativeText": "Provide captions for prerecorded synchronized media except when the media is itself a media alternative for text.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#captions",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/captions.html"
+     }
+    },
+    "coverage": {
+     "criterion": "1.2.2",
+     "applicability": "conditional",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "1.2.3",
+     "title": "Audio Description or Media Alternative (Prerecorded)",
+     "level": "A",
+     "principle": "perceivable",
+     "guideline": "1.2 Time-based Media",
+     "normativeText": "Provide audio description or a media alternative for prerecorded synchronized media except when it is a media alternative for text.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#audio-description-or-media-alternative",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/audio-description-or-media-alternative.html"
+     }
+    },
+    "coverage": {
+     "criterion": "1.2.3",
+     "applicability": "conditional",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "1.2.4",
+     "title": "Captions (Live)",
+     "level": "AA",
+     "principle": "perceivable",
+     "guideline": "1.2 Time-based Media",
+     "normativeText": "Provide captions for live synchronized media.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#captions",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/captions.html"
+     }
+    },
+    "coverage": {
+     "criterion": "1.2.4",
+     "applicability": "conditional",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "1.2.5",
+     "title": "Audio Description (Prerecorded)",
+     "level": "AA",
+     "principle": "perceivable",
+     "guideline": "1.2 Time-based Media",
+     "normativeText": "Provide audio description for prerecorded synchronized media.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#audio-description",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/audio-description.html"
+     }
+    },
+    "coverage": {
+     "criterion": "1.2.5",
+     "applicability": "conditional",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "1.3.1",
+     "title": "Info and Relationships",
+     "level": "A",
+     "principle": "perceivable",
+     "guideline": "1.3 Adaptable",
+     "normativeText": "Information, structure, and relationships conveyed through presentation can be programmatically determined or are available in text.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#info-and-relationships",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html"
+     }
+    },
+    "coverage": {
+     "criterion": "1.3.1",
+     "applicability": "always",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 3,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "1.3.2",
+     "title": "Meaningful Sequence",
+     "level": "A",
+     "principle": "perceivable",
+     "guideline": "1.3 Adaptable",
+     "normativeText": "When content order affects meaning, a correct reading sequence can be programmatically determined.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#meaningful-sequence",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/meaningful-sequence.html"
+     }
+    },
+    "coverage": {
+     "criterion": "1.3.2",
+     "applicability": "always",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "1.3.3",
+     "title": "Sensory Characteristics",
+     "level": "A",
+     "principle": "perceivable",
+     "guideline": "1.3 Adaptable",
+     "normativeText": "Instructions do not rely only on sensory characteristics such as shape, color, size, visual location, orientation, or sound.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#sensory-characteristics",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/sensory-characteristics.html"
+     }
+    },
+    "coverage": {
+     "criterion": "1.3.3",
+     "applicability": "always",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "1.3.4",
+     "title": "Orientation",
+     "level": "AA",
+     "principle": "perceivable",
+     "guideline": "1.3 Adaptable",
+     "normativeText": "Content does not restrict operation to a single display orientation unless a specific orientation is essential.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#orientation",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/orientation.html"
+     }
+    },
+    "coverage": {
+     "criterion": "1.3.4",
+     "applicability": "always",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "1.3.5",
+     "title": "Identify Input Purpose",
+     "level": "AA",
+     "principle": "perceivable",
+     "guideline": "1.3 Adaptable",
+     "normativeText": "The purpose of user-information inputs can be programmatically determined when the input purpose is listed by WCAG and technology support exists.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#identify-input-purpose",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html"
+     }
+    },
+    "coverage": {
+     "criterion": "1.3.5",
+     "applicability": "always",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "1.4.1",
+     "title": "Use of Color",
+     "level": "A",
+     "principle": "perceivable",
+     "guideline": "1.4 Distinguishable",
+     "normativeText": "Color is not the only visual means of conveying information, indicating action, prompting response, or distinguishing an element.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#use-of-color",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html"
+     }
+    },
+    "coverage": {
+     "criterion": "1.4.1",
+     "applicability": "always",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "1.4.2",
+     "title": "Audio Control",
+     "level": "A",
+     "principle": "perceivable",
+     "guideline": "1.4 Distinguishable",
+     "normativeText": "Audio that plays automatically for more than three seconds can be paused, stopped, or controlled independently from system volume.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#audio-control",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html"
+     }
+    },
+    "coverage": {
+     "criterion": "1.4.2",
+     "applicability": "conditional",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "1.4.3",
+     "title": "Contrast (Minimum)",
+     "level": "AA",
+     "principle": "perceivable",
+     "guideline": "1.4 Distinguishable",
+     "normativeText": "Text and images of text meet minimum contrast thresholds, with WCAG-defined exceptions.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#contrast",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/contrast.html"
+     }
+    },
+    "coverage": {
+     "criterion": "1.4.3",
+     "applicability": "always",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 4,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "1.4.4",
+     "title": "Resize Text",
+     "level": "AA",
+     "principle": "perceivable",
+     "guideline": "1.4 Distinguishable",
+     "normativeText": "Text can be resized up to 200 percent without assistive technology and without loss of content or functionality, except captions and images of text.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#resize-text",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html"
+     }
+    },
+    "coverage": {
+     "criterion": "1.4.4",
+     "applicability": "always",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "1.4.5",
+     "title": "Images of Text",
+     "level": "AA",
+     "principle": "perceivable",
+     "guideline": "1.4 Distinguishable",
+     "normativeText": "Use text rather than images of text where the visual presentation can be achieved with technology, with WCAG-defined exceptions.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#images-of-text",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/images-of-text.html"
+     }
+    },
+    "coverage": {
+     "criterion": "1.4.5",
+     "applicability": "always",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "1.4.10",
+     "title": "Reflow",
+     "level": "AA",
+     "principle": "perceivable",
+     "guideline": "1.4 Distinguishable",
+     "normativeText": "Content can be presented without two-dimensional scrolling at WCAG-defined viewport sizes, except parts requiring two-dimensional layout.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#reflow",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html"
+     }
+    },
+    "coverage": {
+     "criterion": "1.4.10",
+     "applicability": "always",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "1.4.11",
+     "title": "Non-text Contrast",
+     "level": "AA",
+     "principle": "perceivable",
+     "guideline": "1.4 Distinguishable",
+     "normativeText": "Visual information needed to identify user interface components and graphical objects has sufficient contrast, with WCAG-defined exceptions.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#non-text-contrast",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html"
+     }
+    },
+    "coverage": {
+     "criterion": "1.4.11",
+     "applicability": "always",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "1.4.12",
+     "title": "Text Spacing",
+     "level": "AA",
+     "principle": "perceivable",
+     "guideline": "1.4 Distinguishable",
+     "normativeText": "No content or functionality is lost when text spacing is adjusted to the WCAG-defined minimum values.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#text-spacing",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html"
+     }
+    },
+    "coverage": {
+     "criterion": "1.4.12",
+     "applicability": "always",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "1.4.13",
+     "title": "Content on Hover or Focus",
+     "level": "AA",
+     "principle": "perceivable",
+     "guideline": "1.4 Distinguishable",
+     "normativeText": "Additional content triggered by hover or focus is dismissible, hoverable, and persistent, with WCAG-defined exceptions.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html"
+     }
+    },
+    "coverage": {
+     "criterion": "1.4.13",
+     "applicability": "always",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "2.1.1",
+     "title": "Keyboard",
+     "level": "A",
+     "principle": "operable",
+     "guideline": "2.1 Keyboard Accessible",
+     "normativeText": "All functionality is operable through a keyboard interface, except where path-dependent input is essential.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#keyboard",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html"
+     }
+    },
+    "coverage": {
+     "criterion": "2.1.1",
+     "applicability": "always",
+     "reviewModes": [
+      "deterministic",
+      "behavioral",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "behaviorally-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "2.1.2",
+     "title": "No Keyboard Trap",
+     "level": "A",
+     "principle": "operable",
+     "guideline": "2.1 Keyboard Accessible",
+     "normativeText": "Keyboard focus can be moved away from components using only a keyboard interface.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#no-keyboard-trap",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html"
+     }
+    },
+    "coverage": {
+     "criterion": "2.1.2",
+     "applicability": "always",
+     "reviewModes": [
+      "deterministic",
+      "behavioral",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "behaviorally-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "2.1.4",
+     "title": "Character Key Shortcuts",
+     "level": "A",
+     "principle": "operable",
+     "guideline": "2.1 Keyboard Accessible",
+     "normativeText": "Single-character keyboard shortcuts can be turned off, remapped, or active only on focus.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#character-key-shortcuts",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html"
+     }
+    },
+    "coverage": {
+     "criterion": "2.1.4",
+     "applicability": "always",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "2.2.1",
+     "title": "Timing Adjustable",
+     "level": "A",
+     "principle": "operable",
+     "guideline": "2.2 Enough Time",
+     "normativeText": "Users can turn off, adjust, or extend time limits, with WCAG-defined exceptions.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#timing-adjustable",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html"
+     }
+    },
+    "coverage": {
+     "criterion": "2.2.1",
+     "applicability": "conditional",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "2.2.2",
+     "title": "Pause, Stop, Hide",
+     "level": "A",
+     "principle": "operable",
+     "guideline": "2.2 Enough Time",
+     "normativeText": "Moving, blinking, scrolling, auto-updating, or longer animated content can be paused, stopped, hidden, or controlled as WCAG requires.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#pause-stop-hide",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html"
+     }
+    },
+    "coverage": {
+     "criterion": "2.2.2",
+     "applicability": "conditional",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "2.3.1",
+     "title": "Three Flashes or Below Threshold",
+     "level": "A",
+     "principle": "operable",
+     "guideline": "2.3 Seizures and Physical Reactions",
+     "normativeText": "Web pages do not contain flashing above WCAG-defined flash thresholds.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#three-flashes-or-below-threshold",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html"
+     }
+    },
+    "coverage": {
+     "criterion": "2.3.1",
+     "applicability": "conditional",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "2.4.1",
+     "title": "Bypass Blocks",
+     "level": "A",
+     "principle": "operable",
+     "guideline": "2.4 Navigable",
+     "normativeText": "A mechanism is available to bypass blocks of content repeated on multiple pages.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#bypass-blocks",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html"
+     }
+    },
+    "coverage": {
+     "criterion": "2.4.1",
+     "applicability": "always",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 2,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "2.4.2",
+     "title": "Page Titled",
+     "level": "A",
+     "principle": "operable",
+     "guideline": "2.4 Navigable",
+     "normativeText": "Web pages have titles that describe topic or purpose.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#page-titled",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html"
+     }
+    },
+    "coverage": {
+     "criterion": "2.4.2",
+     "applicability": "always",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "2.4.3",
+     "title": "Focus Order",
+     "level": "A",
+     "principle": "operable",
+     "guideline": "2.4 Navigable",
+     "normativeText": "Focusable components receive focus in an order that preserves meaning and operability.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#focus-order",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html"
+     }
+    },
+    "coverage": {
+     "criterion": "2.4.3",
+     "applicability": "always",
+     "reviewModes": [
+      "behavioral",
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "behaviorally-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "2.4.4",
+     "title": "Link Purpose (In Context)",
+     "level": "A",
+     "principle": "operable",
+     "guideline": "2.4 Navigable",
+     "normativeText": "The purpose of each link can be determined from link text alone or link text together with its programmatically determined context, with WCAG-defined exceptions.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#link-purpose",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose.html"
+     }
+    },
+    "coverage": {
+     "criterion": "2.4.4",
+     "applicability": "always",
+     "reviewModes": [
+      "deterministic",
+      "ai-assisted",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "aiReviewer": "reviewLinkPurpose",
+     "manualReviewStillPossible": true,
+     "notes": "Ally may create bounded semantic review tasks when deterministic candidate discovery finds applicable evidence."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "2.4.5",
+     "title": "Multiple Ways",
+     "level": "AA",
+     "principle": "operable",
+     "guideline": "2.4 Navigable",
+     "normativeText": "More than one way is available to locate a web page within a set of web pages, with WCAG-defined exceptions.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#multiple-ways",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/multiple-ways.html"
+     }
+    },
+    "coverage": {
+     "criterion": "2.4.5",
+     "applicability": "always",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "2.4.6",
+     "title": "Headings and Labels",
+     "level": "AA",
+     "principle": "operable",
+     "guideline": "2.4 Navigable",
+     "normativeText": "Headings and labels describe topic or purpose.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#headings-and-labels",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html"
+     }
+    },
+    "coverage": {
+     "criterion": "2.4.6",
+     "applicability": "always",
+     "reviewModes": [
+      "deterministic",
+      "ai-assisted",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "aiReviewer": "reviewHeadingOrLabel",
+     "manualReviewStillPossible": true,
+     "notes": "Ally may create bounded semantic review tasks when deterministic candidate discovery finds applicable evidence."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "2.4.7",
+     "title": "Focus Visible",
+     "level": "AA",
+     "principle": "operable",
+     "guideline": "2.4 Navigable",
+     "normativeText": "Keyboard-operable user interfaces have a visible mode of operation showing keyboard focus.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#focus-visible",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html"
+     }
+    },
+    "coverage": {
+     "criterion": "2.4.7",
+     "applicability": "always",
+     "reviewModes": [
+      "deterministic",
+      "behavioral",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "behaviorally-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "2.4.11",
+     "title": "Focus Not Obscured (Minimum)",
+     "level": "AA",
+     "principle": "operable",
+     "guideline": "2.4 Navigable",
+     "normativeText": "When a component receives keyboard focus, it is not entirely hidden due to author-created content.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#focus-not-obscured",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured.html"
+     }
+    },
+    "coverage": {
+     "criterion": "2.4.11",
+     "applicability": "always",
+     "reviewModes": [
+      "deterministic",
+      "behavioral",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "behaviorally-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "2.5.1",
+     "title": "Pointer Gestures",
+     "level": "A",
+     "principle": "operable",
+     "guideline": "2.5 Input Modalities",
+     "normativeText": "Multipoint or path-based pointer gestures can be operated with a single pointer without path-based gestures unless essential.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#pointer-gestures",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html"
+     }
+    },
+    "coverage": {
+     "criterion": "2.5.1",
+     "applicability": "conditional",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "2.5.2",
+     "title": "Pointer Cancellation",
+     "level": "A",
+     "principle": "operable",
+     "guideline": "2.5 Input Modalities",
+     "normativeText": "Single-pointer functionality follows WCAG pointer cancellation requirements unless down-event completion is essential.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#pointer-cancellation",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html"
+     }
+    },
+    "coverage": {
+     "criterion": "2.5.2",
+     "applicability": "conditional",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "2.5.3",
+     "title": "Label in Name",
+     "level": "A",
+     "principle": "operable",
+     "guideline": "2.5 Input Modalities",
+     "normativeText": "User interface components with text or images of text labels include that text in the accessible name.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#label-in-name",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html"
+     }
+    },
+    "coverage": {
+     "criterion": "2.5.3",
+     "applicability": "always",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "2.5.4",
+     "title": "Motion Actuation",
+     "level": "A",
+     "principle": "operable",
+     "guideline": "2.5 Input Modalities",
+     "normativeText": "Functionality operated by device or user motion can also be operated by user interface components and motion response can be disabled, with exceptions.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#motion-actuation",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/motion-actuation.html"
+     }
+    },
+    "coverage": {
+     "criterion": "2.5.4",
+     "applicability": "conditional",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "2.5.7",
+     "title": "Dragging Movements",
+     "level": "AA",
+     "principle": "operable",
+     "guideline": "2.5 Input Modalities",
+     "normativeText": "Functionality using dragging movement can be achieved by a single pointer without dragging unless dragging is essential or user-agent determined.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#dragging-movements",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html"
+     }
+    },
+    "coverage": {
+     "criterion": "2.5.7",
+     "applicability": "conditional",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "2.5.8",
+     "title": "Target Size (Minimum)",
+     "level": "AA",
+     "principle": "operable",
+     "guideline": "2.5 Input Modalities",
+     "normativeText": "Pointer input targets meet WCAG minimum size or spacing requirements, with WCAG-defined exceptions.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#target-size",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/target-size.html"
+     }
+    },
+    "coverage": {
+     "criterion": "2.5.8",
+     "applicability": "always",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "3.1.1",
+     "title": "Language of Page",
+     "level": "A",
+     "principle": "understandable",
+     "guideline": "3.1 Readable",
+     "normativeText": "The default human language of each web page can be programmatically determined.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#language-of-page",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html"
+     }
+    },
+    "coverage": {
+     "criterion": "3.1.1",
+     "applicability": "always",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "3.1.2",
+     "title": "Language of Parts",
+     "level": "AA",
+     "principle": "understandable",
+     "guideline": "3.1 Readable",
+     "normativeText": "The human language of each passage or phrase can be programmatically determined, with WCAG-defined exceptions.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#language-of-parts",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html"
+     }
+    },
+    "coverage": {
+     "criterion": "3.1.2",
+     "applicability": "conditional",
+     "reviewModes": [
+      "ai-assisted",
+      "manual"
+     ],
+     "aiReviewer": "reviewLanguageOfPart",
+     "manualReviewStillPossible": true,
+     "notes": "Ally may create bounded semantic review tasks when deterministic candidate discovery finds applicable evidence."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "3.2.1",
+     "title": "On Focus",
+     "level": "A",
+     "principle": "understandable",
+     "guideline": "3.2 Predictable",
+     "normativeText": "Receiving focus does not initiate a change of context.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#on-focus",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/on-focus.html"
+     }
+    },
+    "coverage": {
+     "criterion": "3.2.1",
+     "applicability": "always",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "3.2.2",
+     "title": "On Input",
+     "level": "A",
+     "principle": "understandable",
+     "guideline": "3.2 Predictable",
+     "normativeText": "Changing the setting of a user interface component does not automatically cause a change of context unless users are advised beforehand.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#on-input",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/on-input.html"
+     }
+    },
+    "coverage": {
+     "criterion": "3.2.2",
+     "applicability": "always",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "3.2.3",
+     "title": "Consistent Navigation",
+     "level": "AA",
+     "principle": "understandable",
+     "guideline": "3.2 Predictable",
+     "normativeText": "Repeated navigation mechanisms occur in the same relative order unless the user initiates a change.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#consistent-navigation",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/consistent-navigation.html"
+     }
+    },
+    "coverage": {
+     "criterion": "3.2.3",
+     "applicability": "always",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "3.2.4",
+     "title": "Consistent Identification",
+     "level": "AA",
+     "principle": "understandable",
+     "guideline": "3.2 Predictable",
+     "normativeText": "Components with the same functionality are identified consistently.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#consistent-identification",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/consistent-identification.html"
+     }
+    },
+    "coverage": {
+     "criterion": "3.2.4",
+     "applicability": "always",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "3.2.6",
+     "title": "Consistent Help",
+     "level": "A",
+     "principle": "understandable",
+     "guideline": "3.2 Predictable",
+     "normativeText": "Help mechanisms repeated across pages appear in the same relative order unless the user initiates a change.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#consistent-help",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/consistent-help.html"
+     }
+    },
+    "coverage": {
+     "criterion": "3.2.6",
+     "applicability": "always",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "3.3.1",
+     "title": "Error Identification",
+     "level": "A",
+     "principle": "understandable",
+     "guideline": "3.3 Input Assistance",
+     "normativeText": "Detected input errors are identified and described to the user in text.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#error-identification",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html"
+     }
+    },
+    "coverage": {
+     "criterion": "3.3.1",
+     "applicability": "conditional",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "3.3.2",
+     "title": "Labels or Instructions",
+     "level": "A",
+     "principle": "understandable",
+     "guideline": "3.3 Input Assistance",
+     "normativeText": "Labels or instructions are provided when content requires user input.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#labels-or-instructions",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html"
+     }
+    },
+    "coverage": {
+     "criterion": "3.3.2",
+     "applicability": "conditional",
+     "reviewModes": [
+      "deterministic",
+      "ai-assisted",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "aiReviewer": "reviewFormInstructions",
+     "manualReviewStillPossible": true,
+     "notes": "Ally may create bounded semantic review tasks when deterministic candidate discovery finds applicable evidence."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 1,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "3.3.3",
+     "title": "Error Suggestion",
+     "level": "AA",
+     "principle": "understandable",
+     "guideline": "3.3 Input Assistance",
+     "normativeText": "Known correction suggestions for input errors are provided unless doing so would jeopardize security or purpose.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#error-suggestion",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html"
+     }
+    },
+    "coverage": {
+     "criterion": "3.3.3",
+     "applicability": "conditional",
+     "reviewModes": [
+      "ai-assisted",
+      "manual"
+     ],
+     "aiReviewer": "reviewErrorSuggestion",
+     "manualReviewStillPossible": true,
+     "notes": "Ally may create bounded semantic review tasks when deterministic candidate discovery finds applicable evidence."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "3.3.4",
+     "title": "Error Prevention (Legal, Financial, Data)",
+     "level": "AA",
+     "principle": "understandable",
+     "guideline": "3.3 Input Assistance",
+     "normativeText": "For legal, financial, or data-change submissions, submissions are reversible, checked, or confirmed.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#error-prevention",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/error-prevention.html"
+     }
+    },
+    "coverage": {
+     "criterion": "3.3.4",
+     "applicability": "conditional",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "3.3.7",
+     "title": "Redundant Entry",
+     "level": "A",
+     "principle": "understandable",
+     "guideline": "3.3 Input Assistance",
+     "normativeText": "Information previously entered by or provided to the user need not be re-entered in the same process, with WCAG-defined exceptions.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#redundant-entry",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html"
+     }
+    },
+    "coverage": {
+     "criterion": "3.3.7",
+     "applicability": "conditional",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "3.3.8",
+     "title": "Accessible Authentication (Minimum)",
+     "level": "AA",
+     "principle": "understandable",
+     "guideline": "3.3 Input Assistance",
+     "normativeText": "Authentication processes do not require cognitive function tests unless an accessible alternative, assistance mechanism, or object-recognition exception applies.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#accessible-authentication",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication.html"
+     }
+    },
+    "coverage": {
+     "criterion": "3.3.8",
+     "applicability": "conditional",
+     "reviewModes": [
+      "manual"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "No reliable Ally-owned automated coverage in this milestone; manual review remains required when applicable."
+    },
+    "statuses": [
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "4.1.2",
+     "title": "Name, Role, Value",
+     "level": "A",
+     "principle": "robust",
+     "guideline": "4.1 Compatible",
+     "normativeText": "For user interface components, name and role can be programmatically determined, states/properties/values can be set, and changes are available to assistive technologies.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#name-role-value",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html"
+     }
+    },
+    "coverage": {
+     "criterion": "4.1.2",
+     "applicability": "always",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 5,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   },
+   {
+    "criterion": {
+     "id": "4.1.3",
+     "title": "Status Messages",
+     "level": "AA",
+     "principle": "robust",
+     "guideline": "4.1 Compatible",
+     "normativeText": "Status messages can be programmatically determined through role or properties so assistive technologies can present them without focus.",
+     "urls": {
+      "normative": "https://www.w3.org/TR/WCAG22/#status-messages",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html"
+     }
+    },
+    "coverage": {
+     "criterion": "4.1.3",
+     "applicability": "conditional",
+     "reviewModes": [
+      "deterministic",
+      "manual"
+     ],
+     "deterministicSources": [
+      "axe-core",
+      "ibm-equal-access",
+      "alfa",
+      "qualweb",
+      "htmlcs"
+     ],
+     "manualReviewStillPossible": true,
+     "notes": "Current engine/analyzer evidence can detect some failures, but absence of findings is not conformance proof."
+    },
+    "statuses": [
+     "automated-checked",
+     "manual-review-required"
+    ],
+    "automatedFindingCount": 0,
+    "aiReviewCount": 0,
+    "manualReviewRequired": true
+   }
+  ]
+ }
+}

@@ -23,12 +23,15 @@
       Controls named with `aria-labelledby`. HTML_CodeSniffer resolves those ids
       with `getElementById`, which exists on a document and not on an element,
       so this page makes the whole engine fail when it is handed <html>.
+      The URL field breaks it too: its rule about `autocomplete` misspells its text.
     -->
     <main id="main" class="layout">
       <h1>Named by reference</h1>
       <form action="/search" method="get">
         <p id="query-name">Search the catalogue</p>
         <input name="query" type="text" aria-labelledby="query-name" />
+        <label for="site">Your site</label>
+        <input id="site" name="site" type="url" autocomplete="url" />
         <button type="submit">Search</button>
       </form>
     </main>

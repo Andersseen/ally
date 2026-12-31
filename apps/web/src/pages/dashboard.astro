@@ -6,7 +6,7 @@ const apiBase = import.meta.env.PUBLIC_ALLY_API_BASE ?? 'http://127.0.0.1:8787';
 ---
 
 <BaseLayout title="Dashboard">
-  <main class="shell" and-layout="vertical gap:xl">
+  <main id="main" class="shell" and-layout="vertical gap:xl">
     <header class="topbar" and-layout="horizontal align:center justify:between gap:md wrap:wrap">
       <a class="brand-mark" href="/">
         <span class="brand-icon" aria-hidden="true">
@@ -15,7 +15,6 @@ const apiBase = import.meta.env.PUBLIC_ALLY_API_BASE ?? 'http://127.0.0.1:8787';
         <span>Ally</span>
       </a>
       <div and-layout="horizontal align:center gap:sm wrap:wrap">
-        <and-badge variant="secondary">Automated audit MVP</and-badge>
         <and-button id="auth-logout" type="button" variant="ghost">Sign out</and-button>
         <ThemeToggle />
       </div>
@@ -104,10 +103,9 @@ const apiBase = import.meta.env.PUBLIC_ALLY_API_BASE ?? 'http://127.0.0.1:8787';
               </label>
             </fieldset>
             <p id="runner-status" class="text-ally-muted hidden text-sm"></p>
-            <and-button id="run-button" class="full-width" type="submit" size="lg" disabled>
-              <and-icon name="arrow-right" size="18"></and-icon>
-              Run audit
-            </and-button>
+            <button id="run-button" class="action-link w-full" type="submit" disabled
+              >Run audit</button
+            >
           </div>
         </and-card>
 

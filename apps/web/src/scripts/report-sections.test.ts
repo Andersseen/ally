@@ -5,7 +5,7 @@ import {
   renderAaaFindings,
   renderManualReview,
   renderMarkupValidation,
-  renderMissingEngines,
+  missingEnginesMessage,
   renderOmittedFindings,
 } from './report-sections';
 
@@ -16,10 +16,10 @@ const engines = [
 
 describe('hosted report sections', () => {
   test('warns by name when an engine is missing, and stays quiet when none is', () => {
-    expect(renderMissingEngines({ engines })).toContain(
+    expect(missingEnginesMessage({ engines })).toContain(
       '1 of 2 engines did not run: HTML_CodeSniffer.',
     );
-    expect(renderMissingEngines({ engines: engines.slice(0, 1) })).toBe('');
+    expect(missingEnginesMessage({ engines: engines.slice(0, 1) })).toBeUndefined();
   });
 
   test('lists manual review questions with how often and where', () => {
@@ -62,10 +62,9 @@ describe('hosted report sections', () => {
 
   test('renders nothing for a report stored before these lists existed', () => {
     expect(
-      [renderManualReview, renderAaaFindings, renderMarkupValidation, renderMissingEngines].map(
-        (render) => render({}),
-      ),
-    ).toEqual(['', '', '', '']);
+      [renderManualReview, renderAaaFindings, renderMarkupValidation].map((render) => render({})),
+    ).toEqual(['', '', '']);
+    expect(missingEnginesMessage({})).toBeUndefined();
     expect(extrasMarkdown({})).toEqual([]);
   });
 
