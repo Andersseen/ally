@@ -10,6 +10,8 @@ export interface AuthEnv {
   readonly DEV_AUTH_REDIRECT_URI?: string;
   readonly ALLY_SESSION_SECRET?: string;
   readonly PUBLIC_WEB_ORIGIN?: string;
+  /** Who may use this deployment. See `access.ts`. Empty means nobody. */
+  readonly ALLY_ALLOWED_USERS?: string;
 }
 
 export interface AuthUser {
@@ -75,10 +77,29 @@ export function webOrigin(env: AuthEnv): string {
   return (env.PUBLIC_WEB_ORIGIN ?? 'http://127.0.0.1:4321').replace(/\/$/, '');
 }
 
+/** Any origin will do: it only shows whether resolving a path leaves it. */
+const RETURN_BASE = 'https://ally.invalid';
+
+/**
+ * Keeps a return path only when it stays on this site.
+ *
+ * Decided by the URL parser rather than by looking at the text: browsers read
+ * `/\\evil.example` and `/<tab>/evil.example` as `//evil.example`.
+ */
 export function safeReturnTo(value: unknown): string {
   if (typeof value !== 'string' || !value.startsWith('/')) return '/';
-  if (value.startsWith('//')) return '/';
-  return value;
+
+  let url: URL;
+  try {
+    url = new URL(value, RETURN_BASE);
+  } catch {
+    return '/';
+  }
+  if (url.origin !== RETURN_BASE) return '/';
+
+  // `/..//evil.example` stays on the origin and still becomes `//evil.example`.
+  const path = `${url.pathname}${url.search}${url.hash}`;
+  return path.startsWith('//') ? '/' : path;
 }
 
 export function createLoginTransaction(returnTo: string): OAuthTransaction {

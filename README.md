@@ -179,8 +179,7 @@ public API, D1 metadata, R2 artifacts. A standalone Node process
 Queue and runs the exact same pipeline described below, through
 `@ally/audit-runner`, via `@ally/runner-core`. It never touches D1 or R2
 directly, and it protects the hosted service from SSRF with a DNS-aware
-guard checked before every navigation and every redirect
-(`@ally/net-guard`).
+proxy that every browser connection goes through (`@ally/net-guard`).
 
 ```bash
 pnpm dev                                    # web + worker + real runner, in-process
@@ -258,7 +257,7 @@ never on a concrete engine.
 | `@ally/fixtures`          | Local benchmark pages with known problems, and a server for them.                         |
 | `@ally/config`            | Shared TypeScript configuration.                                                          |
 | `@ally/report`            | Static Astro report. Consumes the model; never runs audits.                               |
-| `@ally/net-guard`         | SSRF protection: URL validation and DNS-aware navigation guard.                           |
+| `@ally/net-guard`         | SSRF protection: URL validation and DNS-aware egress proxy.                               |
 | `@ally/runner-core`       | Environment-agnostic hosted-job execution, used by the standalone runner and local dev.   |
 
 The hosted apps follow the same rule: `apps/web` and `apps/worker` are the

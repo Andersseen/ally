@@ -9,6 +9,8 @@ export interface Env extends AuthEnv, RunnerAuthEnv {
   readonly AUDIT_QUEUE: Queue<AuditJobMessage>;
   readonly AUDIT_RUNNER: ContainerNamespace;
   readonly AI?: AiBinding;
+  /** Set to `off` only on a host where Chromium's sandbox cannot start. */
+  readonly ALLY_CHROMIUM_SANDBOX?: string;
   /** Emergency switch for audit submission. Set to "false" to reject new work. */
   readonly AUDITS_ENABLED?: string;
   /** Rolling audit quota window in days. Defaults to 30. */

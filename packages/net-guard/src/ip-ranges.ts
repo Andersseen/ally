@@ -136,7 +136,8 @@ function parseHextets(groups: readonly string[]): readonly number[] | null {
 
 export function isBlockedIPv6(ip: string): boolean {
   const groups = parseIPv6(ip);
-  return groups === null ? false : isBlockedIPv6Groups(groups);
+  // Unreadable (a zone id such as `fe80::1%eth0` included) is not proof of public.
+  return groups === null ? true : isBlockedIPv6Groups(groups);
 }
 
 export function isBlockedIPv6Groups(groups: readonly number[]): boolean {
@@ -156,29 +157,16 @@ export function isBlockedIPv6Groups(groups: readonly number[]): boolean {
     return isBlockedIPv4(embedded.join('.'));
   }
 
-  if (g.every((value) => value === 0)) return true; // "::" unspecified
-  if (
-    g[0] === 0 &&
-    g[1] === 0 &&
-    g[2] === 0 &&
-    g[3] === 0 &&
-    g[4] === 0 &&
-    g[5] === 0 &&
-    g[6] === 0 &&
-    g[7] === 1
-  ) {
-    return true; // ::1 loopback
-  }
+  // Everything routable on the public Internet lives in 2000::/3. Listing what
+  // is allowed covers loopback, unique local, link-local, site-local, multicast
+  // and whatever gets reserved next.
+  if ((g[0] & 0xe000) !== 0x2000) return true;
 
-  const byte0 = g[0] >> 8;
-  const byte1 = g[0] & 0xff;
+  const isSpecialPurpose = g[0] === 0x2001 && g[1] < 0x200; // 2001::/23, Teredo included
+  const isDocumentation = (g[0] === 0x2001 && g[1] === 0xdb8) || (g[0] === 0x3fff && g[1] < 0x1000);
+  const is6to4 = g[0] === 0x2002; // 2002::/16 wraps an IPv4 address
 
-  const isUniqueLocal = (byte0 & 0xfe) === 0xfc; // fc00::/7
-  const isLinkLocal = byte0 === 0xfe && (byte1 & 0xc0) === 0x80; // fe80::/10
-  const isMulticast = byte0 === 0xff; // ff00::/8
-  const isDocumentation = g[0] === 0x2001 && g[1] === 0xdb8; // 2001:db8::/32
-
-  return isUniqueLocal || isLinkLocal || isMulticast || isDocumentation;
+  return isSpecialPurpose || isDocumentation || is6to4;
 }
 
 /** Dispatches on whether `ip` (no brackets) looks like IPv6 or IPv4. */

@@ -66,9 +66,14 @@ Never commit these values.
 pnpm --filter @ally/worker exec wrangler secret put DEV_AUTH_CLIENT_SECRET
 pnpm --filter @ally/worker exec wrangler secret put ALLY_SESSION_SECRET
 pnpm --filter @ally/worker exec wrangler secret put ALLY_RUNNER_SECRET
+pnpm --filter @ally/worker exec wrangler secret put ALLY_ALLOWED_USERS
 ```
 
-Generate each with:
+`ALLY_ALLOWED_USERS` says who may use the deployment: comma-separated user ids
+(the `sub` your identity provider sends) or emails. **Empty lets nobody in**, so set
+it before deploying. Prefer ids if your provider does not verify emails.
+
+Generate the other three with:
 
 ```bash
 openssl rand -base64 48
@@ -90,6 +95,7 @@ secrets:
 - `DEV_AUTH_CLIENT_SECRET`
 - `ALLY_SESSION_SECRET`
 - `ALLY_RUNNER_SECRET`
+- `ALLY_ALLOWED_USERS`
 
 `CLOUDFLARE_API_TOKEN` must be scoped for every resource the workflow touches:
 Workers Scripts, D1, R2, Queues, Pages, and Cloudflare Containers. In the

@@ -3,7 +3,11 @@ import type { IncomingMessage, OutgoingHttpHeaders, Server, ServerResponse } fro
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { AuditResult, AuditRun } from '@ally/core';
-import { PlaywrightChromiumBrowserProvider, executeAuditJob } from '@ally/runner-core';
+import {
+  PlaywrightChromiumBrowserProvider,
+  chromiumSandboxEnabled,
+  executeAuditJob,
+} from '@ally/runner-core';
 import type {
   AuditBudgets,
   AuditJob,
@@ -36,6 +40,7 @@ import {
   verifyIdToken,
   webOrigin,
 } from './auth.ts';
+import { isAllowedUser } from './access.ts';
 import type { AuthEnv, AuthSession } from './auth.ts';
 
 const HOST = '127.0.0.1';
@@ -271,8 +276,12 @@ async function getAuthSession(
   }
 
   const config = resolveOidcConfig(ctx.authEnv);
+  const denied = session !== null && !isAllowedUser(session.user, ctx.authEnv.ALLY_ALLOWED_USERS);
+  if (denied) session = null;
+
   send(response, request, ctx, {
     authenticated: session !== null,
+    denied,
     user: session?.user,
     expiresAt: session?.expiresAt,
     configured: authIsConfigured(ctx.authEnv),
@@ -334,6 +343,10 @@ async function completeAuthLogin(
     const idTokenUser = await verifyIdToken(config, endpoints, tokens.idToken, transaction.nonce);
     const userInfo = await fetchUserInfo(endpoints, tokens.accessToken);
     const user = mergeAuthUsers(idTokenUser, userInfo);
+    if (!isAllowedUser(user, ctx.authEnv.ALLY_ALLOWED_USERS)) {
+      redirect(response, authRedirectUrl(ctx, '/', 'not_allowed'), [clearTransaction]);
+      return;
+    }
     redirect(response, authRedirectUrl(ctx, safeReturnTo(transaction.returnTo)), [
       clearTransaction,
       await sessionCookie(user, ctx.authEnv, isSecureRequest(request)),
@@ -363,7 +376,17 @@ async function requireAuth(
 
   try {
     const session = await readSession(request.headers.cookie, ctx.authEnv);
-    if (session !== null) return session;
+    if (session !== null) {
+      if (isAllowedUser(session.user, ctx.authEnv.ALLY_ALLOWED_USERS)) return session;
+      send(
+        response,
+        request,
+        ctx,
+        { error: 'This account is not allowed to use this deployment.' },
+        403,
+      );
+      return null;
+    }
     send(response, request, ctx, { error: 'Authentication required' }, 401);
     return null;
   } catch (error) {
@@ -409,7 +432,9 @@ async function createAudit(
     void executeAuditJob(
       { id, url: normalized.url, attempt: 1, options },
       {
-        browserProvider: new PlaywrightChromiumBrowserProvider(),
+        browserProvider: new PlaywrightChromiumBrowserProvider({
+          sandbox: chromiumSandboxEnabled(process.env),
+        }),
         persistence: ctx.persistence,
         budgets: ctx.budgets,
         networkPolicy: ctx.networkPolicy,
@@ -714,6 +739,7 @@ function localAuthEnv(): AuthEnv {
       : {
           DEV_AUTH_REDIRECT_URI: process.env.DEV_AUTH_REDIRECT_URI ?? devVars.DEV_AUTH_REDIRECT_URI,
         }),
+    ALLY_ALLOWED_USERS: process.env.ALLY_ALLOWED_USERS ?? devVars.ALLY_ALLOWED_USERS ?? '',
     ALLY_SESSION_SECRET:
       process.env.ALLY_SESSION_SECRET ??
       devVars.ALLY_SESSION_SECRET ??

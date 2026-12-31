@@ -33,8 +33,8 @@ claimable conformance workflows.
   Queues, D1, or R2 resources, and require a separate machine-to-machine
   secret before the runner can spend any of them either.
 - Protect the hosted service from SSRF: a URL is validated syntactically at
-  submission time and, more importantly, with DNS resolution before every
-  navigation and every redirect.
+  submission time and, more importantly, with DNS resolution on every
+  connection the browser opens.
 - Make local development exercise the hosted UX — and the real job-execution
   code path — end to end without a real Cloudflare account.
 
@@ -67,7 +67,7 @@ claimable conformance workflows.
 | `packages/markup-validator`  | Optional Nu HTML Checker markup diagnostics, stored separately from accessibility findings and score.                                                                                                         |
 | `packages/remediation`       | Optional deterministic recommendations for deduplicated findings.                                                                                                                                             |
 | `packages/browser`           | Browser/session helpers used by local Playwright execution.                                                                                                                                                   |
-| `packages/net-guard`         | SSRF protection: portable syntactic checks plus a Node-only DNS-aware guard and Playwright navigation guard.                                                                                                  |
+| `packages/net-guard`         | SSRF protection: portable syntactic checks plus a Node-only DNS-aware egress proxy for the browser.                                                                                                           |
 | `packages/runner-core`       | Environment-agnostic hosted-job execution (`executeAuditJob`): claim → run → persist/fail, behind `RunnerPersistencePort`/`BrowserProvider`. Used by both `apps/runner` and `apps/worker`'s local-dev server. |
 | `packages/reporter-json`     | JSON serialization and raw artifact naming.                                                                                                                                                                   |
 | `docs`                       | Hosted MVP notes, OpenAPI contract, auth registration prompt, and this SDD.                                                                                                                                   |
@@ -321,15 +321,15 @@ session, runner-to-Worker secret, runner-to-Cloudflare token.
 
 - **SSRF.** `@ally/net-guard` is the reusable guard. The Worker runs its
   portable, DNS-free check (`assertSyntacticallyPublicUrl`) at submission
-  time as a cheap best-effort rejection. The runner runs the full DNS-aware
-  check (`assertPublicUrl`) before the first navigation and, through a
-  Playwright route handler, on every redirect — the actual enforcement
-  point, since that's where a real network request happens. Both fail
-  closed on any ambiguity or DNS failure. An explicit, narrow
-  `allowHostnames` exemption (never covering protocol/credential checks)
-  exists for a deliberately configured exception; it is unset by default and
-  is what lets the hosted-flow integration test exercise the real guarded
-  pipeline against a local fixture server.
+  time as a cheap best-effort rejection. The runner gives Chromium an egress proxy as its only network. It resolves
+  every name once, checks every address and connects to the one it checked, so
+  redirects, sub-resources, WebSockets and DNS rebinding are covered. Both fail
+  closed on any ambiguity or DNS failure. An explicit, narrow `allowHostnames`
+  exemption (never covering protocol/credential checks) is unset by default and
+  is what lets the hosted-flow integration test run the real pipeline against a
+  local fixture server.
+- Access is limited to `ALLY_ALLOWED_USERS`, checked on every request. Empty
+  lets nobody in.
 - Audit URLs are restricted to absolute `http` or `https` URLs; credentials
   in the URL are rejected.
 - OAuth `returnTo` accepts only same-site paths to avoid open redirects.

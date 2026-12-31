@@ -1,4 +1,9 @@
-import { PlaywrightChromiumBrowserProvider, executeAuditJob, logEvent } from '@ally/runner-core';
+import {
+  PlaywrightChromiumBrowserProvider,
+  chromiumSandboxEnabled,
+  executeAuditJob,
+  logEvent,
+} from '@ally/runner-core';
 import type { AuditJob } from '@ally/runner-core';
 import { loadRunnerConfig } from './config.ts';
 import { startHealthServer } from './health.ts';
@@ -18,7 +23,9 @@ const persistence = createWorkerPersistence({
   secret: config.runnerSecret,
   runnerId: config.runnerId,
 });
-const browserProvider = new PlaywrightChromiumBrowserProvider();
+const browserProvider = new PlaywrightChromiumBrowserProvider({
+  sandbox: chromiumSandboxEnabled(process.env),
+});
 const health = startHealthServer(config.healthPort);
 
 let shuttingDown = false;

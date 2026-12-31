@@ -163,11 +163,12 @@ the full range list). Two entries:
   private/loopback/link-local/reserved IPs, `.local`/`.internal`/`localhost`
   names. Safe to import from the Worker (no DNS API in Workers), used there
   as a cheap best-effort rejection at submission time.
-- `./node` (Node only): adds DNS resolution and a Playwright navigation
-  guard (`guardPage`) that re-validates the target on the initial navigation
-  **and every redirect**, failing closed on any violation or DNS failure.
-  This is the runner's actual enforcement point — the Worker's check is
-  defense-in-depth only.
+- `./node` (Node only): adds DNS resolution and the egress proxy
+  (`startEgressProxy`), the browser's only network. It resolves every name
+  once, refuses private addresses and connects to the address it checked, for
+  redirects, iframes, images, `fetch` and WebSockets alike. This is the
+  runner's actual enforcement point — the Worker's check is defense-in-depth
+  only. See [Chromium's sandbox in the runner](runner-sandbox.md).
 
 An explicit, narrow allowlist (`ALLY_SSRF_ALLOW_HOSTS` in local dev; a
 `networkPolicy.allowHostnames` port option in `@ally/runner-core`) exempts

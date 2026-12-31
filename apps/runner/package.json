@@ -11,6 +11,7 @@
     "test": "vitest run",
     "start": "node --experimental-strip-types src/main.ts",
     "start:serve": "node --experimental-strip-types src/serve.ts",
+    "start:check": "node --experimental-strip-types src/check-runtime.ts",
     "clean": "rm -rf .turbo"
   },
   "dependencies": {
