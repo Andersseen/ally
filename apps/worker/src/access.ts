@@ -1,4 +1,4 @@
-import type { AuthUser } from './auth.js';
+import type { AuthUser } from './auth.ts';
 
 /**
  * The identity provider says who someone is. This list says who may use the

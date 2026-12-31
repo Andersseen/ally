@@ -205,11 +205,11 @@ Astro web UI (:4321)
   -> shared Ally audit packages
 ```
 
-`apps/worker/src/local-dev.ts` exports `createLocalDevServer()`, which wires
-`@ally/runner-core`'s `executeAuditJob` to an in-memory
-`RunnerPersistencePort` and the real `PlaywrightChromiumBrowserProvider` — no
-queue indirection locally, but the _same_ runner code path the hosted
-process uses, not a separate ad hoc audit call. This is also the harness the
+`apps/worker/src/local-dev.ts` exports `createLocalDevServer()`, which serves the
+Worker's own request handler (`app.ts`) on in-memory storage and runs
+`@ally/runner-core`'s `executeAuditJob` with the real
+`PlaywrightChromiumBrowserProvider` — the _same_ API and runner code path the
+hosted process uses, not a separate ad hoc audit call. This is also the harness the
 hosted-flow integration test (`apps/worker/src/hosted-flow.test.ts`) starts
 and drives over real HTTP.
 

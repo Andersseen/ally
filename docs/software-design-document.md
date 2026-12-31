@@ -181,10 +181,22 @@ previously-completed artifact, because it never reaches `complete` at all
 (the state machine only allows `complete` from `persisting`, which only a
 genuinely-in-progress attempt reaches).
 
-The local development API keeps audit rows in an in-memory `Map` (see
-`apps/worker/src/local-dev.ts`) using the same transition rules from
-`audit-state.ts`, and holds completed `AuditResult`s in memory rather than
-writing them to a filesystem.
+The local development API (`apps/worker/src/local-dev.ts`) serves the same
+request handler as the Worker (`apps/worker/src/app.ts`), on an in-memory SQLite
+database built from the real migrations and an in-memory object store. The route
+tests run on the same two stand-ins.
+
+An audit nobody is working on closes itself: a queued one after
+`ALLY_QUEUED_TIMEOUT_MINUTES` (15) and one whose runner went silent after
+`ALLY_SILENT_RUNNER_MINUTES` (5). `expireInactiveAudits` does it whenever audits
+are read or created, so no scheduler is involved.
+
+The quota counts rows of `audit_usage`, not of `audits`, so deleting an audit does
+not give it back. Audits that never reached a runner are taken out of it.
+
+The AI review runs after the report is saved, on its own `ai-review` queue message
+that rewrites `audit.json`. The runner does not wait for it, and when it fails the
+report stays complete.
 
 ## 8. Execution Design
 
@@ -205,7 +217,7 @@ Local CLI              apps/runner            local-dev.ts
 knows how a hosted job is executed. `RunnerPersistencePort` and
 `BrowserProvider` are the two seams: `apps/runner` implements them against
 Cloudflare Queues/the Worker HTTP API/local Chromium; `local-dev.ts`
-implements them against an in-memory map and the same local Chromium
+implements them by calling the same API in process, with the same local Chromium
 provider. Neither implementation duplicates engine or scoring logic.
 
 ### Hosted Worker (control plane)
@@ -415,7 +427,7 @@ Current checks:
   real guarded pipeline, polls to completion, asserts a known finding, and
   asserts a second user gets 404 for the same audit id.
 - `apps/runner`: `config.test.ts`, `queue-client.test.ts`,
-  `worker-client.test.ts` — env validation and the exact HTTP requests each
+  `worker-persistence.test.ts` — env validation and the exact HTTP requests each
   makes, with `fetch` mocked.
 
 Recommended next tests:

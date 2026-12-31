@@ -58,6 +58,12 @@ jobs:
           PUBLIC_UMAMI_URL: ${{ vars.PUBLIC_UMAMI_URL || 'https://umami.andersseen.dev/script.js' }}
           PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID || 'ade5376e-baba-4f88-b4b7-dab4ef7d97b3' }}
 
+      # Audits local fixture pages and reads the built reports in a real browser.
+      - name: Browser tests
+        run: |
+          pnpm run e2e:prepare
+          pnpm --filter @ally/report test:e2e --trace off
+
   runner-image:
     name: Runner image
     runs-on: ubuntu-latest

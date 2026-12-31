@@ -1,15 +1,13 @@
 import type { AuditRun, AuditStageEvent } from '@ally/core';
-import type {
-  AuditJob,
-  ClaimResult,
-  FailureCategory,
-  RunnerPersistencePort,
-} from '@ally/runner-core';
+import type { FailureCategory } from './errors.js';
+import type { AuditJob, ClaimResult, RunnerPersistencePort } from './ports.js';
 
 export interface WorkerClientConfig {
   readonly baseUrl: string;
   readonly secret: string;
   readonly runnerId: string;
+  /** How to reach the API. The local server answers in process instead of over the network. */
+  readonly fetch?: (url: string, init: RequestInit) => Promise<Response>;
 }
 
 /**
@@ -24,7 +22,8 @@ export function createWorkerPersistence(config: WorkerClientConfig): RunnerPersi
     action: string,
     body: unknown,
   ): Promise<Record<string, unknown>> => {
-    const response = await fetch(`${config.baseUrl}/api/runner/audits/${id}/${action}`, {
+    const send = config.fetch ?? fetch;
+    const response = await send(`${config.baseUrl}/api/runner/audits/${id}/${action}`, {
       method: 'POST',
       headers: {
         authorization: `Bearer ${config.secret}`,

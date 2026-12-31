@@ -1,6 +1,14 @@
-import { buildAiReviewPrompt, runAiReviewTasks, validateAiReviewResult } from '@ally/analyzer-ai';
+import {
+  buildAiReviewPrompt,
+  createWcagReviewSummary,
+  runAiReviewTasks,
+  validateAiReviewResult,
+} from '@ally/analyzer-ai';
 import type { AiReviewProvider, AiReviewReport } from '@ally/analyzer-ai';
-import type { AiBinding } from './bindings.js';
+import { serializeJson } from '@ally/reporter-json';
+import { deleteArtifacts, findAuditById } from './audit-store.ts';
+import type { AiBinding, Env } from './bindings.ts';
+import { JSON_HEADERS, isRecord } from './http.ts';
 
 export const DEFAULT_WORKERS_AI_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 
@@ -8,6 +16,28 @@ export interface AiReviewEnv {
   readonly AI?: AiBinding;
   readonly ALLY_AI_MODEL?: string;
   readonly ALLY_AI_TIMEOUT_MS?: string;
+}
+
+/**
+ * Adds the AI review to a result that is already saved. It runs on its own queue
+ * message, so the report never waits for it and a failure here loses nothing.
+ */
+export async function reviewSavedResult(id: string, env: Env): Promise<void> {
+  const audit = await findAuditById(id, env);
+  if (audit === null || audit.artifact_key === null) return;
+  const object = await env.ARTIFACTS.get(audit.artifact_key);
+  if (object === null) return;
+
+  const saved: unknown = JSON.parse(await object.text());
+  if (!isRecord(saved)) return;
+  const reviewed = await enrichResultWithWorkersAi(saved, env);
+  if (reviewed === saved) return;
+
+  await env.ARTIFACTS.put(audit.artifact_key, serializeJson(reviewed), {
+    httpMetadata: { contentType: JSON_HEADERS['content-type'] },
+  });
+  // Deleted while the model was thinking: do not leave the file behind.
+  if ((await findAuditById(id, env)) === null) await deleteArtifacts(id, env);
 }
 
 export async function enrichResultWithWorkersAi(
@@ -42,7 +72,19 @@ export async function enrichResultWithWorkersAi(
     timeoutMs,
     providerName: 'cloudflare-workers-ai',
   });
-  return { ...result, aiReview };
+  return {
+    ...result,
+    aiReview,
+    // It counts the criteria the AI looked at, so it has to be worked out again.
+    ...(Array.isArray(result.findings)
+      ? {
+          wcagReview: createWcagReviewSummary({
+            findings: result.findings as Parameters<typeof createWcagReviewSummary>[0]['findings'],
+            aiReview,
+          }),
+        }
+      : {}),
+  };
 }
 
 export function createCloudflareAiReviewProvider(ai: AiBinding): AiReviewProvider {
@@ -109,8 +151,4 @@ function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
 function positiveInteger(value: string | undefined, fallback: number): number {
   const parsed = Number(value);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
 }

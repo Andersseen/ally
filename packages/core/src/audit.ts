@@ -47,7 +47,7 @@ export interface AiReviewReportSnapshot {
   readonly enabled: boolean;
   readonly model?: string;
   readonly datasetRevision: string;
-  readonly status: 'disabled' | 'pending' | 'completed' | 'failed' | 'unavailable';
+  readonly status: 'disabled' | 'pending' | 'completed' | 'partial' | 'failed' | 'unavailable';
   readonly tasks: readonly AiReviewTaskSnapshot[];
   readonly reviews: readonly AiReviewRecordSnapshot[];
   readonly usage?: {

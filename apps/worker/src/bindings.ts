@@ -1,12 +1,12 @@
 import type { BrowserWorker } from '@cloudflare/playwright';
-import type { AuthEnv } from './auth.js';
-import type { RunnerAuthEnv } from './runner-auth.js';
+import type { AuthEnv } from './auth.ts';
+import type { RunnerAuthEnv } from './runner-auth.ts';
 
 export interface Env extends AuthEnv, RunnerAuthEnv {
   readonly BROWSER: BrowserWorker;
   readonly DB: D1Database;
   readonly ARTIFACTS: R2Bucket;
-  readonly AUDIT_QUEUE: Queue<AuditJobMessage>;
+  readonly AUDIT_QUEUE: Queue<QueueMessageBody>;
   readonly AUDIT_RUNNER: ContainerNamespace;
   readonly AI?: AiBinding;
   /** Set to `off` only on a host where Chromium's sandbox cannot start. */
@@ -23,6 +23,12 @@ export interface Env extends AuthEnv, RunnerAuthEnv {
   readonly ALLY_GLOBAL_ACTIVE_AUDIT_LIMIT?: string;
   /** Caps re-claim attempts per audit. Defaults to 3 when unset. */
   readonly AUDIT_MAX_ATTEMPTS?: string;
+  /** Minutes an audit may wait for a runner before it is closed. Defaults to 15. */
+  readonly ALLY_QUEUED_TIMEOUT_MINUTES?: string;
+  /** Minutes a runner may stay silent before its audit is closed. Defaults to 5. */
+  readonly ALLY_SILENT_RUNNER_MINUTES?: string;
+  /** Comma-separated internal hosts that may be audited anyway. Leave unset in production. */
+  readonly ALLY_SSRF_ALLOW_HOSTS?: string;
   /** Workers AI model for AI-assisted review. Defaults to Gemma 4 26B A4B. */
   readonly ALLY_AI_MODEL?: string;
   /** Per-task Workers AI timeout in milliseconds. Defaults to 30000. */
@@ -38,14 +44,23 @@ export interface Env extends AuthEnv, RunnerAuthEnv {
 export interface AuditJobMessage {
   readonly id: string;
   readonly url: string;
-  readonly options?: {
-    readonly only?: readonly string[];
-    readonly keyboard?: boolean;
-    readonly recommendations?: boolean;
-    readonly markupValidation?: boolean;
-    readonly aiReview?: boolean;
-  };
+  readonly options?: AuditJobOptions;
 }
+
+export interface AuditJobOptions {
+  readonly keyboard?: boolean;
+  readonly recommendations?: boolean;
+  readonly markupValidation?: boolean;
+  readonly aiReview?: boolean;
+}
+
+/** Asks for the AI review of an audit whose result is already saved. */
+export interface AiReviewMessage {
+  readonly id: string;
+  readonly kind: 'ai-review';
+}
+
+export type QueueMessageBody = AuditJobMessage | AiReviewMessage;
 
 export interface AiBinding {
   run(model: string, input: unknown): Promise<unknown>;
@@ -53,6 +68,8 @@ export interface AiBinding {
 
 export interface D1Database {
   prepare(query: string): D1PreparedStatement;
+  /** Runs the statements in one transaction. */
+  batch(statements: D1PreparedStatement[]): Promise<readonly D1Result[]>;
 }
 
 export interface D1PreparedStatement {
@@ -75,11 +92,17 @@ export interface R2Bucket {
     options?: { httpMetadata?: { contentType?: string } },
   ): Promise<unknown>;
   get(key: string): Promise<R2ObjectBody | null>;
-  delete(key: string): Promise<void>;
+  delete(keys: string | string[]): Promise<void>;
+  /** At most 1,000 objects a page, which is also the most `delete` takes. */
+  list(options: { readonly prefix: string }): Promise<{
+    readonly objects: readonly { readonly key: string }[];
+    readonly truncated: boolean;
+  }>;
 }
 
 export interface R2ObjectBody {
   readonly body: ReadableStream;
+  text(): Promise<string>;
   readonly httpMetadata?: { readonly contentType?: string };
 }
 

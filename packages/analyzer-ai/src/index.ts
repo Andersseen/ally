@@ -83,7 +83,8 @@ export interface AiReviewReport {
   readonly enabled: boolean;
   readonly model?: string;
   readonly datasetRevision: string;
-  readonly status: 'disabled' | 'pending' | 'completed' | 'failed' | 'unavailable';
+  /** `partial` when some of the tasks were reviewed and others failed. */
+  readonly status: 'disabled' | 'pending' | 'completed' | 'partial' | 'failed' | 'unavailable';
   readonly tasks: readonly AiReviewTask[];
   readonly reviews: readonly AiReviewRecord[];
   readonly usage?: AiReviewUsage;
@@ -160,11 +161,11 @@ export async function runAiReviewTasks(
       reviews.push({ task, status: 'failed', error: firstLine(error) });
     }
   }
-  const failed = reviews.some((review) => review.status === 'failed');
+  const failed = reviews.filter((review) => review.status === 'failed').length;
   return {
     enabled: true,
     datasetRevision: WCAG_22_DATASET_MANIFEST.datasetVersion,
-    status: failed ? 'failed' : 'completed',
+    status: failed === 0 ? 'completed' : failed === reviews.length ? 'failed' : 'partial',
     tasks,
     reviews,
     usage: {

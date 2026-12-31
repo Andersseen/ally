@@ -3,13 +3,13 @@ import {
   chromiumSandboxEnabled,
   executeAuditJob,
   logEvent,
+  createWorkerPersistence,
 } from '@ally/runner-core';
 import type { AuditJob } from '@ally/runner-core';
 import { loadRunnerConfig } from './config.ts';
 import { startHealthServer } from './health.ts';
 import { parseJob } from './job.ts';
 import { createCloudflareQueueClient } from './queue-client.ts';
-import { createWorkerPersistence } from './worker-client.ts';
 
 const config = loadRunnerConfig();
 const queue = createCloudflareQueueClient({

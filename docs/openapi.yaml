@@ -175,8 +175,26 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: Another audit is running (`busy`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditRefusal'
+        '429':
+          description: The quota is used up (`quota`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditRefusal'
         '503':
-          $ref: '#/components/responses/AuthNotConfigured'
+          description: >-
+            Audits are paused (`paused`), the queue did not take the job
+            (`unavailable`), or authentication is not configured.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditRefusal'
     get:
       tags: [Audits]
       operationId: listAudits
@@ -232,7 +250,8 @@ paths:
     delete:
       tags: [Audits]
       operationId: deleteAudit
-      summary: Delete a terminal audit and its stored artifact.
+      summary: Delete a terminal audit and all its stored files.
+      description: Does not give the audit back to the quota.
       security:
         - AllySession: []
       parameters:
@@ -666,6 +685,8 @@ components:
         - completedAt
         - lastError
       properties:
+        options:
+          $ref: '#/components/schemas/AuditOptions'
         id:
           type: string
           format: uuid
@@ -810,6 +831,22 @@ components:
           type: array
           items:
             type: string
+    AuditRefusal:
+      type: object
+      required: [error]
+      properties:
+        code:
+          type: string
+          enum: [paused, busy, quota, unavailable]
+        error:
+          type: string
+        freesAt:
+          type: string
+          format: date-time
+          description: With `quota`, when the next audit fits.
+        auditId:
+          type: string
+          description: With `busy`, the caller's own running audit. Absent when it is someone else's.
     ErrorResponse:
       type: object
       required: [error]
