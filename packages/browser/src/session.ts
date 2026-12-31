@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import type { Browser, Page, Response } from 'playwright';
+import type { Browser, LaunchOptions, Page, Response } from 'playwright';
 import { BrowserError } from './errors.js';
 export { addScriptFile } from './scripts.js';
 
@@ -21,6 +21,18 @@ export interface OpenPageOptions {
    * unchanged.
    */
   readonly beforeGoto?: (page: Page) => Promise<void>;
+  /**
+   * Runs Chromium inside its own sandbox. Off by default, as in Playwright,
+   * because the CLI audits pages its user chose. A server that audits other
+   * people's pages must turn it on.
+   */
+  readonly sandbox?: boolean;
+  /**
+   * Sends everything through this proxy, `http://host:port`, and closes every
+   * way around it: loopback exceptions, Chromium's own DNS, service workers,
+   * QUIC and WebRTC.
+   */
+  readonly proxyUrl?: string;
 }
 
 /** What the server answered, before any script touched it. */
@@ -38,6 +50,38 @@ export interface PageSession {
 }
 
 /**
+ * WebRTC talks UDP straight to an address the page picks, past any HTTP proxy.
+ * No audit needs a call, so the API is removed; the launch flag below covers
+ * whatever this script cannot reach.
+ */
+const REMOVE_WEBRTC = `
+  for (const name of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'RTCDataChannel']) {
+    delete globalThis[name];
+  }
+`;
+
+function proxied(proxyUrl: string): Pick<LaunchOptions, 'proxy' | 'args'> {
+  return {
+    // `<-loopback>` undoes Chromium's habit of reaching localhost directly.
+    proxy: { server: proxyUrl, bypass: '<-loopback>' },
+    args: [
+      '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1',
+      '--disable-quic',
+      '--webrtc-ip-handling-policy=disable_non_proxied_udp',
+      '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
+    ],
+  };
+}
+
+/** Chromium only says why it refused to start in the log Playwright attaches. */
+export function isSandboxFailure(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /sandboxing failed|no usable sandbox|without --no-sandbox|sandbox_host_linux|namespace_sandbox|zygote_host_impl|credentials\.cc/i.test(
+    message,
+  );
+}
+
+/**
  * Launches Chromium and navigates to `url`.
  *
  * The caller owns the returned session and must call `close()`. Prefer
@@ -49,15 +93,29 @@ export async function openPage(url: string, options: OpenPageOptions = {}): Prom
 
   let browser: Browser;
   try {
-    browser = await chromium.launch({ headless: options.headless ?? true });
+    browser = await chromium.launch({
+      headless: options.headless ?? true,
+      chromiumSandbox: options.sandbox ?? false,
+      ...(options.proxyUrl === undefined ? {} : proxied(options.proxyUrl)),
+    });
   } catch (cause) {
+    if (options.sandbox === true && isSandboxFailure(cause)) {
+      throw new BrowserError(
+        'Chromium could not start its sandbox, so nothing was audited. ' +
+          'The runner needs a non-root user and the seccomp profile described in docs/runner-sandbox.md.',
+        { cause },
+      );
+    }
     throw new BrowserError('Could not launch Chromium. Install it once with `pnpm e2e:install`.', {
       cause,
     });
   }
 
   try {
-    const context = await browser.newContext();
+    const context = await browser.newContext(
+      options.proxyUrl === undefined ? {} : { serviceWorkers: 'block' },
+    );
+    if (options.proxyUrl !== undefined) await context.addInitScript(REMOVE_WEBRTC);
     context.setDefaultTimeout(timeoutMs);
 
     const page = await context.newPage();

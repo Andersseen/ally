@@ -71,6 +71,13 @@ describe('isBlockedIPv6', () => {
     ['::ffff:7f00:1', true], // IPv4-mapped loopback, hex form (what URL parsing produces)
     ['::ffff:169.254.169.254', true], // IPv4-mapped cloud metadata
     ['64:ff9b::7f00:1', true], // NAT64-mapped loopback
+    ['64:ff9b:1::1', true], // NAT64 local-use prefix
+    ['2002:7f00:1::', true], // 6to4 around loopback
+    ['2001:0:1::1', true], // Teredo
+    ['fec0::1', true], // site-local, deprecated
+    ['::7f00:1', true], // IPv4-compatible loopback, deprecated
+    ['3fff::1', true], // documentation range
+    ['fe80::1%eth0', true], // zone id
     ['2606:4700:4700::1111', false], // public (Cloudflare DNS)
     ['2001:4860:4860::8888', false], // public (Google DNS)
   ])('%s -> blocked=%s', (ip, expected) => {

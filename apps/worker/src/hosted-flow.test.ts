@@ -28,6 +28,7 @@ const TEST_AUTH_ENV: AuthEnv = {
   ALLY_SESSION_SECRET: 'hosted-flow-test-session-secret',
   DEV_AUTH_CLIENT_SECRET: 'hosted-flow-test-client-secret',
   PUBLIC_WEB_ORIGIN: 'http://127.0.0.1:4321',
+  ALLY_ALLOWED_USERS: 'user-owner,user-stranger',
 };
 
 let fixtures: FixtureServer;
@@ -39,6 +40,9 @@ beforeAll(async () => {
   process.env.ALLY_SESSION_SECRET = TEST_AUTH_ENV.ALLY_SESSION_SECRET;
   process.env.DEV_AUTH_CLIENT_SECRET = TEST_AUTH_ENV.DEV_AUTH_CLIENT_SECRET;
   process.env.PUBLIC_WEB_ORIGIN = TEST_AUTH_ENV.PUBLIC_WEB_ORIGIN;
+  process.env.ALLY_ALLOWED_USERS = TEST_AUTH_ENV.ALLY_ALLOWED_USERS;
+  // The sandbox needs a non-root user, which a test container may not have.
+  if (process.getuid?.() === 0) process.env.ALLY_CHROMIUM_SANDBOX = 'off';
   process.env.ALLY_SSRF_ALLOW_HOSTS = new URL(fixtures.origin).host;
 
   devServer = await createLocalDevServer({ port: 0 });

@@ -43,6 +43,10 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      # Ubuntu's AppArmor blocks the user namespaces Chromium's sandbox needs.
+      - name: Allow user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       - name: Test
         run: pnpm test
 
@@ -53,3 +57,25 @@ jobs:
           PUBLIC_ALLY_API_BASE: https://ally.andersseen.dev
           PUBLIC_UMAMI_URL: ${{ vars.PUBLIC_UMAMI_URL || 'https://umami.andersseen.dev/script.js' }}
           PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID || 'ade5376e-baba-4f88-b4b7-dab4ef7d97b3' }}
+
+  runner-image:
+    name: Runner image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Build
+        run: docker build -f Dockerfile.runner -t ally-runner .
+
+      # Ubuntu's AppArmor blocks the user namespaces Chromium's sandbox needs.
+      - name: Allow user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Run one audit inside, sandboxed
+        run: |
+          docker run --rm --network none \
+            --security-opt seccomp=docker/seccomp-chromium.json \
+            ally-runner node --experimental-strip-types src/check-runtime.ts

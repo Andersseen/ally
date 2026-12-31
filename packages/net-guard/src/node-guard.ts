@@ -1,3 +1,4 @@
+import { isIP } from 'node:net';
 import { resolveAllAddresses } from './dns.js';
 import { SsrfBlockedError } from './errors.js';
 import { isBlockedIpAddress } from './ip-ranges.js';
@@ -12,51 +13,58 @@ export interface AssertPublicUrlOptions extends UrlGuardOptions {
   readonly resolve?: (hostname: string) => Promise<readonly string[]>;
 }
 
+/** A URL that passed the checks, with the addresses that were checked. */
+export interface PublicTarget {
+  readonly url: URL;
+  /**
+   * Connect to one of these and never to the name, which may answer something
+   * else the next time. For an allowlisted host it is the host itself.
+   */
+  readonly addresses: readonly [string, ...string[]];
+}
+
 /**
  * The full SSRF check: syntax (see `assertSyntacticallyPublicUrl`) plus DNS
  * resolution, with every resolved address checked against the same
  * private/reserved ranges.
  *
- * This is what actually protects the hosted service — it is what the Node
- * runner calls before the first navigation and again for every redirect
- * target, because a public-looking hostname can still resolve to a private
- * address (including via DNS rebinding between requests). A resolution
- * failure is treated as blocked, not as "assume it's fine": SSRF checks fail
- * closed.
+ * A public-looking hostname can resolve to a private address, so a resolution
+ * failure is treated as blocked, not as "assume it's fine": this fails closed.
  */
-export async function assertPublicUrl(
+export async function resolvePublicUrl(
   input: string,
   options: AssertPublicUrlOptions = {},
-): Promise<URL> {
-  const resolve = options.resolve ?? resolveAllAddresses;
+): Promise<PublicTarget> {
   const url = assertSyntacticallyPublicUrl(input, options);
+  const hostname = url.hostname.replace(/^\[|\]$/g, '');
 
-  if (options.allowHostnames?.has(url.host) ?? false) return url;
+  if (options.allowHostnames?.has(url.host) === true || isIP(hostname) !== 0) {
+    return { url, addresses: [hostname] };
+  }
 
   let addresses: readonly string[];
   try {
-    addresses = await resolve(url.hostname);
+    addresses = await (options.resolve ?? resolveAllAddresses)(hostname);
   } catch (cause) {
-    throw new SsrfBlockedError('dns-resolution-failed', `Could not resolve ${url.hostname}.`, {
+    throw new SsrfBlockedError('dns-resolution-failed', `Could not resolve ${hostname}.`, {
       cause,
     });
   }
 
-  if (addresses.length === 0) {
+  const [first, ...rest] = addresses;
+  if (first === undefined) {
     throw new SsrfBlockedError(
       'dns-resolution-failed',
-      `${url.hostname} did not resolve to any address.`,
+      `${hostname} did not resolve to any address.`,
+    );
+  }
+  // One private address is enough to refuse: a mixed answer is how rebinding looks.
+  if (addresses.some((address) => isIP(address) === 0 || isBlockedIpAddress(address))) {
+    throw new SsrfBlockedError(
+      'private-network-address',
+      'The target resolved to a private or reserved network address and cannot be audited.',
     );
   }
 
-  for (const address of addresses) {
-    if (isBlockedIpAddress(address)) {
-      throw new SsrfBlockedError(
-        'private-network-address',
-        'The target resolved to a private or reserved network address and cannot be audited.',
-      );
-    }
-  }
-
-  return url;
+  return { url, addresses: [first, ...rest] };
 }

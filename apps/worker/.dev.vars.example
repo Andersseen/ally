@@ -5,6 +5,10 @@ DEV_AUTH_CLIENT_SECRET=replace-with-local-dev-auth-client-secret
 DEV_AUTH_REDIRECT_URI=http://127.0.0.1:8787/api/auth/callback
 ALLY_SESSION_SECRET=replace-with-local-random-secret
 
+# Who may use this deployment: comma-separated user ids (`sub`) or emails.
+# Empty lets nobody in.
+ALLY_ALLOWED_USERS=you@example.com
+
 # Machine-to-machine secret the standalone Node runner (apps/runner) presents
 # as `Authorization: Bearer <value>` when calling /api/runner/*. Separate
 # from DevAuth/user sessions. Generate with `openssl rand -base64 48`.

@@ -43,6 +43,8 @@ jobs:
           [ -n "$DEV_AUTH_CLIENT_SECRET" ] || missing+=("DEV_AUTH_CLIENT_SECRET")
           [ -n "$ALLY_SESSION_SECRET" ] || missing+=("ALLY_SESSION_SECRET")
           [ -n "$ALLY_RUNNER_SECRET" ] || missing+=("ALLY_RUNNER_SECRET")
+          # Without it nobody can sign in, so stop before replacing a working version.
+          [ -n "$ALLY_ALLOWED_USERS" ] || missing+=("ALLY_ALLOWED_USERS")
 
           if [ "${#missing[@]}" -gt 0 ]; then
             joined="$(IFS=', '; echo "${missing[*]}")"
@@ -59,6 +61,7 @@ jobs:
           DEV_AUTH_CLIENT_SECRET: ${{ secrets.DEV_AUTH_CLIENT_SECRET }}
           ALLY_SESSION_SECRET: ${{ secrets.ALLY_SESSION_SECRET }}
           ALLY_RUNNER_SECRET: ${{ secrets.ALLY_RUNNER_SECRET }}
+          ALLY_ALLOWED_USERS: ${{ secrets.ALLY_ALLOWED_USERS }}
 
       - name: Check Cloudflare Containers access
         if: steps.deployment-secrets.outputs.ready == 'true'
@@ -108,6 +111,10 @@ jobs:
         if: steps.deployment-secrets.outputs.ready == 'true'
         run: pnpm exec playwright install --with-deps chromium
 
+      # Ubuntu's AppArmor blocks the user namespaces Chromium's sandbox needs.
+      - name: Allow user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       - name: Verify
         if: steps.deployment-secrets.outputs.ready == 'true'
         run: |
@@ -144,10 +151,12 @@ jobs:
             DEV_AUTH_CLIENT_SECRET
             ALLY_SESSION_SECRET
             ALLY_RUNNER_SECRET
+            ALLY_ALLOWED_USERS
         env:
           DEV_AUTH_CLIENT_SECRET: ${{ secrets.DEV_AUTH_CLIENT_SECRET }}
           ALLY_SESSION_SECRET: ${{ secrets.ALLY_SESSION_SECRET }}
           ALLY_RUNNER_SECRET: ${{ secrets.ALLY_RUNNER_SECRET }}
+          ALLY_ALLOWED_USERS: ${{ secrets.ALLY_ALLOWED_USERS }}
 
       - name: Deploy Pages
         if: steps.deployment-secrets.outputs.ready == 'true'

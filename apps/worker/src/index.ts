@@ -32,6 +32,8 @@ import {
 import type { AuthSession } from './auth.js';
 import type { AuditJobMessage, Env } from './bindings.js';
 import { enrichResultWithWorkersAi } from './ai-review.js';
+import { isAllowedUser } from './access.js';
+import { withSecurityHeaders } from './security-headers.js';
 import { requireRunnerAuth } from './runner-auth.js';
 
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8' };
@@ -75,93 +77,7 @@ const AUDIT_COLUMNS = `id, url, status, current_stage, attempt, created_at, upda
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    if (request.method === 'OPTIONS') {
-      return withCors(new Response(null, { status: 204 }), request, env);
-    }
-
-    const url = new URL(request.url);
-
-    try {
-      if (request.method === 'GET' && url.pathname === '/api/auth/session') {
-        return withCors(await getAuthSession(request, env), request, env);
-      }
-
-      if (request.method === 'GET' && url.pathname === '/api/auth/login') {
-        return await startAuthLogin(request, env);
-      }
-
-      if (request.method === 'GET' && url.pathname === '/api/auth/callback') {
-        return await completeAuthLogin(request, env);
-      }
-
-      if (request.method === 'POST' && url.pathname === '/api/auth/logout') {
-        return withCors(logout(), request, env);
-      }
-
-      if (request.method === 'POST' && url.pathname === '/api/audits') {
-        const session = await requireAuth(request, env);
-        if (session instanceof Response) return withCors(session, request, env);
-        return withCors(await createAudit(request, env, session), request, env);
-      }
-
-      if (request.method === 'GET' && url.pathname === '/api/audits') {
-        const session = await requireAuth(request, env);
-        if (session instanceof Response) return withCors(session, request, env);
-        return withCors(await listAudits(env, session), request, env);
-      }
-
-      const resultMatch = /^\/api\/audits\/([^/]+)\/result$/.exec(url.pathname);
-      if (request.method === 'GET' && resultMatch?.[1] !== undefined) {
-        const session = await requireAuth(request, env);
-        if (session instanceof Response) return withCors(session, request, env);
-        return withCors(await getAuditResult(resultMatch[1], env, session), request, env);
-      }
-
-      const cancelMatch = /^\/api\/audits\/([^/]+)\/cancel$/.exec(url.pathname);
-      if (request.method === 'POST' && cancelMatch?.[1] !== undefined) {
-        const session = await requireAuth(request, env);
-        if (session instanceof Response) return withCors(session, request, env);
-        return withCors(await cancelAudit(cancelMatch[1], env, session), request, env);
-      }
-
-      const auditMatch = /^\/api\/audits\/([^/]+)$/.exec(url.pathname);
-      if (request.method === 'GET' && auditMatch?.[1] !== undefined) {
-        const session = await requireAuth(request, env);
-        if (session instanceof Response) return withCors(session, request, env);
-        return withCors(await getAudit(auditMatch[1], env, session), request, env);
-      }
-
-      if (request.method === 'DELETE' && auditMatch?.[1] !== undefined) {
-        const session = await requireAuth(request, env);
-        if (session instanceof Response) return withCors(session, request, env);
-        return withCors(await deleteAudit(auditMatch[1], env, session), request, env);
-      }
-
-      if (request.method === 'GET' && url.pathname === '/api/compatibility') {
-        const session = await requireAuth(request, env);
-        if (session instanceof Response) return withCors(session, request, env);
-        return withCors(await runCompatibilitySpike(url, env), request, env);
-      }
-
-      const runnerMatch =
-        /^\/api\/runner\/audits\/([^/]+)\/(claim|running|stage|persisting|complete|fail)$/.exec(
-          url.pathname,
-        );
-      const runnerId = runnerMatch?.[1];
-      const runnerAction = runnerMatch?.[2];
-      if (request.method === 'POST' && runnerId !== undefined && isRunnerAction(runnerAction)) {
-        const authorized = requireRunnerAuth(request, env);
-        if (authorized !== true) return authorized;
-        return await handleRunnerRoute(runnerId, runnerAction, request, env);
-      }
-
-      return withCors(json({ error: 'Not found' }, 404), request, env);
-    } catch (error) {
-      console.error(
-        JSON.stringify({ level: 'error', message: 'request_failed', error: firstLine(error) }),
-      );
-      return withCors(json({ error: 'Internal server error' }, 500), request, env);
-    }
+    return withSecurityHeaders(await route(request, env));
   },
 
   async queue(batch: MessageBatch<AuditJobMessage>, env: Env): Promise<void> {
@@ -180,6 +96,9 @@ export default {
               ALLY_WORKER_BASE_URL: webOrigin(env),
               ALLY_RUNNER_SECRET: runnerSecret,
               ALLY_RUNNER_ID: `container-${message.body.id}`,
+              ...(env.ALLY_CHROMIUM_SANDBOX === undefined
+                ? {}
+                : { ALLY_CHROMIUM_SANDBOX: env.ALLY_CHROMIUM_SANDBOX }),
             },
           },
         });
@@ -208,6 +127,96 @@ export default {
   },
 };
 
+async function route(request: Request, env: Env): Promise<Response> {
+  if (request.method === 'OPTIONS') {
+    return withCors(new Response(null, { status: 204 }), request, env);
+  }
+
+  const url = new URL(request.url);
+
+  try {
+    if (request.method === 'GET' && url.pathname === '/api/auth/session') {
+      return withCors(await getAuthSession(request, env), request, env);
+    }
+
+    if (request.method === 'GET' && url.pathname === '/api/auth/login') {
+      return await startAuthLogin(request, env);
+    }
+
+    if (request.method === 'GET' && url.pathname === '/api/auth/callback') {
+      return await completeAuthLogin(request, env);
+    }
+
+    if (request.method === 'POST' && url.pathname === '/api/auth/logout') {
+      return withCors(logout(), request, env);
+    }
+
+    if (request.method === 'POST' && url.pathname === '/api/audits') {
+      const session = await requireAuth(request, env);
+      if (session instanceof Response) return withCors(session, request, env);
+      return withCors(await createAudit(request, env, session), request, env);
+    }
+
+    if (request.method === 'GET' && url.pathname === '/api/audits') {
+      const session = await requireAuth(request, env);
+      if (session instanceof Response) return withCors(session, request, env);
+      return withCors(await listAudits(env, session), request, env);
+    }
+
+    const resultMatch = /^\/api\/audits\/([^/]+)\/result$/.exec(url.pathname);
+    if (request.method === 'GET' && resultMatch?.[1] !== undefined) {
+      const session = await requireAuth(request, env);
+      if (session instanceof Response) return withCors(session, request, env);
+      return withCors(await getAuditResult(resultMatch[1], env, session), request, env);
+    }
+
+    const cancelMatch = /^\/api\/audits\/([^/]+)\/cancel$/.exec(url.pathname);
+    if (request.method === 'POST' && cancelMatch?.[1] !== undefined) {
+      const session = await requireAuth(request, env);
+      if (session instanceof Response) return withCors(session, request, env);
+      return withCors(await cancelAudit(cancelMatch[1], env, session), request, env);
+    }
+
+    const auditMatch = /^\/api\/audits\/([^/]+)$/.exec(url.pathname);
+    if (request.method === 'GET' && auditMatch?.[1] !== undefined) {
+      const session = await requireAuth(request, env);
+      if (session instanceof Response) return withCors(session, request, env);
+      return withCors(await getAudit(auditMatch[1], env, session), request, env);
+    }
+
+    if (request.method === 'DELETE' && auditMatch?.[1] !== undefined) {
+      const session = await requireAuth(request, env);
+      if (session instanceof Response) return withCors(session, request, env);
+      return withCors(await deleteAudit(auditMatch[1], env, session), request, env);
+    }
+
+    if (request.method === 'GET' && url.pathname === '/api/compatibility') {
+      const session = await requireAuth(request, env);
+      if (session instanceof Response) return withCors(session, request, env);
+      return withCors(await runCompatibilitySpike(url, env), request, env);
+    }
+
+    const runnerMatch =
+      /^\/api\/runner\/audits\/([^/]+)\/(claim|running|stage|persisting|complete|fail)$/.exec(
+        url.pathname,
+      );
+    const runnerId = runnerMatch?.[1];
+    const runnerAction = runnerMatch?.[2];
+    if (request.method === 'POST' && runnerId !== undefined && isRunnerAction(runnerAction)) {
+      const authorized = requireRunnerAuth(request, env);
+      if (authorized !== true) return authorized;
+      return await handleRunnerRoute(runnerId, runnerAction, request, env);
+    }
+
+    return withCors(json({ error: 'Not found' }, 404), request, env);
+  } catch (error) {
+    console.error(
+      JSON.stringify({ level: 'error', message: 'request_failed', error: firstLine(error) }),
+    );
+    return withCors(json({ error: 'Internal server error' }, 500), request, env);
+  }
+}
+
 interface MessageBatch<T> {
   readonly messages: readonly QueueMessage<T>[];
 }
@@ -227,8 +236,12 @@ async function getAuthSession(request: Request, env: Env): Promise<Response> {
   }
 
   const config = resolveOidcConfig(env);
+  const denied = session !== null && !isAllowedUser(session.user, env.ALLY_ALLOWED_USERS);
+  if (denied) session = null;
+
   return json({
     authenticated: session !== null,
+    denied,
     user: session?.user,
     expiresAt: session?.expiresAt,
     configured: authIsConfigured(env),
@@ -281,6 +294,9 @@ async function completeAuthLogin(request: Request, env: Env): Promise<Response> 
     const idTokenUser = await verifyIdToken(config, endpoints, tokens.idToken, transaction.nonce);
     const userInfo = await fetchUserInfo(endpoints, tokens.accessToken);
     const user = mergeAuthUsers(idTokenUser, userInfo);
+    if (!isAllowedUser(user, env.ALLY_ALLOWED_USERS)) {
+      return redirect(authRedirectUrl(env, '/', 'not_allowed'), [clearTransaction]);
+    }
     return redirect(authRedirectUrl(env, safeReturnTo(transaction.returnTo)), [
       clearTransaction,
       await sessionCookie(user, env, isSecureRequest(request)),
@@ -312,8 +328,13 @@ async function requireAuth(request: Request, env: Env): Promise<AuthSession | Re
 
   try {
     const session = await readSession(request.headers.get('cookie'), env);
-    if (session !== null) return session;
-    return json({ error: 'Authentication required' }, 401);
+    if (session === null) return json({ error: 'Authentication required' }, 401);
+    // Checked again here, so removing someone works at once and not when their
+    // session expires.
+    if (!isAllowedUser(session.user, env.ALLY_ALLOWED_USERS)) {
+      return json({ error: 'This account is not allowed to use this deployment.' }, 403);
+    }
+    return session;
   } catch (error) {
     if (error instanceof AuthConfigurationError) {
       return json({ error: 'Authentication is not configured' }, 503);

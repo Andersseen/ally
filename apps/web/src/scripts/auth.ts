@@ -9,6 +9,8 @@ const apiBase = gate?.getAttribute('data-api-base') ?? '';
 type AuthSession = {
   readonly authenticated: boolean;
   readonly configured: boolean;
+  /** Signed in with the provider, but not on this deployment's list. */
+  readonly denied?: boolean;
   readonly missingConfiguration?: readonly string[];
   readonly user?: {
     readonly email: string;
@@ -38,12 +40,31 @@ async function refreshAuth(): Promise<void> {
       return;
     }
 
+    const problem = session.denied === true ? 'not_allowed' : signInError();
+    if (problem !== undefined) {
+      authStatus.textContent = signInErrorMessage(problem);
+      setSignedOut(true);
+      return;
+    }
+
     authStatus.textContent = `Not signed in. Provider: ${session.provider?.issuer ?? 'dev-auth'}.`;
     setSignedOut(true);
   } catch (error) {
     authStatus.textContent = error instanceof Error ? error.message : String(error);
     setSignedOut(false);
   }
+}
+
+function signInError(): string | undefined {
+  return new URL(window.location.href).searchParams.get('auth_error') ?? undefined;
+}
+
+/** The code comes from the address bar, so it is never shown as it is. */
+function signInErrorMessage(code: string): string {
+  if (code === 'not_allowed') {
+    return 'You signed in, but this account is not allowed to use this deployment. Ask its owner to add you.';
+  }
+  return 'Sign-in did not finish. Try again.';
 }
 
 function authConfigurationMessage(missingConfiguration: readonly string[] = []): string {

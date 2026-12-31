@@ -1,6 +1,11 @@
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { PlaywrightChromiumBrowserProvider, executeAuditJob, logEvent } from '@ally/runner-core';
+import {
+  PlaywrightChromiumBrowserProvider,
+  chromiumSandboxEnabled,
+  executeAuditJob,
+  logEvent,
+} from '@ally/runner-core';
 import type { AuditJob } from '@ally/runner-core';
 import { loadRunnerServeConfig } from './config.ts';
 import { parseJob } from './job.ts';
@@ -12,7 +17,9 @@ const persistence = createWorkerPersistence({
   secret: config.runnerSecret,
   runnerId: config.runnerId,
 });
-const browserProvider = new PlaywrightChromiumBrowserProvider();
+const browserProvider = new PlaywrightChromiumBrowserProvider({
+  sandbox: chromiumSandboxEnabled(process.env),
+});
 
 const server = createServer((request, response) => {
   void handle(request, response).catch((error: unknown) => {

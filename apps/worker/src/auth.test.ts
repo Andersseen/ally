@@ -35,6 +35,19 @@ describe('safeReturnTo', () => {
     expect(safeReturnTo('//evil.example/dashboard')).toBe('/');
     expect(safeReturnTo(undefined)).toBe('/');
   });
+
+  test.each(['/\\evil.example', '/\t/evil.example', '/\n/evil.example', '/..//evil.example'])(
+    'rejects %j, which a browser reads as another site',
+    (value) => {
+      const safe = safeReturnTo(value);
+      expect(new URL(safe, 'https://ally.example').origin).toBe('https://ally.example');
+      expect(safe).toBe('/');
+    },
+  );
+
+  test('keeps the query and the fragment', () => {
+    expect(safeReturnTo('/reports?id=1#findings')).toBe('/reports?id=1#findings');
+  });
 });
 
 describe('Ally session cookie', () => {
@@ -42,8 +55,8 @@ describe('Ally session cookie', () => {
     const env = { ALLY_SESSION_SECRET: 'session-secret' };
     const user: AuthUser = {
       id: 'user_123',
-      email: 'andriipap01@gmail.com',
-      name: 'Andrii',
+      email: 'user@example.com',
+      name: 'Example User',
       image: null,
     };
 
@@ -68,8 +81,8 @@ describe('ID token verification', () => {
       iss: CONFIG.issuer,
       aud: CONFIG.clientId,
       sub: 'dev-auth-user',
-      email: 'andriipap01@gmail.com',
-      name: 'Andrii',
+      email: 'user@example.com',
+      name: 'Example User',
       picture: 'https://example.com/avatar.png',
       exp: Math.floor(Date.now() / 1000) + 300,
       nonce: 'expected-nonce',
@@ -78,8 +91,8 @@ describe('ID token verification', () => {
 
     await expect(verifyIdTokenWithJwks(CONFIG, [jwk], jwt, 'expected-nonce')).resolves.toEqual({
       id: 'dev-auth-user',
-      email: 'andriipap01@gmail.com',
-      name: 'Andrii',
+      email: 'user@example.com',
+      name: 'Example User',
       image: 'https://example.com/avatar.png',
     });
 
