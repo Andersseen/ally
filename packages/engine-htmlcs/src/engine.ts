@@ -30,11 +30,11 @@ export function createHtmlCsEngine(): AuditEngine<Page, HtmlCsRawOutput> {
                 type: number;
                 msg: string;
                 code: string;
-                element?: Element;
+                element?: Element | Document;
               }[];
               process(
                 standard: string,
-                content: Element,
+                content: Document,
                 callback: () => void,
                 failCallback?: () => void,
                 language?: string,
@@ -58,15 +58,21 @@ export function createHtmlCsEngine(): AuditEngine<Page, HtmlCsRawOutput> {
 
           htmlcs.process(
             'WCAG2AA',
-            document.documentElement,
+            // The document, not <html>: rules look ids up with `getElementById`,
+            // which elements do not have, and one such rule aborts the engine.
+            document,
             () => {
               resolve({
                 standard: 'WCAG2AA',
                 messages: htmlcs.getMessages().map((message) => {
+                  // Page-level messages point at the document itself, which has
+                  // no attributes or markup to describe.
+                  const element =
+                    message.element === document
+                      ? document.documentElement
+                      : (message.element as Element | undefined);
                   const target =
-                    message.element === undefined
-                      ? undefined
-                      : global.__allyDom?.describe(message.element);
+                    element === undefined ? undefined : global.__allyDom?.describe(element);
                   return {
                     type: message.type,
                     typeName:

@@ -135,6 +135,19 @@ test.describe('a healthy audit', () => {
     await expect(methodology).toContainText('Manual accessibility review is still required');
   });
 
+  test('keeps questions for a person apart from the findings', async ({ page }) => {
+    const audit = await readScenarioAudit('full');
+    expect(audit.manualReview.length).toBeGreaterThan(0);
+
+    const section = page.getByRole('region', { name: 'Manual review' });
+    await expect(section).toContainText('do not change the score');
+    await expect(section.getByRole('heading', { level: 3 })).toHaveCount(audit.manualReview.length);
+  });
+
+  test('does not warn about engines when all of them ran', async ({ page }) => {
+    await expect(page.getByTestId('missing-engines')).toHaveCount(0);
+  });
+
   test('is not showing sample data', async ({ page }) => {
     await expect(page.getByRole('complementary', { name: 'Sample data' })).toHaveCount(0);
   });
@@ -220,6 +233,11 @@ test.describe('an audit where an engine failed', () => {
     const card = page.getByTestId(`engine-${run.engine.id}`);
     await expect(card).toContainText('Failed');
     await expect(card).toContainText(run.error.message);
+
+    // And beside the score, where the reader decides whether to trust it.
+    const warning = page.getByTestId('missing-engines');
+    await expect(warning).toContainText(run.engine.name);
+    await expect(warning).toContainText('not comparable');
 
     // The rest of the report is still there.
     await expect(page.getByTestId('score-value')).toBeVisible();

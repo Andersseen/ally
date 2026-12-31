@@ -1,6 +1,6 @@
 ---
 import type { AuditResult } from '@ally/core';
-import { SEVERITIES } from '@ally/core';
+import { SEVERITIES, strictestLevel } from '@ally/core';
 import FindingCard from './FindingCard.astro';
 import { STANDARD_LABELS } from '../lib/format.js';
 
@@ -19,6 +19,7 @@ const presentSeverities = SEVERITIES.filter((severity) =>
 const presentStandards = (['wcag', 'best-practice', 'unknown'] as const).filter((standard) =>
   findings.some((finding) => finding.standard === standard),
 );
+const hasAaa = findings.some((finding) => strictestLevel(finding.wcag) === 'AAA');
 const presentEngines = [...new Set(findings.flatMap((finding) => finding.engineIds))].sort();
 ---
 
@@ -84,10 +85,12 @@ const presentEngines = [...new Set(findings.flatMap((finding) => finding.engineI
                   <input type="checkbox" name="level" value="AA" checked />
                   <span>WCAG level AA</span>
                 </label>
-                <label class="flex items-center gap-2 text-sm">
-                  <input type="checkbox" name="level" value="AAA" checked />
-                  <span>WCAG level AAA</span>
-                </label>
+                {hasAaa && (
+                  <label class="flex items-center gap-2 text-sm">
+                    <input type="checkbox" name="level" value="AAA" checked />
+                    <span>WCAG level AAA</span>
+                  </label>
+                )}
                 <label class="flex items-center gap-2 text-sm">
                   <input type="checkbox" name="level" value="none" checked />
                   <span>No level</span>

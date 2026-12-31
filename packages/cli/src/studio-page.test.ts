@@ -52,6 +52,14 @@ describe('renderStudioPage', () => {
     expect(html).toContain('no report built');
   });
 
+  it('says when a score cannot be put beside a current one', () => {
+    const html = renderStudioPage({
+      audits: [{ ...audit, caveats: ['Older scoring (v1), not comparable with v2'] }],
+    });
+
+    expect(html).toContain('not comparable');
+  });
+
   it('invites the reader to run one when there are no audits', () => {
     expect(renderStudioPage({ audits: [] })).toContain('No audits yet');
   });

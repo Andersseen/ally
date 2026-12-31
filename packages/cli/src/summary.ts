@@ -32,6 +32,8 @@ export function formatSummary(input: SummaryInput): string {
     row('Engines', enginesRun),
     row('Raw findings', String(result.summary.totalFindings)),
     row('Unique findings', String(result.summary.uniqueFindings)),
+    row('AAA only', `${String(result.aaaFindings.length)} (not scored)`),
+    row('Manual review', `${String(result.manualReview.length)} (not scored)`),
     row('Keyboard warnings', keyboardWarnings),
   );
 

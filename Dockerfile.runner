@@ -49,6 +49,13 @@ FROM base AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 
+# The Nu HTML Checker (`vnu-jar`) is a Java program and the Playwright image
+# has no Java. Without this, every "Markup validation" ends as "needs Java".
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends openjdk-21-jre-headless \
+  && rm -rf /var/lib/apt/lists/* \
+  && java -version
+
 RUN groupadd --system ally && useradd --system --create-home --gid ally ally
 
 COPY --from=installer /app /app

@@ -31,7 +31,15 @@ export function normalizeAuditResult(result: AuditResult): AuditResult {
     ...result,
     options: normalizeAuditOptions(result.options),
     contributions: result.contributions.map(normalizeContribution),
+    ...withSeparateLists(result),
   };
+}
+
+/** Artifacts from before score version 2 have neither list. */
+function withSeparateLists(
+  result: Partial<AuditResult>,
+): Pick<AuditResult, 'aaaFindings' | 'manualReview'> {
+  return { aaaFindings: result.aaaFindings ?? [], manualReview: result.manualReview ?? [] };
 }
 
 function normalizeContribution(contribution: EngineContribution): EngineContribution {

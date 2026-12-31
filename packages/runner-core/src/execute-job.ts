@@ -79,10 +79,11 @@ export async function executeAuditJob(
             ? {}
             : { allowHostnames: ports.networkPolicy.allowHostnames }),
         },
-        (page) =>
+        (page, response) =>
           auditPage({
             url: job.url,
             page,
+            sourceHtml: response.body,
             only: job.options?.only ?? [],
             keyboard: job.options?.keyboard ?? true,
             recommendations: job.options?.recommendations ?? false,

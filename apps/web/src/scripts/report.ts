@@ -1,10 +1,20 @@
+import { scoreCaveats } from '@ally/core';
 import './design-system';
+import {
+  escapeHtml,
+  extrasMarkdown,
+  renderAaaFindings,
+  renderManualReview,
+  renderMarkupValidation,
+  renderMissingEngines,
+} from './report-sections';
+import type { ReportExtras } from './report-sections';
 
 const root = document.querySelector('#report');
 const apiBase = root?.getAttribute('data-api-base') ?? '';
 const id = new URL(window.location.href).searchParams.get('id') ?? '';
 
-interface AuditResultJson {
+interface AuditResultJson extends ReportExtras {
   readonly target: { readonly url: string };
   readonly options?: {
     readonly recommendations?: boolean;
@@ -12,7 +22,7 @@ interface AuditResultJson {
     readonly aiReview?: boolean;
   };
   readonly finishedAt: string;
-  readonly score: { readonly value: number };
+  readonly score: { readonly value: number; readonly version?: number };
   readonly summary: { readonly uniqueFindings: number };
   readonly coverage: {
     readonly enginesSucceeded: number;
@@ -97,14 +107,6 @@ interface RemediationJson {
   }[];
 }
 
-function escapeHtml(value: unknown): string {
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
 function render(result: AuditResultJson): void {
   const findings = result.findings ?? [];
   const engines = result.engines ?? [];
@@ -149,6 +151,9 @@ function render(result: AuditResultJson): void {
         ${renderMetric('Engines', `${escapeHtml(result.coverage.enginesSucceeded)} / ${escapeHtml(result.coverage.enginesConfigured)}`, 'success')}
         ${renderMetric('Keyboard', result.coverage.keyboardAnalysis, 'accessibility')}
       </div>
+
+      ${renderMissingEngines(result)}
+      ${renderScoringVersion(result)}
 
       <and-alert class="mt-6 block" variant="default">
         <and-icon slot="icon" name="info"></and-icon>
@@ -199,10 +204,24 @@ function render(result: AuditResultJson): void {
           }
         </div>
       </section>
+
+      ${renderManualReview(result)}
+      ${renderAaaFindings(result)}
+      ${renderMarkupValidation(result)}
     `;
 
     wireExportButtons(result);
   }
+}
+
+/** Says so when the number was computed by an older methodology. */
+function renderScoringVersion(result: AuditResultJson): string {
+  return scoreCaveats({ scoreVersion: result.score.version })
+    .map(
+      (caveat) =>
+        `<and-alert class="mt-6 block" variant="default"><and-icon slot="icon" name="info"></and-icon>${escapeHtml(caveat)}. Run the audit again to get a current score.</and-alert>`,
+    )
+    .join('');
 }
 
 function wireExportButtons(result: AuditResultJson): void {
@@ -356,6 +375,8 @@ function toMarkdown(result: AuditResultJson): string {
       }
     }
   }
+
+  lines.push(...extrasMarkdown(result));
 
   return lines.join('\n');
 }

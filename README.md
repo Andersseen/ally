@@ -108,7 +108,7 @@ Auditing https://example.com/ …
 Ally audit complete
 
   URL                 https://example.com/
-  Score               56 / 100  (Automated Accessibility Score v1)
+  Score               56 / 100  (Automated Accessibility Score v2)
   Engines             4/4
   Raw findings        12
   Unique findings     12
@@ -141,7 +141,7 @@ audit/
 | `--only <ids>`      | Run only these engines, comma-separated         |
 | `--no-keyboard`     | Skip the keyboard/focus analysis                |
 | `--recommendations` | Add deterministic remediation guidance          |
-| `--markup`          | Run optional Nu HTML Checker validation         |
+| `--markup`          | Validate the HTML as served (needs Java 11+)    |
 | `--ai-review`       | Collect bounded AI-assisted WCAG review tasks   |
 | `--no-report`       | Write the artifact but do not build the report  |
 | `--headed`          | Run Chromium with a visible window              |
@@ -348,7 +348,14 @@ The design constraints matter more than the constants:
   problems cost anything.
 - **A recurring problem is charged once**, with logarithmic growth: sixty
   low-contrast paragraphs are one problem repeated, not sixty problems.
-- **Engine failures reduce coverage, not the score.**
+- **Engine failures reduce coverage, not the score.** The report says which
+  engine is missing, next to the number.
+- **Only failures are scored.** Questions an engine leaves to a person
+  (HTML_CodeSniffer's `warning` and `notice`) go to a separate “Manual review”
+  list, and findings that only cite AAA criteria go to “Level AAA only”.
+- **Two scores compare only with the same version and the same engines.** The
+  current version is 2; lists mark a score from an older version or with an
+  engine missing as not comparable.
 
 ## Keyboard analysis
 

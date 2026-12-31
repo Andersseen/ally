@@ -36,6 +36,16 @@ const NOTICE = 3;
 
 const CRITERION_CODE = /(?:^|\.)((?:[1-4])_(?:\d{1,2})_(?:\d{1,2}))(?:\.|$)/;
 
+/**
+ * Translates HTML_CodeSniffer messages into Ally findings.
+ *
+ * Only errors are failures. A notice is a reminder to check something, and a
+ * warning is a problem the engine could not confirm; both are marked for manual
+ * review, the same policy Ally applies to axe's `incomplete`, IBM's `POTENTIAL`
+ * and Alfa's `cantTell`.
+ *
+ * Pure by contract: no browser, no clock, no I/O.
+ */
 export function normalizeHtmlCsResults(raw: HtmlCsRawOutput): readonly NormalizedFinding[] {
   return raw.messages.map((message, index) => toFinding(message, index + 1));
 }
@@ -79,6 +89,7 @@ function toFinding(message: HtmlCsMessage, ordinal: number): NormalizedFinding {
     wcag,
     ...(message.target === undefined ? {} : { target: toTarget(message.target) }),
     evidence: [toEvidence(message)],
+    ...(message.type === WARNING || message.type === NOTICE ? { needsReview: true } : {}),
   };
 }
 

@@ -32,6 +32,20 @@ describe('normalizeVnuOutput', () => {
     });
   });
 
+  test('reads the report after whatever the JVM printed first', () => {
+    const output = [
+      'Picked up JAVA_TOOL_OPTIONS: -Xmx256m',
+      '{"version":"26.8.21","messages":[{"type":"error","message":"Bad value."}]}',
+      '',
+    ].join('\n');
+
+    expect(parseVnuJson(output).messages).toHaveLength(1);
+  });
+
+  test('does not mistake unreadable output for a clean page', () => {
+    expect(() => parseVnuJson('Error: Unable to access jarfile')).toThrow(/JSON report/);
+  });
+
   test('parses empty output as no messages', () => {
     expect(parseVnuJson('')).toEqual({ messages: [] });
   });

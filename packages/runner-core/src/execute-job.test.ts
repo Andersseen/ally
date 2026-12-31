@@ -1,4 +1,4 @@
-import type { Page } from '@ally/browser';
+import type { Page, PageResponse } from '@ally/browser';
 import { BrowserError } from '@ally/browser';
 import type { AuditStageEvent } from '@ally/core';
 import { describe, expect, test } from 'vitest';
@@ -21,6 +21,11 @@ interface RecordingPersistence extends RunnerPersistencePort {
   readonly stageEvents: AuditStageEvent[];
   readonly failures: { category: string; message: string }[];
 }
+
+/** What the navigation answered with, when a test does not care. */
+const NO_RESPONSE: PageResponse = { body: undefined };
+
+type PageUse<T> = (page: Page, response: PageResponse) => Promise<T>;
 
 function fakePersistence(claimResult: ClaimResult = 'claimed'): RecordingPersistence {
   const calls: string[] = [];
@@ -72,8 +77,8 @@ function fakePersistence(claimResult: ClaimResult = 'claimed'): RecordingPersist
  */
 function immediatePageProvider(): BrowserProvider {
   return {
-    open: <T>(_options: BrowserProviderOptions, use: (page: Page) => Promise<T>) =>
-      use({} as unknown as Page),
+    open: <T>(_options: BrowserProviderOptions, use: PageUse<T>) =>
+      use({} as unknown as Page, NO_RESPONSE),
   };
 }
 
@@ -118,9 +123,9 @@ describe('executeAuditJob', () => {
 
     const outcome = await executeAuditJob(job(), {
       browserProvider: {
-        open: <T>(_options: BrowserProviderOptions, use: (page: Page) => Promise<T>) => {
+        open: <T>(_options: BrowserProviderOptions, use: PageUse<T>) => {
           browserOpened = true;
-          return use({} as unknown as Page);
+          return use({} as unknown as Page, NO_RESPONSE);
         },
       },
       persistence,
@@ -138,9 +143,9 @@ describe('executeAuditJob', () => {
 
     const outcome = await executeAuditJob(job({ url: 'http://127.0.0.1:8080/' }), {
       browserProvider: {
-        open: <T>(_options: BrowserProviderOptions, use: (page: Page) => Promise<T>) => {
+        open: <T>(_options: BrowserProviderOptions, use: PageUse<T>) => {
           browserOpened = true;
-          return use({} as unknown as Page);
+          return use({} as unknown as Page, NO_RESPONSE);
         },
       },
       persistence,

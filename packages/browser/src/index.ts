@@ -7,7 +7,7 @@ export {
 } from './dom-helpers.js';
 export type { AllyDomHelpers, ElementDescription } from './dom-helpers.js';
 export { addScriptFile, openPage, withPage } from './session.js';
-export type { OpenPageOptions, PageSession } from './session.js';
+export type { OpenPageOptions, PageResponse, PageSession } from './session.js';
 export type { AllyPage } from './page.js';
 
 /**

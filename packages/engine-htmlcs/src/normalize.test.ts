@@ -37,6 +37,18 @@ describe('normalizeHtmlCsResults', () => {
     expect(toSeverity(3)).toBe('minor');
   });
 
+  test('leaves notices and warnings to manual review', () => {
+    const [error, warning] = normalizeHtmlCsResults(RAW);
+    const [notice] = normalizeHtmlCsResults({
+      ...RAW,
+      messages: [{ type: 3, typeName: 'notice', message: 'Check that…', code: '' }],
+    });
+
+    expect(error?.needsReview).toBeUndefined();
+    expect(warning?.needsReview).toBe(true);
+    expect(notice?.needsReview).toBe(true);
+  });
+
   test('extracts explicit WCAG criteria from HTML_CodeSniffer codes', () => {
     expect(criterionFromCode('WCAG2AA.Principle1.Guideline1_1.1_1_1.H37')).toMatchObject({
       id: '1.1.1',

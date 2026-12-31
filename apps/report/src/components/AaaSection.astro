@@ -1,0 +1,26 @@
+---
+import type { AllyFinding } from '@ally/core';
+import FindingCard from './FindingCard.astro';
+
+interface Props {
+  findings: readonly AllyFinding[];
+}
+
+const { findings } = Astro.props;
+---
+
+{
+  /*
+  AAA is not part of the usual conformance target, so a page that meets A and
+  AA must not lose points for it.
+*/
+}
+<section aria-labelledby="aaa-heading">
+  <h2 id="aaa-heading" class="text-lg font-semibold">Level AAA only</h2>
+  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+    Improvements beyond level AA. They only cite AAA criteria and they do not change the score.
+  </p>
+  <ul class="mt-3 space-y-3" role="list" data-testid="aaa-list">
+    {findings.map((finding) => <FindingCard finding={finding} filterable={false} />)}
+  </ul>
+</section>

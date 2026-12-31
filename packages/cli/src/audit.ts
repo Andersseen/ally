@@ -1,6 +1,6 @@
 import { auditPage } from '@ally/audit-runner';
 import { withPage } from '@ally/browser';
-import type { Page } from '@ally/browser';
+import type { Page, PageResponse } from '@ally/browser';
 import type { AuditRun } from '@ally/core';
 import { writeAuditReport } from '@ally/reporter-json';
 import type { AuditArtifacts } from '@ally/reporter-json';
@@ -23,10 +23,11 @@ export interface AuditOutcome {
 export async function performAudit(options: AuditOptions): Promise<AuditOutcome> {
   const outcome = await withPage(
     options.url,
-    (page: Page) =>
+    (page: Page, response: PageResponse) =>
       auditPage({
         url: options.url,
         page,
+        sourceHtml: response.body,
         only: options.only,
         keyboard: options.keyboard,
         recommendations: options.recommendations,

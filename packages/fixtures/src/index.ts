@@ -41,6 +41,12 @@ export const FIXTURE_PAGES: readonly FixturePage[] = [
     expects: 'Text and a button below the contrast thresholds.',
   },
   {
+    id: 'labelled-by',
+    file: 'labelled-by.html',
+    title: 'Named by reference',
+    expects: 'A control named with aria-labelledby, which every engine must survive.',
+  },
+  {
     id: 'tabindex',
     file: 'tabindex.html',
     title: 'Tab order',

@@ -46,6 +46,8 @@ function auditRun(raw: ReadonlyMap<string, unknown> = new Map()): AuditRun {
           sharedContributions: 0,
         },
       ],
+      aaaFindings: [],
+      manualReview: [],
       findings: [
         {
           id: 'ally-0001',
@@ -172,6 +174,8 @@ describe('writeAuditReport', () => {
     const legacy = {
       ...run.result,
       options: undefined,
+      aaaFindings: undefined,
+      manualReview: undefined,
       contributions: run.result.contributions.map((contribution) => {
         const legacyContribution: Record<string, unknown> = { ...contribution };
         delete legacyContribution.mergedFindings;
@@ -189,6 +193,8 @@ describe('writeAuditReport', () => {
       markupValidation: false,
       aiReview: false,
     });
+    expect(read.aaaFindings).toEqual([]);
+    expect(read.manualReview).toEqual([]);
     expect(read.contributions[0]).toMatchObject({ mergedFindings: 1, exclusiveFindings: 1 });
   });
 

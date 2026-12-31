@@ -172,6 +172,49 @@ describe('runAudit', () => {
     });
   });
 
+  it('lists engine questions apart, once each, and never scores them', async () => {
+    const question = {
+      ...finding('alpha', 'link-text', 'minor', '/html[1]/a[1]'),
+      needsReview: true,
+    } as const;
+    const { result } = await runAudit({
+      context,
+      clock: frozenClock,
+      engines: [fakeEngine('alpha', [question, { ...question, id: 'alpha:link-text:2' }])],
+    });
+
+    expect(result.findings).toEqual([]);
+    expect(result.score.value).toBe(100);
+    expect(result.summary.totalFindings).toBe(0);
+    expect(result.manualReview).toMatchObject([
+      { id: 'review-0001', engineId: 'alpha', ruleId: 'link-text', occurrences: 2 },
+    ]);
+    expect(result.engines[0]).toMatchObject({ findingCount: 0, reviewCount: 2 });
+  });
+
+  it('keeps AAA-only findings out of the score, but not a problem another engine files under AA', async () => {
+    const path = '/html[1]/p[1]';
+    const aaa = { wcag: [{ id: '1.4.6', level: 'AAA' }] } as const;
+    const both = { wcag: [{ id: '1.4.3', level: 'AA' }, ...aaa.wcag] } as const;
+    const { result } = await runAudit({
+      context,
+      clock: frozenClock,
+      engines: [
+        fakeEngine('alpha', [{ ...finding('alpha', 'contrast', 'serious', path), ...both }]),
+        fakeEngine('beta', [
+          { ...finding('beta', 'enhanced', 'moderate', path), ...aaa },
+          { ...finding('beta', 'enhanced', 'moderate', '/html[1]/p[2]'), ...aaa },
+        ]),
+      ],
+    });
+
+    expect(result.findings).toHaveLength(1);
+    expect(result.findings[0]?.engineAgreement).toBe(2);
+    expect(result.aaaFindings).toHaveLength(1);
+    expect(result.score.findingCount).toBe(1);
+    expect(result.summary.uniqueFindings).toBe(1);
+  });
+
   it('reports what each engine contributed', async () => {
     const { result } = await runAudit({
       context,

@@ -20,7 +20,7 @@ import { ALFA_ENGINE, createAlfaEngine } from '@ally/engine-alfa';
 import { createHtmlCsEngine, HTMLCS_ENGINE } from '@ally/engine-htmlcs';
 import { IBM_ENGINE, createIbmEngine } from '@ally/engine-ibm';
 import { QUALWEB_ENGINE, createQualwebEngine } from '@ally/engine-qualweb';
-import { validateMarkup } from '@ally/markup-validator';
+import { markupUnavailable, validateMarkup } from '@ally/markup-validator';
 import { remediateFindings } from '@ally/remediation';
 
 /**
@@ -60,6 +60,11 @@ export interface AuditPageOptions {
   readonly keyboard?: boolean;
   readonly recommendations?: boolean;
   readonly markupValidation?: boolean;
+  /**
+   * The HTML the server sent. Markup validation needs it: by the time it runs,
+   * the live DOM also holds what the engines injected.
+   */
+  readonly sourceHtml?: string | Uint8Array | undefined;
   readonly aiReview?: boolean;
   /** Forwarded to `runAudit` unchanged. See `@ally/core`'s `AuditHooks`. */
   readonly hooks?: AuditHooks;
@@ -122,7 +127,10 @@ export async function auditPage(options: AuditPageOptions): Promise<AuditPageOut
     ...(options.hooks === undefined ? {} : { hooks: options.hooks }),
   });
 
-  return { run: await enrichAuditRun(run, options.page, auditOptions), unknownEngines: unknown };
+  return {
+    run: await enrichAuditRun(run, options.page, auditOptions, options.sourceHtml),
+    unknownEngines: unknown,
+  };
 }
 
 function build(id: string): AuditEngine<AllyPage> {
@@ -135,13 +143,16 @@ async function enrichAuditRun(
   run: AuditRun,
   page: AllyPage,
   options: AuditOptionsSnapshot,
+  sourceHtml: string | Uint8Array | undefined,
 ): Promise<AuditRun> {
   let result = run.result;
   const raw = new Map(run.raw);
 
   if (options.markupValidation) {
-    const html = await page.evaluate(() => document.documentElement.outerHTML);
-    const markupValidation = await validateMarkup(html);
+    const markupValidation =
+      sourceHtml === undefined
+        ? markupUnavailable('The server did not return an HTML document to validate.')
+        : await validateMarkup(sourceHtml);
     raw.set('nu-html-checker', markupValidation);
     result = { ...result, markupValidation };
   }
